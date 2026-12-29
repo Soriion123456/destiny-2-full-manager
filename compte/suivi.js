@@ -5,7 +5,9 @@
   st.textContent = `#d2-suivi{position:fixed;left:16px;bottom:16px;z-index:40;display:grid;gap:8px;max-width:min(340px,calc(100vw - 32px));font-size:15px}
 #d2-suivi>*{background:#17222a;border:1px solid var(--line,#ffffff2e);border-left:3px solid var(--act,#7fe0d2);color:var(--ink,#f3f6f7);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px #0008}
 #d2-suivi .expire{border-left-color:var(--exo,#e9c845)}#d2-suivi b{display:block}#d2-suivi small{display:block;color:var(--mut,#b4c0c6);font-size:14px}
-#d2-suivi button,#d2-suivi a{flex:none;min-height:44px;padding:6px 12px;border:1px solid var(--line,#ffffff2e);background:#ffffff14;color:inherit;cursor:pointer;font:inherit;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}`;
+#d2-suivi button,#d2-suivi a{flex:none;min-height:44px;padding:6px 12px;border:1px solid var(--line,#ffffff2e);background:#ffffff14;color:inherit;cursor:pointer;font:inherit;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+#d2-suivi .fermer{border:0;background:none;padding:6px 8px;margin:0 -8px 0 -8px;font-size:20px}
+@media(max-width:700px){#d2-suivi{left:8px;right:8px;bottom:auto;top:8px;max-width:none}}`;
   const z = document.createElement('div'); z.id = 'd2-suivi'; z.setAttribute('role', 'status');
   document.head.append(st); const poser = () => document.body.append(z); document.body ? poser() : addEventListener('DOMContentLoaded', poser);
   const racine = new URL('..', document.currentScript.src).href, surCompte = () => location.pathname.includes('/compte/');
@@ -22,10 +24,13 @@
     if (c.loadouts) annonce('Loadouts du jeu mis à jour');
     else if (c.doctrine) annonce('Doctrine mise à jour');
   });
+  const vue = () => { try { return !!sessionStorage.getItem('d2fm.compte.pauseVue'); } catch { return false; } };
   function expire(oui) {
-    z.querySelector('.expire')?.remove(); if (!oui || surCompte()) return;
-    const n = document.createElement('div'); n.className = 'expire'; n.innerHTML = '<span><b>Actualisation en pause</b><small>La connexion Bungie dure une heure.</small></span><button type="button">Reprendre</button>';
-    n.querySelector('button').onclick = () => { try { C.connexion(); } catch { location.href = racine + 'compte/index.html'; } };
+    z.querySelector('.expire')?.remove(); if (!oui) { try { sessionStorage.removeItem('d2fm.compte.pauseVue'); } catch {} return; }
+    if (surCompte() || vue()) return;
+    const n = document.createElement('div'); n.className = 'expire'; n.innerHTML = '<span><b>Actualisation en pause</b><small>La connexion Bungie dure une heure.</small></span><button type="button" class="reprendre">Reprendre</button><button type="button" class="fermer" aria-label="Fermer">×</button>';
+    n.querySelector('.fermer').onclick = () => { try { sessionStorage.setItem('d2fm.compte.pauseVue', '1'); } catch {} n.remove(); };
+    n.querySelector('.reprendre').onclick = () => { try { C.connexion(); } catch { location.href = racine + 'compte/index.html'; } };
     z.prepend(n);
   }
   addEventListener('d2compte:etat', e => { if (e.detail.etat !== 'erreur') expire(e.detail.etat === 'expire'); });

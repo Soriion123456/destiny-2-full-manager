@@ -1,132 +1,190 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Rolls d'armes Destiny 2</title>
-<meta name="claude:search" content="Évaluateur de rolls d'armes Destiny 2 en PvE. On choisit une arme et ses attributs, ou on importe l'export d'armes de DIM, et la page donne un verdict expliqué : à garder, correct ou à démanteler. Page sombre façon menu de Destiny, avec les icônes du jeu et un verdict coloré, en français. God roll checker.">
+<meta name="claude:search" content="Notes et rolls des armes légendaires de Destiny 2 en PvE. Pour chaque arme : note dans sa catégorie, note dans la méta, attributs conseillés en colonnes et meilleurs combos. On touche les attributs de son exemplaire et la page dit s'il est à garder. Page sombre façon menu de Destiny, icônes du jeu, en français. God roll checker, light.gg.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../common/base.css">
 <style>
 main{padding-bottom:20px}
-.tool{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);background:var(--panel);border-top:2px solid #ffffff73}
-.in{padding:24px}.in>label{display:block;font-weight:600;margin-bottom:6px}
-#q{font-size:18px;min-height:52px}
-#hits{list-style:none;margin:2px 0 0;padding:0;max-height:380px;overflow:auto;background:#0b1217;border:1px solid var(--line)}
-#hits button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:none;border:0;padding:6px 12px;cursor:pointer}
-#hits button:hover,#hits button:focus-visible{background:#ffffff1f}#hits small{color:var(--mut);font-size:14px}
-.arme{display:flex;gap:18px;align-items:center;margin:24px 0 22px}.arme d-ico{border:2px solid var(--leg)}
-.arme h2{font-size:clamp(26px,3.4vw,36px)}.arme p{margin:5px 0 0;color:var(--mut)}.arme .el{color:var(--accent)}
-fieldset{border:0;padding:0;margin:0 0 22px}legend{font-weight:700;font-size:18px;padding:0;margin-bottom:4px}.aide{color:var(--mut);margin:0 0 10px;font-size:15px}
-.perks{display:grid;gap:4px}
-.perks label{display:grid;grid-template-columns:48px minmax(0,1fr) 24px;gap:14px;align-items:center;padding:8px 14px 8px 8px;background:#0a1116b3;border:1px solid var(--line);cursor:pointer;line-height:1.35}
-.perks label:hover{border-color:#fff}.perks label:has(:checked){background:#2b5f86;border-color:#fff}
-.perks label.non{grid-template-columns:minmax(0,1fr) 24px;padding-left:14px}
-.perks b{display:block;font-weight:600}.perks small{display:block;font-size:15px;color:var(--mut)}.perks label:has(:checked) small{color:#dcebf5}
-.perks input{min-height:0;width:22px;height:22px;margin:0;accent-color:#fff}
-.out{padding:24px;background:#22313b;background-image:linear-gradient(160deg,#ffffff1a,#0000 60%)}
-.out[data-v=garder]{background-color:#17603a}.out[data-v=correct]{background-color:#665417}.out[data-v=demanteler]{background-color:#7a2d27}
-.out h2{font-size:clamp(38px,5vw,60px);letter-spacing:-.02em;margin:2px 0 12px}.out h3{margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid #ffffff4d}.out p{margin:0 0 10px;max-width:58ch}
-.out ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}.pq{display:grid;grid-template-columns:48px minmax(0,1fr);gap:4px 14px;align-items:start}
-.vise{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:4px}.vise i{font-style:normal;padding:0 6px;font-weight:700}
-.out .soft{font-size:15px;opacity:.9}summary{cursor:pointer;padding:8px 0}
-section{padding-top:52px}section>p,#dim>p,#compte p{max-width:68ch;color:var(--mut);margin:8px 0 16px}ol.how{max-width:68ch;padding-left:20px}
-.drop{border:2px dashed #ffffff59;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--panel)}.drop.over{border-color:#fff}.drop input{min-height:0;max-width:100%}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
-.list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:3px}
-.list li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:4px 16px;align-items:center;background:var(--panel);padding:8px 14px 8px 8px;border:1px solid #ffffff14}
-.list li d-ico{border:2px solid var(--leg)}.list b{font-weight:600}.list small{display:block;color:var(--mut);font-size:15px}
-.v{font-weight:700;margin-right:10px}.v[data-v=garder]{color:var(--ok)}.v[data-v=correct]{color:var(--moyen)}.v[data-v=demanteler]{color:var(--bad)}
-.note{color:var(--mut)}.err{color:var(--bad)}
-footer{padding-top:52px;padding-bottom:60px;color:var(--mut);font-size:15px}footer p{max-width:80ch}
-@media(max-width:800px){.tool{grid-template-columns:minmax(0,1fr)}.in,.out{padding:18px 16px}}
-@media(max-width:480px){.arme d-ico{--t:72px!important}.list li{grid-template-columns:56px minmax(0,1fr)}.list li button{grid-column:2;justify-self:start}}
+.onglets{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
+.onglets button{background:none;border:0;border-bottom:3px solid #0000;padding:10px 16px;font-weight:600;color:var(--mut);cursor:pointer}
+.onglets button[aria-selected=true]{color:var(--ink);border-color:var(--act)}
+/* Note : la lettre porte le sens, la couleur aide */
+.nt{display:inline-grid;place-items:center;width:var(--n,34px);height:var(--n,34px);font-weight:700;font-size:calc(var(--n,34px)*.58);line-height:1;color:#0d151b;background:#8fa0aa;flex:none}
+.nt[data-n=S]{background:#7fe0d2}.nt[data-n=A]{background:#6fdc97}.nt[data-n=B]{background:#cfe07a}.nt[data-n=C]{background:#f2cf63}.nt[data-n=D]{background:#f5a66b}.nt[data-n=F]{background:#ff9384}.nt[data-n="-"]{background:#ffffff1f;color:var(--mut)}
+/* Liste */
+.filtres{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(130px,1fr));gap:8px;margin-bottom:14px}.filtres label{display:grid;gap:4px;font-size:15px;color:var(--mut)}
+.filtres select{background:#0a1116}
+.armes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:6px;list-style:none;margin:0;padding:0}
+.armes button{width:100%;height:100%;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid #ffffff14;padding:8px 12px 8px 8px;cursor:pointer}
+.armes button:hover{border-color:#fff;background:var(--panel2)}.armes d-ico,.tete d-ico.g{border:2px solid var(--leg)}
+.armes b{display:block;font-weight:600;line-height:1.25}.armes small{display:block;color:var(--mut);font-size:15px;line-height:1.35}
+.armes .deux{display:flex;gap:4px}.armes .deux>span{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mut)}
+.verd{font-weight:700}.verd[data-v=garder]{color:var(--ok)}.verd[data-v=correct]{color:var(--moyen)}.verd[data-v=demanteler]{color:var(--bad)}
+.info{color:var(--mut)}.plus{margin-top:16px;text-align:center}
+.neuf{background:var(--panel);border-left:4px solid var(--act);padding:16px;margin-bottom:20px}.neuf h2{margin-bottom:10px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+/* Fiche */
+.retour{margin:20px 0 12px}
+.tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 30%,#17222a),#17222a 70%);padding:20px;border-top:2px solid var(--accent)}
+.tete h2{font-size:clamp(26px,3.4vw,38px)}.tete p{margin:4px 0 0;color:#d3dde2}.tete .el{color:var(--accent)}
+.notes{display:flex;gap:8px}.notes>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;background:#0a1116b3;padding:12px 14px 12px 12px;width:210px}
+.notes .nt{--n:52px;grid-row:span 2}.notes b{align-self:end;line-height:1.2}.notes small{align-self:start;color:var(--mut);font-size:14px;line-height:1.3}
+.dit{background:var(--panel);padding:14px 20px;margin:0 0 20px}.dit p{margin:0;max-width:85ch}.dit p+p{margin-top:6px}
+.fiche{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols h3{font-size:17px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.fiche .aide{margin:0 0 12px;color:var(--mut)}.col h4{margin:14px 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
+.pk{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 28px;gap:12px;align-items:center;text-align:left;background:#0a111699;border:1px solid var(--line);padding:7px 10px 7px 7px;margin-top:4px;cursor:pointer;line-height:1.3}
+.pk .nt{--n:26px}.pk b{font-weight:600;display:block}.pk small{display:none;font-size:15px;color:var(--mut);margin-top:2px}
+.pk.bon{background:#1d3a40;border-color:#7fe0d280}.pk.bon small,.pk[aria-pressed=true] small{display:block}.pk.bon small{color:#cfe3e4}
+.pk:hover{border-color:#fff}.pk[aria-pressed=true]{background:#2b5f86;border-color:#fff;box-shadow:inset 4px 0 0 #fff}.pk[aria-pressed=true] small{color:#dcebf5}
+.pk:not(.bon):not([aria-pressed=true]) d-ico{opacity:.6}
+.fins{margin-top:28px}.fins .cols{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}.fins ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.fins li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3;color:var(--mut)}.fins li.bon{color:var(--ink);font-weight:600}.fins li:not(.bon) d-ico{opacity:.55}
+aside{position:sticky;top:72px;display:grid;gap:12px}
+.res{padding:18px;background:#22313b}.res[data-v=garder]{background:#17603a}.res[data-v=correct]{background:#665417}.res[data-v=demanteler]{background:#7a2d27}
+.res .haut{display:flex;gap:14px;align-items:center}.res .haut .nt{--n:56px}.res h3{font-size:28px}.res p{margin:10px 0 0}.res ul{margin:10px 0 0;padding-left:20px}
+.combos{background:var(--panel);padding:18px}.combos ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.combo{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;background:#0a111699;border:1px solid var(--line);padding:10px;cursor:pointer;line-height:1.3}
+.combo:hover{border-color:#fff}.combo[aria-pressed=true]{background:#2b5f86;border-color:#fff}.combo .ic{display:flex;align-items:center;gap:4px;grid-row:span 2}.combo b{font-weight:600}.combo small{color:var(--mut);font-size:15px}.combo[aria-pressed=true] small{color:#dcebf5}
+.mieux{background:var(--panel);padding:18px}.mieux .armes{margin-top:10px;grid-template-columns:minmax(0,1fr)}.mieux .armes button{background:#0a111699}
+section{padding-top:52px}.drop{border:2px dashed #ffffff59;padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--panel)}.drop.over{border-color:#fff}.drop input{min-height:0;max-width:100%}
+.mini{display:none;position:sticky;bottom:8px;z-index:3;margin-top:12px;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 12px 8px 8px;border:1px solid #fff;background:#22313b;font-weight:700;cursor:pointer;box-shadow:0 6px 24px #000a}.mini[data-v=garder]{background:#17603a}.mini[data-v=correct]{background:#665417}.mini[data-v=demanteler]{background:#7a2d27}.mini span:last-child{margin-left:auto;font-weight:400;font-size:15px}
+summary{cursor:pointer;padding:10px 0;font-weight:600}.err{color:var(--bad)}
+footer{padding-top:52px;padding-bottom:90px;color:var(--mut);font-size:15px}footer p,footer li{max-width:80ch}
+@media(max-width:1000px){.fiche{grid-template-columns:minmax(0,1fr)}aside{position:static}.tete{grid-template-columns:auto minmax(0,1fr)}.notes{grid-column:1/-1}.notes>div{flex:1;width:auto}.mini:not([hidden]){display:flex}}
+@media(max-width:760px){.filtres{grid-template-columns:1fr 1fr}.filtres label:first-child{grid-column:1/-1}.fins .cols{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.tete{padding:14px;gap:14px}.tete d-ico.g{--t:68px!important}.notes>div{padding:10px;gap:0 10px}.notes .nt{--n:40px}.cols{gap:8px}.pk{grid-template:auto 1fr/36px minmax(0,1fr);padding:8px;gap:4px 8px;font-size:15px}.pk d-ico{--t:36px!important}.pk>span:nth-child(2){grid-row:span 2;align-self:center}.pk .nt{--n:24px;grid-area:2/1;justify-self:center;align-self:start}.pk small{font-size:14px}.dit{padding:14px 16px}}
 </style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js"></script>
-<header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p>Choisis une arme, coche les attributs que tu vois dessus et lis le verdict PvE. <span id="count"></span></p></header>
+<header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Choisis une arme : tu vois tout de suite sa note, les attributs à garder et les combos à viser en PvE.</p></header>
 <main class="large">
-<div class="tool"><div class="in">
-<label for="q">Nom de l'arme, en français ou en anglais</label>
-<input type="search" class="d-champ" id="q" autocomplete="off" placeholder="Tape les premières lettres" aria-controls="hits"><ul id="hits" hidden></ul>
-<div id="form"></div></div>
-<div class="out" id="out" aria-live="polite"></div></div>
-
-<section id="inventaire"><h2>Tout ton coffre d'un coup</h2>
-<div id="compte" hidden></div><div id="dim"><p>DIM (Destiny Item Manager) sait exporter tes armes dans un fichier. Dépose-le ici et chaque arme connue reçoit son verdict. Le fichier est lu dans ton navigateur et n'est envoyé nulle part.</p>
-<ol class="how"><li>Ouvre <a href="https://app.destinyitemmanager.com">DIM</a> et connecte-toi avec ton compte Bungie.</li><li>Dans les réglages, télécharge le tableau des armes (fichier destiny-weapon.csv).</li></ol>
-<div class="drop" id="drop"><label for="csv"><b>Fichier d'armes DIM</b></label><input type="file" id="csv" accept=".csv,text/csv"></div>
-</div><div id="inv"></div></section>
-
-<section id="gardees" hidden><h2>Tes armes notées à la main</h2><ul class="list" id="saved"></ul></section>
+<div id="vueListe"><div id="neuf" aria-live="polite"></div>
+<div class="onglets" role="tablist"><button role="tab" data-o="miennes" type="button">Mes armes</button><button role="tab" data-o="toutes" type="button">Toutes les armes</button></div>
+<div id="contenu"></div></div>
+<div id="vueFiche" hidden></div>
 </main>
-<footer class="large"><h2>D'où viennent les verdicts</h2>
-<p>Les rolls recommandés viennent des listes communautaires de <a href="https://github.com/48klocs/dim-wish-list-sources">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon), surtout des analyses PvE d'Adamsdown Boy tirées du podcast Pod vs Enemies. Les notes de famille viennent du tableau d'Aegis, cité par ces listes. Les noms et textes officiels viennent du manifeste de Bungie. Chaque attribut conseillé a été contrôlé : il peut bien tomber sur l'arme aujourd'hui. Données lues le 29 décembre 2026.</p>
-<p>« À garder » : les deux attributs principaux forment un roll recommandé en premier choix. « Correct » : un seul des deux est recommandé, ou les deux mais dans des rolls différents, ou c'est un second choix. « À démanteler » : aucun attribut recommandé. Le canon et le chargeur ne changent pas le verdict.</p>
+<footer class="large"><details id="calcul"><summary>Comment les notes sont calculées</summary>
+<ul><li><b>Dans sa catégorie :</b> la note du tableau PvE d'Aegis, qui compare l'arme aux autres du même type. Un S chez les glaives ne vaut donc pas un S chez les fusils de précision. Son rang E devient F ici.</li>
+<li><b>Méta générale :</b> notre calcul. La force de la famille d'armes en contenu difficile compte pour deux tiers, la note dans la catégorie pour un tiers. L'arme gagne jusqu'à un cran si Aegis la cite dans sa liste d'armes à avoir en priorité.</li>
+<li><b>Attribut :</b> S pour le premier choix de l'arme, A pour les autres conseillés, B s'il est bon dans certains combos seulement. Un attribut qui n'est pas conseillé sur cette arme garde sa valeur générale, sans dépasser C.</li>
+<li><b>Roll :</b> la moyenne des deux attributs principaux, au minimum A s'ils forment ensemble un combo recommandé. À partir de A, il est à garder. B ou C, correct. D ou F, à démanteler. Un très bon roll sur une arme classée D ou F reste « correct ». Le canon et le chargeur ne changent pas le verdict.</li></ul></details>
+<p>Un « bon roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, manifeste de Bungie pour les noms, les textes et la liste des attributs possibles. Données lues le 29 décembre 2026.</p>
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
 <script src="../compte/bungie.js"></script><!-- compte -->
 <script src="verdict.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
-const USE={adds:'groupes de petits ennemis',coriaces:'ennemis coriaces',boss:'dégâts sur les boss',utilitaire:'soutien et contrôle'};
-const KEY='d2fm.rolls';let D,W=null,sel={1:new Set(),2:new Set()},none={1:false,2:false},saved=[],inv=null,filt='tous';
+const $=i=>document.getElementById(i),esc=D2.esc,USE={adds:'nettoyer les groupes',coriaces:'ennemis coriaces',boss:'dégâts sur les boss',utilitaire:'soutien et contrôle'};
+const KEY='d2fm.rolls',PTS={S:5,A:4,B:3,C:2,D:1,F:0};
+let D,C,onglet='toutes',filt='tous',max=60,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0;
 try{saved=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
-const nm=o=>o.name.fr||o.name.en,pn=h=>nm(D.perks[h]),names=l=>[...new Set(l.map(pn))];
-const ou=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' ou '+l.at(-1);
-const et=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l.at(-1);
-const col=(w,k)=>[...new Map(w.rolls.flatMap(r=>r[k]).map(h=>[D.perks[h].name.en,h])).values()].sort((a,b)=>pn(a).localeCompare(pn(b)));
-const idsOf=h=>Object.keys(D.perks).filter(k=>D.perks[k].name.en===D.perks[h].name.en).map(Number);
-function hits(){const fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase(),q=fold($('q').value.trim()),l=q?D.weapons.filter(w=>[w.name.en,w.name.fr,w.type].some(x=>x&&fold(x).includes(q))).slice(0,40):[];
- $('hits').hidden=!q;$('hits').innerHTML=l.length?l.map(w=>`<li><button type="button" data-w="${D.weapons.indexOf(w)}">${D2.icone(w.hashes[0],44)}<span>${esc(nm(w))}<br><small>${esc(w.name.en)}</small></span><small>${esc(w.type||'')}</small></button></li>`).join(''):'<li style="padding:12px 14px">Pas encore dans la liste. Ça ne veut pas dire que l\'arme est mauvaise.</li>'}
-function pick(w,owned){W=w;sel={1:new Set(),2:new Set()};none={1:false,2:false};
- if(owned)for(const[n,k]of[[1,'t1'],[2,'t2']]){for(const h of col(w,k))if(owned.includes(h)||idsOf(h).some(i=>owned.includes(i)))sel[n].add(h);if(!sel[n].size)none[n]=true}
- $('q').value='';$('hits').hidden=true;form();show()}
-function form(){document.body.style.setProperty('--accent',W.element?`var(--${W.element})`:'var(--act)');
- $('form').innerHTML=`<div class="arme">${D2.icone(W.hashes[0],96)}<div><h2>${esc(nm(W))}</h2><p>${W.element?D2.element(W.element)+' '+D2.ELEMENTS[W.element]+', ':''}${esc((W.type||'').toLowerCase())}${nm(W)!=W.name.en?'<br><span lang="en">'+esc(W.name.en)+'</span>':''}</p>${W.tier?`<p>Famille d'armes classée ${W.tier} en contenu difficile (S est le meilleur, F le pire).</p>`:''}</div></div>`+
- [[1,'t1','Premier attribut'],[2,'t2','Deuxième attribut']].map(([n,k,t])=>`<fieldset><legend>${t}</legend><p class="aide">${n==1?'Regarde la première colonne d\'attributs de ton arme, après le canon et le chargeur. Coche tout ce que tu y vois.':'Même chose pour la colonne suivante.'}</p><div class="perks">${col(W,k).map(h=>`<label>${D2.icone(h,48)}<span><b>${esc(pn(h))}</b><small>${esc(D.perks[h].effet||'')}</small></span><input type="checkbox" id="p${n}-${h}" data-n="${n}" value="${h}" ${sel[n].has(h)?'checked':''}></label>`).join('')}<label class="non"><b>Aucun de ceux-là</b><input type="checkbox" id="p${n}-0" data-n="${n}" value="0" ${none[n]?'checked':''}></label></div></fieldset>`).join('')}
-const uniq=l=>[...new Map(l.map(h=>[pn(h),h])).values()],bul=h=>({hash:h,nom:pn(h),en:D.perks[h].name.en,type:D.perks[h].effet?'Attribut':'Canon, chargeur ou équivalent',texte:D.perks[h].effet||'',forme:'nu'}),ics=l=>uniq(l).map(h=>D2.slot(bul(h),40)).join('');
-const target=w=>{const seen=new Set();return w.rolls.filter(r=>r.rank=='god').filter(r=>{const k=r.use+names(r.t1)+names(r.t2);return!seen.has(k)&&seen.add(k)}).slice(0,5).map(r=>`<li><div class="vise">${ics(r.t1)}<i>+</i>${ics(r.t2)}</div><b>${esc(ou(names(r.t1)))}</b> avec <b>${esc(ou(names(r.t2)))}</b><br><span class="soft">Pour : ${USE[r.use]}</span></li>`).join('')};
-const reason=(res)=>{if(res.complets.length){const u=[...new Set(res.complets.map(c=>USE[c.roll.use]))],c=res.complets[0];
-  return (res.secondChoix?'Second choix recommandé : ':'Roll recommandé : ')+ou(names(c.a))+' avec '+ou(names(c.b))+'. Utile pour : '+et(u)+'.'}
- if(res.partiels.length)return names(res.partiels).length>1?et(names(res.partiels))+' sont recommandés, mais dans des rolls différents.':names(res.partiels)[0]+' est recommandé, mais l\'autre attribut ne fait pas partie des rolls conseillés.';
- return 'Aucun des attributs recommandés en PvE n\'est présent.'};
-const adv={garder:'Mets-la de côté, tu as un roll visé par les joueurs PvE.',correct:'Utilisable. Garde-la en attendant mieux.',demanteler:'Tu peux la démanteler, sauf si tu y tiens ou si tu joues en PvP.'};
-const ready=()=>[1,2].every(n=>sel[n].size||none[n]),owned=()=>[...sel[1],...sel[2]].flatMap(idsOf);
-function show(){const o=$('out');if(!W)return;
- if(!ready()){o.removeAttribute('data-v');o.innerHTML=`<h2>À viser</h2><p>Coche une réponse dans chaque colonne pour avoir le verdict.</p><ul>${target(W)}</ul>`;return}
- const r=evaluer(W,owned()),best=r.complets[0]?.roll||W.rolls[0],eff=[...new Set(r.complets.length?r.complets.flatMap(c=>[...c.a,...c.b]):r.partiels)];
- o.dataset.v=r.verdict;o.innerHTML=`<div>Verdict PvE</div><h2>${VERDICT[r.verdict]}</h2><p>${esc(reason(r))}</p><p>${adv[r.verdict]}</p>`+(r.verdict=='demanteler'&&W.autresVersions?'<p><b>Attention :</b> cette arme existe en plusieurs versions, avec des attributs différents. Si la tienne en a d\'autres que ceux de la liste, ne te fie pas à cet avis.</p>':'')+
- (r.verdict!='demanteler'&&'DF'.includes(W.tier||'-')?`<p>Attention : cette famille d'armes est classée ${W.tier} en contenu difficile. Le roll est bon, l'arme reste limitée.</p>`:'')+
- (eff.length?`<h3>Pourquoi</h3><ul>${[...new Map(eff.map(h=>[pn(h),h])).values()].map(h=>`<li class="pq">${D2.icone(h,48)}<div><b>${esc(pn(h))}</b><br>${esc(D.perks[h].effet)}<details><summary>Texte officiel du jeu</summary><span class="soft">${esc(D.perks[h].officiel)}</span></details></div></li>`).join('')}</ul>`:'')+
- (r.verdict=='garder'?'':`<h3>À viser</h3><ul>${target(W)}</ul>`)+
- (best.barrels.length||best.mags.length?`<h3>Le petit plus</h3>${best.barrels.length?`<p class="soft">Canon ou équivalent conseillé</p><div class="vise">${ics(best.barrels)}</div>`:''}${best.mags.length?`<p class="soft">Chargeur ou équivalent conseillé</p><div class="vise">${ics(best.mags)}</div>`:''}<p class="soft">Touche une icône pour voir son nom. Ils ne changent pas le verdict.</p>`:'')+
- `<p class="soft">Verdict PvP : pas encore évalué.</p><p class="soft">Source : ${esc(best.source)}</p><button class="d-btn" id="save" type="button">Ajouter à mes armes notées</button>`}
-function row(w,ow,res,extra,btn){return`<li>${D2.icone(w.hashes[0],52)}<span><span class="v" data-v="${res.verdict}">${VERDICT[res.verdict]}</span><b>${esc(nm(w))}</b>${extra?' <span class="note">'+esc(extra)+'</span>':''}<small>${esc(reason(res))}</small></span>${btn}</li>`}
-const lieu=x=>x.location=='vault'?'coffre':x.location=='postmaster'?'commis des postes':x.characterId?'sur '+(['Titan','Chasseur','Arcaniste'][persos[x.characterId]]||'un personnage')+(x.location=='equipped'?', équipée':''):'';let persos={};
-async function compte(){const C=window.D2Compte;if(!C||!C.statut().enLigne)return;const b=$('compte');b.hidden=false;
- try{const c=await C.lire();if(!c){b.innerHTML='<p>Relie ton compte Bungie pour noter toutes tes armes sans rien exporter.</p><p><a class="d-btn go" href="../compte/">Relier mon compte</a></p>';return}
- persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,C.attributsPourVerdict);filt='tous';$('dim').hidden=true;
- b.innerHTML=`<p>Armes de ton compte Bungie, lues le ${esc(new Date(c.majA).toLocaleString('fr-FR',{dateStyle:'long',timeStyle:'short'}))}.${c.coffreLu?'':' Le coffre n\'a pas pu être lu.'} <a href="../compte/">Actualiser</a></p>`;drawInv()}
- catch(e){console.error(e);b.innerHTML='<p class="err">Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer, ou utilise l\'export DIM.</p><p><a href="../compte/">Ouvrir la page du compte</a></p>'}}
-function drawSaved(){const l=saved.map((s,i)=>[s,i,D.weapons.find(w=>w.name.en==s.w)]).filter(x=>x[2]);$('gardees').hidden=!l.length;
- $('saved').innerHTML=l.map(([s,i,w])=>row(w,s.p,evaluer(w,s.p),w.type||'',`<button type="button" class="d-btn" data-del="${i}" aria-label="Retirer ${esc(nm(w))}">Retirer</button>`)).join('')}
-function drawInv(){if(!inv)return;const b=$('inv');
- if(inv.erreur){b.innerHTML=`<p class="err">${inv.erreur=='langue'?'Aucun attribut reconnu. Mets DIM en français ou en anglais dans ses réglages, puis refais l\'export.':'Ce fichier ne ressemble pas à l\'export d\'armes de DIM. Il faut le fichier destiny-weapon.csv.'}</p>`;return}
- const n=v=>inv.items.filter(x=>x.res.verdict==v).length,ord={demanteler:0,correct:1,garder:2},l=inv.items.filter(x=>filt=='tous'||x.res.verdict==filt).sort((a,b)=>ord[a.res.verdict]-ord[b.res.verdict]||nm(a.weapon).localeCompare(nm(b.weapon)));
- b.innerHTML=`<div class="filters">${[['tous','Toutes',inv.items.length],...Object.entries(VERDICT).map(([k,t])=>[k,t,n(k)])].map(([k,t,c])=>`<button type="button" class="d-btn" data-f="${k}" aria-pressed="${k==filt}">${t} (${c})</button>`).join('')}</div>
- <p class="note">${inv.items.length} armes évaluées sur ${inv.total}. Sans avis, hors liste : ${inv.absentes.length}. Exotiques, non évaluées : ${inv.exotiques}.</p>
- <ul class="list">${l.slice(0,300).map(x=>row(x.weapon,x.owned,x.res,[lieu(x),x.power&&'puissance '+x.power,x.autreVersion&&'version différente de la liste'].filter(Boolean).join(', '),`<button type="button" class="d-btn" data-open="${inv.items.indexOf(x)}">Détail</button>`)).join('')}</ul>${l.length>300?'<p class="note">300 premières affichées, utilise les filtres.</p>':''}
- ${inv.absentes.length?`<details><summary>Armes sans avis</summary><p class="note">${esc([...new Set(inv.absentes)].sort().join(', '))}</p></details>`:''}`}
-async function load(f){if(!f)return;inv=evaluerExport(await f.text(),D);filt='tous';drawInv()}
-$('q').oninput=hits;
-$('q').onkeydown=e=>{if(e.key=='Enter')$('hits').querySelector('button')?.click();if(e.key=='Escape')$('hits').hidden=true};
+const nm=w=>w.name.fr||w.name.en,P=h=>D.perks[h],pn=h=>nm(P(h)),fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
+const maj=s=>s[0].toUpperCase()+s.slice(1),et=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l.at(-1);
+const nt=(n,l)=>`<span class="nt" data-n="${n||'-'}" ${l?`role="img" aria-label="${l} ${n||'sans note'}"`:'aria-hidden="true"'}>${n||'?'}</span>`;
+const sous=w=>`${D2.element(w.element)} ${esc(w.type)}${w.version?', version '+w.version:''}`;
+const deux=w=>`<span class="deux"><span>${nt(w.notes.categorie,'Note dans sa catégorie')}type</span><span>${nt(w.notes.meta,'Note méta')}méta</span></span>`;
+const carte=(w,detail,droite,attr)=>`<li><button type="button" ${attr||`data-w="${D.weapons.indexOf(w)}"`}>${D2.icone(w.hashes[0],56)}<span><b>${esc(nm(w))}</b><small>${detail||sous(w)}</small></span>${droite||deux(w)}</button></li>`;
+
+/* ---- Liste ---- */
+function dessineListe(){document.querySelectorAll('.onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===onglet));onglet==='toutes'?toutes():miennes()}
+function toutes(){
+ if(!$('q')){$('contenu').innerHTML=`<div class="filtres"><label>Chercher une arme ou un attribut<input type="search" class="d-champ" id="q" autocomplete="off" placeholder="Nom français ou anglais"></label>
+ <label>Type<select class="d-champ" id="fg"><option value="">Tous</option>${Object.entries(D.groupes).map(([k,v])=>`<option value="${k}">${maj(v)}</option>`).join('')}</select></label>
+ <label>Élément<select class="d-champ" id="fe"><option value="">Tous</option>${Object.entries(D2.ELEMENTS).filter(([k])=>k!='prismatic').map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+ <label>Trier par<select class="d-champ" id="ft"><option value="meta">Méta générale</option><option value="cat">Note du type</option><option value="nom">Nom</option></select></label></div><p class="info" id="nb" aria-live="polite"></p><ul class="armes" id="grille"></ul><p class="plus"><button type="button" class="d-btn" id="plus">Afficher plus d'armes</button></p>`;
+  $('q').value=F.q;$('fg').value=F.g;$('fe').value=F.e;$('ft').value=F.t}
+ const q=fold(F.q.trim()),v=n=>n?PTS[n]:-1,ids=q.length>2?new Set(Object.keys(D.perks).filter(h=>P(h).effet&&[P(h).name.fr,P(h).name.en].some(x=>fold(x).includes(q))).map(Number)):new Set();
+ const r=w=>v(w.notes.meta)*10+v(w.notes.categorie)-w.rang/w.sur,c=w=>v(w.notes.categorie)*10-w.rang/w.sur;
+ const l=D.weapons.filter(w=>(!F.g||w.groupe===F.g||w.groupe==='Other'&&w.type===D.weapons.find(x=>x.groupe===F.g).type&&F.g!=='Rocket_Sidearms')&&(!F.e||w.element===F.e)&&(!q||[w.name.en,w.name.fr].some(x=>fold(x).includes(q))||[...w.reco.t1,...w.reco.t2].some(h=>ids.has(h)))).sort(F.t==='nom'?(a,b)=>nm(a).localeCompare(nm(b),'fr'):F.t==='cat'?(a,b)=>c(b)-c(a):(a,b)=>r(b)-r(a));
+ $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} légendaire${l.length>1?'s':''}${ids.size?'. Les armes où cet attribut est conseillé sont incluses':''}.`:'Aucune arme trouvée. Seules les armes légendaires sont notées ici.';
+ $('grille').innerHTML=l.slice(0,max).map(w=>carte(w)).join('');$('plus').hidden=l.length<=max}
+const lieu=x=>x.location=='vault'?'Coffre':x.location=='postmaster'?'Commis des postes':x.characterId?(D2.CLASSES[persos[x.characterId]]||'Personnage')+(x.location=='equipped'?', équipée':''):'';
+const carteMienne=(x,attr)=>carte(x.weapon,`<span class="verd" data-v="${x.res.verdict}">${VERDICT[x.res.verdict]}</span>${x.meilleur?', ton meilleur sur '+x.exemplaires:x.exemplaires>1?', tu as mieux':''}<br>${esc(['t1','t2'].map(k=>x.res.choix[k]&&pn(x.res.choix[k].h)).filter(Boolean).join(' + '))}${lieu(x)?'<br>'+esc(lieu(x)):''}`,nt(x.res.note,'Note du roll'),attr);
+function miennes(){const S=saved.map((s,i)=>{const w=D.weapons.find(w=>w.name.en===s.w),o=w&&s.p.map(h=>C.canon(h)??h),res=w&&evaluer(w,o,D.perks);return res&&{weapon:w,owned:o,res,i}}).filter(Boolean),enLigne=window.D2Compte?.statut().enLigne;
+ let h='';
+ if(inv?.erreur)h+=`<p class="err">${inv.erreur=='langue'?"Aucun attribut reconnu. Mets DIM en français ou en anglais dans ses réglages, puis refais l'export.":"Ce fichier ne ressemble pas à l'export d'armes de DIM. Il faut le fichier destiny-weapon.csv."}</p>`;
+ if(inv?.items){const n=v=>inv.items.filter(x=>x.res.verdict==v).length,l=inv.items.filter(x=>filt=='tous'||(filt=='doublons'?x.exemplaires>1:x.res.verdict==filt)).sort((a,b)=>filt=='doublons'?nm(a.weapon).localeCompare(nm(b.weapon),'fr')||b.res.points-a.res.points:b.res.points-a.res.points||(PTS[b.weapon.notes.meta]??-1)-(PTS[a.weapon.notes.meta]??-1));
+  h+=`<div class="barre">${[['tous','Toutes',inv.items.length],...Object.entries(VERDICT).map(([k,t])=>[k,t,n(k)]),['doublons','En plusieurs exemplaires',inv.items.filter(x=>x.exemplaires>1).length]].map(([k,t,c])=>`<button type="button" class="d-btn" data-f="${k}" aria-pressed="${k==filt}">${t} (${c})</button>`).join('')}</div>
+  <p class="info">${inv.quand?'Compte Bungie lu à '+esc(inv.quand)+'. ':''}${inv.items.length} armes notées sur ${inv.total}. Exotiques, non notées : ${inv.exotiques}.${inv.absentes.length?' Sans avis : '+inv.absentes.length+'.':''}</p>
+  ${l.length?`<ul class="armes">${l.slice(0,max).map(x=>carteMienne(x,`data-i="${inv.items.indexOf(x)}"`)).join('')}</ul>`:'<p>Aucune arme dans cette liste.</p>'}${l.length>max?'<p class="plus"><button type="button" class="d-btn" id="plus">Afficher plus d\'armes</button></p>':''}
+  ${inv.absentes.length?`<details><summary>Armes sans avis</summary><p class="info">${esc([...new Set(inv.absentes)].sort().join(', '))}</p></details>`:''}`}
+ else if(enLigne)h+=`<p>${esc(inv?.message||'Relie ton compte Bungie : toutes tes armes seront notées, et les nouvelles apparaîtront ici toutes seules.')}</p><p><a class="d-btn go" href="../compte/">Ouvrir mon compte</a></p>`;
+ else h+=`<p>La liste de tes armes se remplit toute seule sur le <a href="https://soriion123456.github.io/destiny-2-full-manager/rolls/" target="_blank" rel="noopener">site en ligne</a>, une fois ton compte Bungie relié. Ici, tu peux importer un fichier.</p>`;
+ if(S.length)h+=`<section><h2>Rolls que tu as gardés en mémoire</h2><ul class="armes" style="margin-top:12px">${S.map(x=>carteMienne(x,`data-s="${x.i}"`)).join('')}</ul></section>`;
+ if(!inv?.quand)h+=`<details ${enLigne?'':'open'}><summary>Importer mes armes depuis DIM</summary><p class="info">Dans <a href="https://app.destinyitemmanager.com" target="_blank" rel="noopener">DIM</a>, ouvre les réglages et télécharge le tableau des armes (destiny-weapon.csv). Le fichier reste dans ton navigateur.</p><div class="drop" id="drop"><label for="csv"><b>Fichier d'armes DIM</b></label><input type="file" id="csv" accept=".csv,text/csv"></div></details>`;
+ $('contenu').innerHTML=h}
+function dessineNeufs(){$('neuf').innerHTML=neufs.length?`<div class="neuf"><h2>Vient de tomber</h2><ul class="armes">${neufs.map(x=>carteMienne(x,`data-i="${inv.items.indexOf(x)}"`)).join('')}</ul></div>`:''}
+
+/* ---- Fiche ---- */
+const connus=h=>P(h)&&P(h).effet!=null;
+function ouvrir(w,owned,origine){if($('vueFiche').hidden)posListe=scrollY;W=w;src=origine||null;sel=new Set((owned||[]).filter(connus));fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
+function fermer(){W=null;$('vueFiche').hidden=true;$('vueListe').hidden=false;document.querySelector('.d-tete').hidden=false;document.body.style.removeProperty('--accent');try{history.replaceState(null,'',location.pathname+location.search)}catch{}dessineListe();scrollTo({top:posListe})}
+const ligne=(k,h)=>{const n=noterAttribut(W,k,h,D.perks),bon='SA'.includes(n.note);return`<button type="button" class="pk ${bon?'bon':''}" data-p="${h}" aria-pressed="${sel.has(h)}">${D2.icone(h,44)}<span><b>${esc(pn(h))}</b><small>${esc(P(h).effet)}</small></span>${nt(n.note,'Note')}</button>`};
+function colonne(k,t){const l=W.pool[k].map(h=>[h,noterAttribut(W,k,h,D.perks).note]),r=h=>{const i=W.reco[k].indexOf(h);return i<0?99:i};l.sort((a,b)=>PTS[b[1]]-PTS[a[1]]||r(a[0])-r(b[0])||pn(a[0]).localeCompare(pn(b[0]),'fr'));
+ const b=l.filter(x=>PTS[x[1]]>=4),m=l.filter(x=>x[1]=='B'),a=l.filter(x=>PTS[x[1]]<3);
+ return`<div class="col"><h3>${t}</h3>${b.length?'<h4>À garder</h4>'+b.map(x=>ligne(k,x[0])).join(''):''}${m.length?'<h4>Bons dans certains combos</h4>'+m.map(x=>ligne(k,x[0])).join(''):''}${a.length?'<h4>Les autres</h4>'+a.map(x=>ligne(k,x[0])).join(''):''}</div>`}
+function combos(){const vu=new Set(),L=[];
+ for(const r of [...W.rolls].sort((a,b)=>(b.rank=='god')-(a.rank=='god'))){if(r.rank!='god')continue;const o=k=>[...r[k]].sort((a,b)=>PTS[noterAttribut(W,k,b,D.perks).note]-PTS[noterAttribut(W,k,a,D.perks).note])[0],a=o('t1'),b=o('t2'),k=a+'-'+b;const d=L.find(x=>x.k===k);if(d){if(!d.u.includes(USE[r.use]))d.u.push(USE[r.use]);continue}L.push({k,a,b,u:[USE[r.use]]})}
+ if(W.reco.t1[0]&&W.reco.t2[0]){const a=W.reco.t1[0],b=W.reco.t2[0],d=L.find(x=>x.k===a+'-'+b);if(d)d.top=1;else L.unshift({k:a+'-'+b,a,b,u:[],top:1})}
+ return L.sort((a,b)=>!!b.top-!!a.top).slice(0,5)}
+const raisonNote=()=>{const f=D.familles[W.famille.id],g=D.groupes[W.groupe],t=[];
+ if(f)t.push(`<p><b>Sa famille, ${esc(W.famille.nom.fr)}, est notée ${f.note} :</b> ${esc(f.texte[0].toLowerCase()+f.texte.slice(1))}</p>`);
+ else t.push('<p>Cette famille d\'armes n\'est pas classée par Aegis : pas de note méta.</p>');
+ if(W.priorite)t.push(`<p><b>${W.priorite.choix==1?'Arme à avoir':'Bonne alternative'} pour :</b> ${esc(W.priorite.role)}.</p>`);
+ if(W.ailleurs.length)t.push(`<p>Cette arme existe en plusieurs versions : ${esc(et(W.ailleurs.map(pn)))} ne tombe pas sur toutes.</p>`);
+ return t.join('')};
+function resultat(){const r=sel.size?evaluer(W,[...sel],D.perks):null,o=$('res');if(!o)return;
+ if(!r||(!r.complet&&!src)){delete o.dataset.v;$('mini').hidden=true;o.innerHTML=`<h3>Ton roll</h3><p>${r?'Touche maintenant ton autre attribut principal.':'Touche les attributs de ton exemplaire dans les deux colonnes.'}</p>`;return}
+ o.dataset.v=$('mini').dataset.v=r.verdict;$('mini').hidden=false;$('mini').innerHTML=`${nt(r.note,'Note du roll')}<span>${VERDICT[r.verdict]}</span><span>Voir pourquoi</span>`;const c=['t1','t2'].map(k=>r.choix[k]).filter(Boolean),n=c.map(x=>`<b>${esc(pn(x.h))}</b> (${x.note}) : ${x.raison}`);
+ o.innerHTML=`<div class="haut">${nt(r.note,'Note du roll')}<div>${src?'Ton exemplaire'+(lieu(src)?', '+esc(lieu(src).toLowerCase()):''):'Ton roll'}<h3>${VERDICT[r.verdict]}</h3></div></div><ul>${n.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+ (r.combo?.roll.rank=='god'?`<p>Combo recommandé pour : ${et(r.usages.map(u=>USE[u]))}.</p>`:'')+
+ (r.verdict=='garder'?'':r.faible&&'SA'.includes(r.note)?`<p>Très bon roll, mais l'arme est classée ${W.notes.categorie} dans sa catégorie. Garde-la en attendant mieux.</p>`:r.verdict=='correct'?'<p>Utilisable. Garde-la en attendant mieux.</p>':'<p>Tu peux la démanteler, sauf si tu y tiens.</p>')+
+ (src?.meilleur?`<p>C'est ton meilleur roll sur ${src.exemplaires} exemplaires.</p>`:src?.exemplaires>1?`<p>Tu as un meilleur exemplaire de cette arme.</p>`:'')+
+ (src?.autreVersion?'<p>Ton exemplaire est une autre version de l\'arme : l\'avis est moins sûr.</p>':'')+
+ (src?(src.i!=null?'<p><button type="button" class="d-btn" id="oublier">Retirer de ma mémoire</button></p>':''):'<p><button type="button" class="d-btn" id="garde">Garder en mémoire</button></p>');
+}
+function selection(){document.querySelectorAll('#vueFiche .pk').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.p)));document.querySelectorAll('.combo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.split('-').every(h=>sel.has(+h))));resultat()}
+function fiche(){const w=W,g=D.groupes[w.groupe];$('vueListe').hidden=true;$('vueFiche').hidden=false;document.querySelector('.d-tete').hidden=true;document.body.style.setProperty('--accent',`var(--${w.element})`);
+ const L=combos(),mieux=D.weapons.filter(x=>x.groupe===w.groupe&&x!==w&&x.rang<w.rang).slice(0,3);
+ const fin=(k,t)=>{const l=[...w.reco[k],...w.pool[k].filter(h=>!w.reco[k].includes(h))];return l.length?`<div><h3>${t}</h3><ul>${l.map((h,i)=>`<li class="${w.reco[k].includes(h)?'bon':''}">${D2.icone(h,36)}<span>${esc(pn(h))}${w.reco[k].includes(h)&&l.length>1?' <span class="info">conseillé</span>':''}</span></li>`).join('')}</ul></div>`:''};
+ $('vueFiche').innerHTML=`<button type="button" class="d-btn retour" id="retour">Retour aux armes</button>
+ <div class="tete">${D2.icone(w.hashes[0],96).replace('<d-ico','<d-ico class="g"')}<div><h2>${esc(nm(w))}</h2><p>${sous(w)}, ${esc(w.famille.nom.fr.toLowerCase())}${nm(w)!=w.name.en?`<br><span lang="en">${esc(w.name.en)}</span>`:''} · <a href="https://www.light.gg/db/items/${w.hashes[0]}/" target="_blank" rel="noopener">Voir sur light.gg</a></p></div>
+ <div class="notes"><div>${nt(w.notes.categorie,'Dans sa catégorie')}<b>Dans sa catégorie</b><small>${w.rang}${w.rang==1?'re':'e'} sur ${w.sur} ${esc(g)}</small></div><div>${nt(w.notes.meta,'Méta générale')}<b>Méta générale</b><small>face à toutes les armes</small></div></div></div>
+ <div class="dit">${raisonNote()}</div>
+ <div class="fiche"><div><p class="aide">Touche les attributs que tu as sur ton exemplaire. Les cases bleu-vert sont celles à garder.</p><div class="cols">${colonne('t1','Premier attribut')}${colonne('t2','Deuxième attribut')}</div><button type="button" class="mini" id="mini" hidden></button>
+ <div class="fins"><h2>Les petits plus</h2><p class="info">Agréables à avoir, mais ils ne changent pas le verdict.</p><div class="cols">${fin('b','Canon')}${fin('m','Chargeur')}${fin('o','Attribut d\'origine')}</div></div></div>
+ <aside><div class="res" id="res" aria-live="polite"></div>
+ ${L.length?`<div class="combos"><h3>Combos à viser</h3><ol>${L.map(c=>`<li><button type="button" class="combo" data-c="${c.k}"><span class="ic">${D2.icone(c.a,40)}+${D2.icone(c.b,40)}</span><b>${esc(pn(c.a))} + ${esc(pn(c.b))}</b><small>${c.top?'Premier choix de chaque colonne'+(c.u.length?', '+c.u.join(', '):''):maj(c.u.join(', '))}</small></button></li>`).join('')}</ol></div>`:''}
+ ${mieux.length?`<div class="mieux"><h3>Mieux classées : ${esc(g)}</h3><ul class="armes">${mieux.map(x=>carte(x)).join('')}</ul></div>`:''}</aside></div>`;
+ selection()}
+
+/* ---- Compte Bungie ---- */
+function recevoir(c,nouveaux){persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
+ const ids=new Set([...(nouveaux||[]).map(i=>i.instanceId),...neufs.map(x=>x.id)]);neufs=inv.items.filter(x=>ids.has(x.id)).slice(0,6)}
+const parAdresse=()=>{const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x.owned,x);return true}return false};
+async function compte(){const B=window.D2Compte;if(!B||!B.statut().enLigne)return;try{const c=await B.lire();if(c){recevoir(c);onglet='miennes'}}catch(e){console.error(e);inv={message:'Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer.'}}}
+addEventListener('d2compte:maj',e=>{if(!D)return;recevoir(e.detail.compte,e.detail.changements?.nouveaux);dessineNeufs();if(W){if(src?.id&&!src.csv){const x=inv.items.find(x=>x.id===src.id);if(x)src=x}resultat()}else if(onglet==='miennes')dessineListe();if(!W)parAdresse()});
+addEventListener('hashchange',()=>D&&parAdresse());
+async function load(f){if(!f)return;inv=evaluerExport(await f.text(),D);filt='tous';miennes()}
+
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.w)pick(D.weapons[d.w]);if(d.f){filt=d.f;drawInv()}if(d.del){saved.splice(d.del,1);keep();drawSaved()}
- if(d.open){const x=inv.items[d.open];pick(x.weapon,x.owned);scrollTo({top:0})}
- if(t.id=='save'){saved.unshift({w:W.name.en,p:owned()});keep();drawSaved();t.textContent='Ajoutée plus bas';t.disabled=true}});
-$('form').onchange=e=>{const n=e.target.dataset.n,v=+e.target.value,c=e.target.checked;if(!n)return;
- if(!v){none[n]=c;if(c)sel[n].clear()}else{c?sel[n].add(v):sel[n].delete(v);if(c)none[n]=false}
- document.querySelectorAll(`[data-n="${n}"]`).forEach(i=>i.checked=+i.value?sel[n].has(+i.value):none[n]);show()};
-$('csv').onchange=e=>load(e.target.files[0]);
-for(const t of['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
-const boot=st=>fetch('data/rolls.json').then(r=>r.json()).then(d=>{D=d;$('count').textContent=d.weapons.length+' armes légendaires sont couvertes.';
- const w=d.weapons.find(w=>w.name.en==(st?.w||'Yeartide Apex'));pick(w,st?.p);if(st?.inv){inv=st.inv;inv.items?.forEach(x=>{x.weapon=d.weapons.find(w=>w.name.en==x.weapon.name.en)});inv.items=inv.items?.filter(x=>x.weapon);drawInv()}drawSaved();if(!inv)compte()}).catch(e=>{console.error(e);$('out').innerHTML='<h2>Données introuvables</h2><p>Le fichier des rolls n\'a pas pu être lu. Recharge la page.</p>'});
-const h=window.claude?.hot;h?.snapshot?.(()=>({w:W?.name.en,p:W&&ready()?owned():undefined,inv}));h?.ready?h.ready(boot):boot(h?.data);
+ if(d.o){onglet=d.o;max=60;$('contenu').innerHTML='';dessineListe()}
+ else if(d.w)ouvrir(D.weapons[d.w]);
+ else if(d.i){const x=inv.items[d.i];ouvrir(x.weapon,x.owned,x)}
+ else if(d.s){const s=saved[d.s],w=D.weapons.find(w=>w.name.en===s.w);ouvrir(w,s.p.map(h=>C.canon(h)??h),{i:+d.s})}
+ else if(d.f){filt=d.f;max=60;miennes()}
+ else if(t.id=='plus'){max+=90;dessineListe()}
+ else if(t.id=='retour')fermer();
+ else if(t.id=='mini')$('res').scrollIntoView({block:'center'});
+ else if(d.p){const h=+d.p;src=null;const on=!sel.has(h);for(const k of['t1','t2'])if(W.pool[k].includes(h)&&on&&!W.pool[k=='t1'?'t2':'t1'].includes(h))W.pool[k].forEach(x=>sel.delete(x));on?sel.add(h):sel.delete(h);selection()}
+ else if(d.c){src=null;sel=new Set(d.c.split('-').map(Number));selection()}
+ else if(t.id=='garde'){saved.unshift({w:W.name.en,p:[...sel]});keep();t.textContent='Gardé dans « Mes armes »';t.disabled=true}
+ else if(t.id=='oublier'){saved.splice(src.i,1);keep();fermer()}});
+document.addEventListener('input',e=>{const k={q:'q',fg:'g',fe:'e',ft:'t'}[e.target.id];if(k){F[k]=e.target.value;max=60;toutes()}});
+document.addEventListener('change',e=>{if(e.target.id=='csv')load(e.target.files[0])});
+for(const t of['dragover','dragleave','drop'])document.addEventListener(t,e=>{const z=e.target.closest?.('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&W&&!document.querySelector('#d-bulle:not([hidden])'))fermer()});
+const boot=async st=>{try{D=await(await fetch('data/rolls.json')).json()}catch(e){console.error(e);$('contenu').innerHTML='<p class="err">Le fichier des armes n\'a pas pu être lu. Recharge la page.</p>';return}
+ C=chercheur(D);if(st?.F)Object.assign(F,st.F);await compte();if(st?.onglet)onglet=st.onglet;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({F,onglet,w:W?.hashes[0],p:[...sel]}));h?.ready?h.ready(boot):boot(h?.data);
 }
 </script></body></html>

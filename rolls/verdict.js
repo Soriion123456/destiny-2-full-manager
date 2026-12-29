@@ -1,20 +1,45 @@
-// Règles du verdict. Sans interface, pour pouvoir servir aux builds et aux loadouts.
+// Règles des notes et du verdict. Sans interface, pour pouvoir servir aux builds et aux loadouts.
 const VERDICT = {garder: 'À garder', correct: 'Correct', demanteler: 'À démanteler'};
+const POINTS = {S: 5, A: 4, B: 3, C: 2, D: 1, F: 0}, LETTRES = 'FDCBAS';
 
-/** weapon : entrée de rolls.json. owned : liste des hash d'attributs présents sur l'exemplaire. */
-function evaluer(weapon, owned, mode = 'pve') {
-  const have = new Set(owned.map(Number));
-  const rolls = weapon.rolls.filter(r => r.mode === mode);
-  if (!rolls.length) return null;
-  const complets = [], partiels = new Set();
-  for (const r of rolls) {
-    const a = r.t1.filter(h => have.has(h)), b = r.t2.filter(h => have.has(h));
-    a.concat(b).forEach(h => partiels.add(h));
-    if (a.length && b.length) complets.push({roll: r, a, b});
+/** Note d'un attribut sur une arme précise. col : 't1' ou 't2'. h : clé de data.perks. */
+function noterAttribut(w, col, h, perks) {
+  const i = w.reco[col].indexOf(h);
+  if (i === 0) return {note: 'S', raison: 'premier choix'};
+  if (i > 0) return {note: 'A', raison: 'conseillé'};
+  const r = w.rolls.filter(r => r[col].includes(h));
+  if (r.some(r => r.rank === 'god')) return w.reco[col].length ? {note: 'B', raison: 'bon dans certains combos'} : {note: 'A', raison: 'conseillé'};
+  if (r.length) return {note: 'C', raison: 'second choix'};
+  // pas conseillé sur cette arme : sa valeur générale, plafonnée à C
+  const t = perks[h]?.tier;
+  return {note: {S: 'C', A: 'C', B: 'C', C: 'D', F: 'F'}[t] || 'D', raison: 'pas conseillé ici'};
+}
+
+/** weapon : entrée de rolls.json. owned : hash des attributs présents. perks : data.perks. Renvoie null si aucun attribut n'est reconnu. */
+function evaluer(w, owned, perks) {
+  const have = [...new Set(owned)].filter(h => perks[h] && 'effet' in perks[h] && perks[h].effet !== null);
+  const orig = new Set(w.pool.o), cols = {t1: [], t2: []}, reste = [];
+  for (const h of have) {
+    if (orig.has(h)) continue;
+    const a = w.pool.t1.includes(h), b = w.pool.t2.includes(h);
+    if (a) cols.t1.push(h);
+    if (b) cols.t2.push(h);
+    if (!a && !b && perks[h].tier) reste.push(h); // autre version de l'arme
   }
-  const top = complets.filter(c => c.roll.rank === 'god');
-  const verdict = top.length ? 'garder' : complets.length || partiels.size ? 'correct' : 'demanteler';
-  return {verdict, complets: top.length ? top : complets, partiels: [...partiels], secondChoix: !top.length && complets.length > 0};
+  for (const h of reste) (cols.t1.length ? cols.t2.length ? null : cols.t2 : cols.t1)?.push(h);
+  if (!cols.t1.length && !cols.t2.length) return null;
+  const choix = {};
+  for (const k of ['t1', 't2']) choix[k] = cols[k].map(h => ({h, ...noterAttribut(w, k, h, perks)})).sort((a, b) => POINTS[b.note] - POINTS[a.note])[0] || null;
+  const combos = w.rolls.map(r => ({roll: r, a: r.t1.filter(h => cols.t1.includes(h)), b: r.t2.filter(h => cols.t2.includes(h))})).filter(c => c.a.length && c.b.length);
+  const combo = combos.find(c => c.roll.rank === 'god') || combos[0] || null;
+  const complet = !!(choix.t1 && choix.t2);
+  let p = ((choix.t1 ? POINTS[choix.t1.note] : 0) + (choix.t2 ? POINTS[choix.t2.note] : 0)) / 2;
+  if (combo?.roll.rank === 'god') p = Math.max(p, 4);
+  const note = p >= 4.5 ? 'S' : LETTRES[Math.floor(p)];
+  const cat = w.notes.categorie, faible = cat === 'D' || cat === 'F';
+  let verdict = 'SA'.includes(note) ? 'garder' : 'BC'.includes(note) ? 'correct' : 'demanteler';
+  if (verdict === 'garder' && faible) verdict = 'correct';
+  return {verdict, note, points: p, choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet};
 }
 
 /** Lecture d'un CSV (guillemets, virgules et retours à la ligne compris). */
@@ -34,26 +59,34 @@ function lireCsv(text) {
   return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ''])));
 }
 
-const cle = s => s.toLowerCase().replace(/\*$/, '').replace(/^enhanced | enhanced$/g, '').replace(/[’]/g, "'").trim();
+const cle = s => s.toLowerCase().replace(/\*$/, '').replace(/^enhanced | enhanced$/g, '').replace(/ \((adept|harrowed|timelost|adepte)\)$/, '').replace(/[’]/g, "'").trim();
 
 /** Retrouve l'arme de la liste : par hash, sinon par nom (autre version). */
 function chercheur(data) {
-  const parHash = new Map(), parNom = new Map(), noms = new Map();
-  for (const w of data.weapons) { w.hashes.forEach(h => parHash.set(h, w)); for (const n of [w.name.en, w.name.fr]) if (n) parNom.set(cle(n), w); }
-  for (const [h, p] of Object.entries(data.perks)) for (const n of [p.name.en, p.name.fr]) if (n) {
-    const k = cle(n); if (!noms.has(k)) noms.set(k, []); noms.get(k).push(+h);
+  const parHash = new Map(), parNom = new Map(), noms = new Map(), alias = new Map();
+  for (const w of data.weapons) { w.hashes.forEach(h => parHash.set(h, w)); for (const n of [w.name.en, w.name.fr]) if (n && !parNom.has(cle(n))) parNom.set(cle(n), w); }
+  for (const [h, p] of Object.entries(data.perks)) {
+    p.hashes.forEach(x => alias.set(x, +h));
+    for (const n of [p.name.en, p.name.fr]) { const k = cle(n); if (!noms.has(k)) noms.set(k, []); noms.get(k).push(+h); }
   }
   return {
+    arme: h => parHash.get(+h) || null,
     attribut: n => noms.get(cle(n)) || [],
-    /** null = sans avis : arme inconnue, ou autre version sans aucun attribut de la liste. */
+    canon: h => alias.get(+h),
     noter(hash, nom, owned) {
-      const exact = parHash.get(hash), w = exact || parNom.get(cle(nom || ''));
-      if (!w) return null;
-      const res = evaluer(w, owned);
-      if (!res || (!exact && w.autresVersions && res.verdict === 'demanteler')) return null;
-      return {weapon: w, owned, res, autreVersion: !exact};
+      const exact = parHash.get(hash), w = exact || parNom.get(cle(nom || '')); if (!w) return null;
+      const o = [...new Set(owned.map(h => alias.get(+h) ?? +h))], res = evaluer(w, o, data.perks);
+      return res && {weapon: w, owned: o, res, autreVersion: !exact};
     },
   };
+}
+
+/** Parmi plusieurs exemplaires de la même arme, marque le meilleur. */
+function classer(items) {
+  const g = new Map();
+  for (const x of items) { const k = x.weapon.hashes[0]; if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+  for (const l of g.values()) { const m = Math.max(...l.map(x => x.res.points)); for (const x of l) { x.exemplaires = l.length; x.meilleur = l.length > 1 && x.res.points === m; } }
+  return items;
 }
 
 /** Évalue les armes du compte Bungie. items : c.items de D2Compte.lire(). attributs : D2Compte.attributsPourVerdict. */
@@ -62,12 +95,12 @@ function evaluerCompte(items, data, attributs) {
   const out = {items: [], absentes: [], exotiques: 0, total: armes.length};
   for (const i of armes) {
     if (i.exotic) { out.exotiques++; continue; }
-    const owned = [...new Set([...attributs(i), ...[...i.plugs, ...i.options].flatMap(p => c.attribut(p.name.en))])];
+    const owned = [...attributs(i), ...[...i.plugs, ...i.options].flatMap(p => c.attribut(p.name.en))].filter(Boolean);
     const n = c.noter(i.hash, i.name.en, owned);
     if (!n) { out.absentes.push(i.name.fr || i.name.en); continue; }
-    out.items.push({...n, id: i.instanceId, power: i.power, icon: i.icon, location: i.location, characterId: i.characterId, locked: i.locked});
+    out.items.push({...n, id: i.instanceId, power: i.power, location: i.location, characterId: i.characterId, locked: i.locked});
   }
-  return out;
+  classer(out.items); return out;
 }
 
 /** Évalue l'export « armes » de DIM. */
@@ -85,6 +118,6 @@ function evaluerExport(text, data) {
     items.push({...n, id: String(r.Id).replace(/\D/g, ''), power: r.Power});
   }
   if (rows.length > exotiques && !connus) return {erreur: 'langue'};
-  return {items, absentes, exotiques, total: rows.length};
+  return {items: classer(items), absentes, exotiques, total: rows.length};
 }
-if (typeof module !== 'undefined') module.exports = {evaluer, evaluerExport, evaluerCompte, lireCsv, VERDICT};
+if (typeof module !== 'undefined') module.exports = {evaluer, noterAttribut, evaluerExport, evaluerCompte, chercheur, lireCsv, VERDICT};
