@@ -24,7 +24,11 @@ window.D2Compte = (() => {
   };
   const enLigne = () => location.protocol === 'https:' && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
   const adresses = () => ({retour: racine, origine: new URL(racine).origin});
-  const config = () => lireLS(K.conf);
+  /* Réglages du site (cle-bungie.json, communs à tous les visiteurs), sinon ceux saisis dans ce navigateur. */
+  let site = null;
+  const valide = c => c && /^[0-9a-f]{32}$/i.test(c.cle) && /^\d{1,9}$/.test(c.clientId) ? {cle: String(c.cle).toLowerCase(), clientId: String(c.clientId)} : null;
+  const pret = fetch(racine + 'cle-bungie.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(c => { site = valide(c); }).catch(() => {});
+  const config = () => site || lireLS(K.conf);
   function reglerConfig(cle, clientId) {
     cle = String(cle).trim().toLowerCase(); clientId = String(clientId).trim();
     if (!/^[0-9a-f]{32}$/.test(cle)) throw new Erreur('cle', 'La clé d’API doit contenir 32 caractères, de 0 à 9 et de a à f.');
@@ -35,7 +39,7 @@ window.D2Compte = (() => {
   const jeton = () => { const j = lireLS(K.jeton); return j && j.expire > Date.now() + 30000 ? j : null; };
   function statut() {
     const e = lireLS(K.eq), j = jeton();
-    return {enLigne: enLigne(), configure: !!config(), connecte: !!j, expireA: j?.expire || null, pseudo: e?.pseudo || null, majA: e?.majA || null};
+    return {enLigne: enLigne(), configure: !!config(), siteRegle: !!site, connecte: !!j, expireA: j?.expire || null, pseudo: e?.pseudo || null, majA: e?.majA || null};
   }
   function connexion() {
     const c = config(); if (!c) throw new Erreur('config', 'Renseigne d’abord la clé d’API et le client_id.');
@@ -45,6 +49,7 @@ window.D2Compte = (() => {
   }
   /** À appeler à l'ouverture de la page compte. Renvoie true si l'on revient de Bungie avec succès. */
   async function retour() {
+    await pret;
     const u = new URL(location.href), code = u.searchParams.get('code'), refus = u.searchParams.get('error');
     if (!code && !refus) return false;
     const attendu = sessionStorage.getItem(K.etat); sessionStorage.removeItem(K.etat);
@@ -83,6 +88,7 @@ window.D2Compte = (() => {
   }
   /** Lit le compte et garde une copie dans ce navigateur. Renvoie le même résultat que lire(). */
   async function actualiser() {
+    await pret;
     const o = await objets(), m = await appel('/User/GetMembershipsForCurrentUser/'), p = choisirProfil(m);
     if (!p) throw new Erreur('sans-destiny', MSG[1601][1]);
     const r = await appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/?components=100,102,200,201,205,206,300,304,305,310`);
@@ -167,5 +173,5 @@ window.D2Compte = (() => {
   }
   /** Hash à donner à evaluer() de app/rolls/verdict.js : attributs actifs et options, versions améliorées ramenées à la version normale. */
   const attributsPourVerdict = arme => [...new Set([...arme.plugs, ...arme.options].filter(p => p.kind === 'perk').flatMap(p => [p.hash, p.base]))];
-  return {statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, Erreur};
+  return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, Erreur};
 })();

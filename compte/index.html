@@ -22,14 +22,15 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 <main class="large">
 <p id="msg" role="alert" hidden></p>
 <section id="horsligne" class="d-panneau" hidden><h2>Disponible sur la version en ligne</h2><p>Bungie n’accepte la connexion que depuis un vrai site internet. Ouvre l’app à son adresse en ligne pour relier ton compte.</p></section>
-<section id="config" class="d-panneau" hidden><h2>Relier l’app à Bungie</h2><p>À faire une seule fois par navigateur. Compte environ cinq minutes.</p>
+<section id="config" class="d-panneau" hidden><h2>Préparer le bouton de connexion</h2><p>Réservé au créateur du site, une seule fois. Ensuite, un simple bouton suffit, comme sur DIM : Bungie demande que chaque site soit d’abord déclaré chez eux.</p>
 <ol><li>Ouvre le <a href="https://www.bungie.net/en/Application" target="_blank" rel="noopener">portail des applications Bungie</a>, connecte-toi, puis choisis « Create New App ».</li>
 <li>Remplis le formulaire avec ces valeurs :<table><tbody id="valeurs"></tbody></table></li>
 <li>Dans les autorisations (Scope), coche seulement la lecture de l’inventaire et du coffre Destiny. L’app ne peut alors rien modifier ni supprimer.</li>
-<li>Valide, puis recopie ici les deux valeurs affichées par Bungie. Elles restent dans ce navigateur.</li></ol>
+<li>Valide, puis recopie ici les deux valeurs affichées par Bungie. Elles restent dans ce navigateur pour ce premier essai.</li></ol>
 <form id="f"><label for="cle">API Key<input class="d-champ" id="cle" autocomplete="off" spellcheck="false" required></label><label for="cid">OAuth client_id<input class="d-champ" id="cid" inputmode="numeric" autocomplete="off" required></label>
 <div class="barre"><button class="d-btn go">Enregistrer et se connecter</button><button type="button" class="d-btn" id="annuler" hidden>Annuler</button><button type="button" class="d-btn" id="oublier" hidden>Oublier ces réglages</button></div></form></section>
-<section id="connecter" class="d-panneau" hidden><h2>Se connecter</h2><p>Tu vas passer par le site de Bungie. Ton mot de passe n’est jamais transmis à cette app. La connexion dure une heure, et ton équipement reste consultable ensuite.</p><button id="go" class="d-btn go">Se connecter avec Bungie</button></section>
+<section id="connecter" class="d-panneau" hidden><h2>Relie ton compte Destiny 2</h2><p>Retrouve tes personnages, tes armes et tes loadouts dans l’app.</p><button id="go" class="d-btn go">Se connecter avec Bungie</button><p class="mut">Tu te connectes sur le site de Bungie : ton mot de passe n’est jamais transmis à cette app. Elle peut lire ton équipement, pas le modifier.</p></section>
+<section id="partage" class="d-panneau" hidden><h2>Dernière étape : le bouton pour tout le site</h2><p>La connexion marche dans ce navigateur. Pour avoir le bouton direct partout, téléphone compris :</p><ol><li>Clique sur « Copier les réglages ».</li><li><a id="fichier" target="_blank" rel="noopener" href="https://github.com/Soriion123456/destiny-2-full-manager/edit/main/compte/cle-bungie.json">Ouvre le fichier sur GitHub</a>, efface son contenu, colle, puis valide avec « Commit changes ».</li></ol><p class="mut">La clé d’API sera visible dans le code du site. C’est normal pour ce type de connexion : elle ne donne accès à aucun compte.</p><button id="copier" class="d-btn">Copier les réglages</button></section>
 <div id="compte" hidden><div id="persos" class="persos" role="group" aria-label="Personnage"></div><div id="contenu"></div></div>
 </main>
 <footer class="large mut" style="padding-block:20px;font-size:14px">Images et noms du jeu © Bungie. Site de fan, sans lien avec Bungie.</footer>
@@ -42,9 +43,9 @@ let d=null,perso=null,reglage=false;
 const dire=(t,ok)=>{$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className=ok?'ok':''};
 const quand=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 function vue(){const s=C.statut(),pret=s.enLigne;
- $('horsligne').hidden=pret;$('config').hidden=!pret||(s.configure&&!reglage);
- $('connecter').hidden=!pret||!s.configure||s.connecte||reglage;$('go').textContent=d?'Se reconnecter pour actualiser':'Se connecter avec Bungie';
- $('maj').hidden=!s.connecte;$('reglages').hidden=!s.configure||reglage;$('sortir').hidden=!s.connecte&&!d;$('annuler').hidden=$('oublier').hidden=!s.configure;
+ $('horsligne').hidden=pret;$('config').hidden=!pret||(s.configure&&!reglage);$('partage').hidden=!s.connecte||s.siteRegle||!d||reglage;
+ $('connecter').hidden=!pret||!s.configure||s.connecte||reglage||!!d;
+ $('maj').hidden=!s.configure||(!s.connecte&&!d);$('reglages').hidden=!s.configure||s.siteRegle||reglage;$('sortir').hidden=!s.connecte&&!d;$('annuler').hidden=$('oublier').hidden=!s.configure;
  $('etat').textContent=d?`${d.pseudo}, lu le ${quand(d.majA)}`:s.connecte?'Connecté':'Aucun compte relié';
  $('compte').hidden=!d||reglage;if(d)compte()}
 const img=u=>u&&u.replace('https://www.bungie.net','');
@@ -58,7 +59,7 @@ function compte(){if(!d.characters.some(c=>c.id===perso))perso=d.characters[0]?.
  <section class="d-panneau"><h2 class="d-titre">Loadouts enregistrés dans le jeu</h2>${lo.length?`<div class="d-grille">${lo.map(l=>{const x=Object.values(l.armor).find(a=>a?.exotic),g=x?d.items.find(i=>i.instanceId===x.instanceId):d.items.find(i=>i.hash===l.subclass.hash);return D2.objet({hash:g?.hash,nom:l.name,type:'Loadout du jeu',rare:x?'exo':undefined,src:img(g?.icon)},[l.subclass.element&&EL[l.subclass.element],x&&x.name.fr,l.manquants&&(l.manquants>1?l.manquants+' objets introuvables':'1 objet introuvable')].filter(Boolean).join(', '))}).join('')}</div>`:'<p class="mut">Aucun loadout enregistré sur ce personnage.</p>'}</section>
  <section class="d-panneau"><h2 class="d-titre">Tout mon compte</h2><p>${arm.length} arme${arm.length>1?'s':''} et ${pa.length} pièce${pa.length>1?'s':''} d’armure lues, sur tes personnages${d.coffreLu?' et dans ton coffre':''}.</p><a class="d-btn" href="../rolls/index.html">Voir ce que valent mes armes</a>
  ${d.coffreLu?'':'<p>Le coffre n’a pas pu être lu. Vérifie l’autorisation de lecture de l’inventaire sur le portail Bungie.</p>'}${d.inconnus?`<p>${d.inconnus} modèle(s) d’objet non reconnu(s) ont été ignorés.</p>`:''}${d.gardeEnMemoire?'':'<p>Ce navigateur n’a pas pu garder la copie : les autres pages ne verront pas ton équipement.</p>'}</section>`}
-async function maj(){$('maj').disabled=true;$('etat').textContent='Lecture de ton équipement…';let e=null;try{d=await C.actualiser()}catch(x){e=x}$('maj').disabled=false;vue();dire(e&&(e.message||'Erreur inattendue.'))}
+async function maj(){if(!C.statut().connecte)return aller();$('maj').disabled=true;$('etat').textContent='Lecture de ton équipement…';let e=null;try{d=await C.actualiser()}catch(x){e=x}$('maj').disabled=false;vue();dire(e&&(e.message||'Erreur inattendue.'))}
 $('persos').onclick=e=>{const b=e.target.closest('button');if(b){perso=b.dataset.p;compte();document.querySelector(`[data-p="${CSS.escape(perso)}"]`)?.focus()}};
 $('maj').onclick=maj;
 const aller=()=>{try{C.connexion()}catch(e){dire(e.message)}};$('go').onclick=aller;
@@ -67,8 +68,9 @@ $('annuler').onclick=()=>{reglage=false;dire('');vue()};
 $('oublier').onclick=()=>{C.toutEffacer();d=null;reglage=false;$('f').reset();vue();dire('Réglages et copie de l’équipement effacés de ce navigateur.',true)};
 $('sortir').onclick=()=>{C.deconnexion();d=null;reglage=false;vue();dire('Déconnecté. La copie de ton équipement est effacée de ce navigateur.',true)};
 $('f').onsubmit=e=>{e.preventDefault();try{C.reglerConfig($('cle').value,$('cid').value);reglage=false;aller()}catch(x){dire(x.message)}};
+$('copier').onclick=async()=>{const t=JSON.stringify(C.config(),null,1);try{await navigator.clipboard.writeText(t);$('copier').textContent='Copié'}catch{$('copier').textContent='Copie bloquée par le navigateur'}setTimeout(()=>$('copier').textContent='Copier les réglages',2500)};
 const a=C.adresses();
 $('valeurs').innerHTML=[['Application Name','Mon gestionnaire Destiny 2'],['Website',a.retour],['OAuth Client Type','Public',1],['Redirect URL',a.retour],['Origin Header',a.origine]].map(([k,v,n])=>`<tr><th scope="row">${k}</th><td><code>${esc(v)}</code>${n?'':`<button type="button" class="d-btn" data-v="${esc(v)}">Copier</button>`}</td></tr>`).join('');
 $('valeurs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copié'}catch{b.textContent='Sélectionne le texte'}setTimeout(()=>b.textContent='Copier',1800)};
-(async()=>{let neuf=false;try{neuf=await C.retour()}catch(e){dire(e.message)}try{d=await C.lire()}catch(e){dire(e.message)}vue();if(neuf)maj()})();
+(async()=>{let neuf=false;await C.pret;try{neuf=await C.retour()}catch(e){dire(e.message)}try{d=await C.lire()}catch(e){dire(e.message)}vue();if(neuf)maj()})();
 }</script></body></html>

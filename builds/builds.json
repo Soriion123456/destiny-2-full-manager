@@ -1699,6 +1699,171 @@
    "officiel": "Réduit le délai de récupération de l'attaque de mêlée lorsque vous utilisez votre compétence de classe.",
    "cout": 1
   },
+  "gifted": {
+   "hash": 1627691271,
+   "name": {
+    "fr": "Conviction donnée",
+    "en": "Gifted Conviction"
+   },
+   "effet": "Attaque de la tempête lance trois projectiles qui infligent Secousse. Chaque Secousse infligée de près réduit les dégâts que tu subis pendant 10 s, jusqu'à 3 cumuls.",
+   "officiel": "Activer Ascension ou Attaque de la tempête lance des explosifs rebondissants sur les cibles proches, leur infligeant des Secousses et des dégâts. Les Secousses sur les cibles proches vous confèrent de la résistance aux dégâts."
+  },
+  "cowl": {
+   "hash": 2203146422,
+   "name": {
+    "fr": "Capuche d'assassin",
+    "en": "Assassin's Cowl"
+   },
+   "effet": "Tuer avec ta mêlée chargée, ou au coup de grâce, te rend invisible et te soigne. Plus l'ennemi est fort, plus l'invisibilité dure.",
+   "officiel": "Les frags de mêlée chargés confèrent l'invisibilité et régénèrent une partie des points de vie et boucliers. Les coups de grâce et les frags de cibles puissantes augmentent la durée de l'invisibilité et la quantité de points de vie et de boucliers restaurés."
+  },
+  "guile": {
+   "hash": 900910756,
+   "name": {
+    "fr": "Ruse de l'hiver",
+    "en": "Winter's Guile"
+   },
+   "effet": "Chaque élimination à la mêlée ou au glaive ajoute un cumul, jusqu'à 10, et ta mêlée frappe bien plus fort. À 10 cumuls, ta mêlée suivante déclenche 10 s de dégâts énormes.",
+   "officiel": "Les frags de mêlée et avec coup de grâce augmentent les dégâts de mêlée. Lorsque les cumuls sont au maximum, votre vitesse de rechargement de l'attaque de mêlée est largement augmentée pendant un court moment."
+  },
+  "trinity": {
+   "hash": 814876685,
+   "name": {
+    "fr": "Goule trinitaire",
+    "en": "Trinity Ghoul"
+   },
+   "effet": "Une élimination de précision charge la flèche suivante : elle fait sauter des éclairs entre les ennemis proches.",
+   "officiel": "Tire une flèche qui se divise une fois relâchée. Viser et tendre l'arc au maximum réduit la dispersion."
+  },
+  "thunder": {
+   "hash": 3325463374,
+   "name": {
+    "fr": "Maître du tonnerre",
+    "en": "Thunderlord"
+   },
+   "effet": "Plus tu gardes la détente enfoncée, plus elle tire vite. Ses éliminations font tomber la foudre et donnent un cumul de Charge éclair.",
+   "officiel": "Les frags avec cette arme génèrent des éclairs qui étourdissent. Les éclairs octroient un cumul de Charge éclair. Efficace contre les Champions surchargés."
+  },
+  "tempest": {
+   "hash": 4194622037,
+   "name": {
+    "fr": "Attaque de la tempête",
+    "en": "Tempest Strike"
+   },
+   "effet": "Mêlée chargée pendant une glissade : une vague qui inflige Secousse à tout ce qu'elle touche, et tu résistes mieux aux dégâts pendant 4 s.",
+   "officiel": "En glissant, activez une attaque de mêlée chargée pour déclencher un uppercut dévastateur qui parcourt le sol devant vous, faisant subir des dégâts et des secousses aux cibles touchées. Éliminer des cibles touchées par des secousses octroient une Charge éclair."
+  },
+  "lethal": {
+   "hash": 4194622038,
+   "name": {
+    "fr": "Courant meurtrier",
+    "en": "Lethal Current"
+   },
+   "effet": "Après ton esquive, ta mêlée suivante part de plus loin, inflige Secousse et déclenche une explosion.",
+   "officiel": "Après une esquive, votre prochaine attaque de mêlée a une plus grande portée, inflige des secousses à la cible et crée une réplique qui fait subir des dégâts. De plus, quand vous infligez des dégâts à une cible qui subit des secousses avec votre attaque de mêlée, vous lui infligez également Cécité."
+  },
+  "flow": {
+   "hash": 4194622036,
+   "name": {
+    "fr": "État de grâce",
+    "en": "Flow State"
+   },
+   "effet": "Tuer une cible sous Secousse te donne Amplificateur. Avec lui, ton esquive revient plus vite et tu recharges plus vite.",
+   "officiel": "Éliminer une cible subissant des secousses vous confère Amplificateur. Quand vous bénéficiez d'Amplificateur, votre esquive se recharge plus rapidement, vous êtes plus résistant quand vous esquivez et votre vitesse de rechargement augmente grandement."
+  },
+  "tof": {
+   "hash": 83039193,
+   "name": {
+    "fr": "Empreinte du feu",
+    "en": "Touch of Flame"
+   },
+   "effet": "Améliore certaines grenades. Ta Grenade de soin soigne plus fort et donne une meilleure Restauration.",
+   "officiel": "Vos grenades de soin, solaires, à décharges et à fusion ont des fonctions améliorées. Grenade de soin : améliore la force des effets de Soin et de Restauration appliqués. Consommer l'énergie d'une Grenade de soin avec Montée de chaleur applique aussi Restauration aux alliés à proximité. Grenade solaire : augmente la durée de persistance. Émet régulièrement des bulles de lave autour de son périmètre. Grenade à décharges : augmente le rayon de recherche de la cible et le décompte maximum de cibles. Grenade à fusion : explose deux fois."
+  },
+  "s_edge": {
+   "hash": 3769507635,
+   "name": {
+    "fr": "Lame de l'orage",
+    "en": "Storm's Edge"
+   },
+   "effet": "Tu lances ton couteau et tu te téléportes dessus pour frapper tout autour, jusqu'à trois fois.",
+   "officiel": "Invoquez une dague électrifiée et lancez-la dans la direction de votre visée. Lorsque la dague atteint une surface ou une cible, vous effectuez un Saut éclair à son emplacement et réalisez une frappe tourbillonnante puissante, infligeant des dégâts à toutes les cibles environnantes. Peut être réactivée après la frappe pour réaliser des lancers supplémentaires. Si la dague vole assez longtemps sans rien toucher, elle explose et vous effectuez un Saut éclair à l'endroit de l'explosion."
+  },
+  "s_gather": {
+   "hash": 3769507632,
+   "name": {
+    "fr": "Formation orageuse",
+    "en": "Gathering Storm"
+   },
+   "effet": "Tu plantes ton bâton : la foudre tombe, puis frappe les ennemis proches.",
+   "officiel": "Envoyez votre lance pour qu'elle se plante dans une surface ou une cible imposante et envoie des secousses aux cibles proches. Au bout d'un court moment, un coup de foudre dévastateur frappe la lance et la surcharge d'énergie cryo-électrique. Une fois surchargée, votre lance envoie des éclairs sur les ennemis proches."
+  },
+  "s_song": {
+   "hash": 2274196884,
+   "name": {
+    "fr": "Chant des flammes",
+    "en": "Song of Flame"
+   },
+   "effet": "Tu te couvres de flammes : tes compétences reviennent bien plus vite et tu subis moins de dégâts.",
+   "officiel": "Déchaînez votre feu intérieur afin d'appliquer Radiance à vos armes équipées et d'augmenter vos compétences. [Mêlée] : réalisez une attaque de mêlée surchargée qui tire des projectiles supplémentaires. [Grenade] : créez une petite flamme intelligente qui localise les cibles et explose en infligeant des Blessures solaires, puis traque d'autres cibles avoisinantes. Lorsque Chant des flammes est actif, vos alliés proches et vous-mêmes régénérez vos compétences plus rapidement, êtes plus résistants aux dégâts entrants et vos armes solaires et cinétiques infligent des Blessures solaires aux cibles."
+  },
+  "m_combo": {
+   "hash": 2716335211,
+   "name": {
+    "fr": "Coups combinés",
+    "en": "Combination Blow"
+   },
+   "effet": "Un coup de poing. Tuer avec te soigne, rend ton esquive et renforce tes mêlées suivantes.",
+   "officiel": "Une frappe rapide qui augmente temporairement vos dégâts de mêlée quand vous éliminez une cible, et se cumule trois fois. Éliminer des cibles avec cette compétence confère de l'énergie de compétence de classe et restaure une petite quantité de santé. Le gain d'énergie est échelonné sur votre compétence de classe."
+  },
+  "m_celest": {
+   "hash": 1470370539,
+   "name": {
+    "fr": "Feu céleste",
+    "en": "Celestial Fire"
+   },
+   "effet": "Trois boules de feu en spirale.",
+   "officiel": "Lancez une spirale de trois décharges d'énergie solaire explosives, et infligez des Blessures solaires à chaque cible touchée."
+  },
+  "g_flash": {
+   "hash": 2909720723,
+   "name": {
+    "fr": "Grenade aveuglante",
+    "en": "Flashbang Grenade"
+   },
+   "effet": "Une grenade qui explose et inflige Cécité.",
+   "officiel": "Une grenade explosive qui inflige des dégâts et Cécité aux cibles proches."
+  },
+  "arcres": {
+   "hash": 953234331,
+   "name": {
+    "fr": "Résistance cryo-électrique",
+    "en": "Arc Resistance"
+   },
+   "effet": "Tu subis moins de dégâts cryo-électriques.",
+   "officiel": "Réduit les dégâts cryo-électriques infligés par les combattants.",
+   "cout": 2
+  },
+  "holster": {
+   "hash": 3581696649,
+   "name": {
+    "fr": "Étui filobscur",
+    "en": "Strand Holster"
+   },
+   "effet": "Tes armes filobscures rangées se rechargent peu à peu.",
+   "officiel": "Recharge peu à peu vos armes filobscures rangées.",
+   "cout": 2
+  },
+  "kinsurge": {
+   "hash": 14520248,
+   "name": {
+    "fr": "Surcharge d'arme cinétique",
+    "en": "Kinetic Weapon Surge"
+   },
+   "effet": "Tes armes cinétiques frappent plus fort avec des charges d'armure.",
+   "officiel": "La récupération d'un orbe de puissance vous confère 1 charge d'armure temporaire.",
+   "cout": 3
+  },
   "c_tower_solar": {
    "hash": 2495523340,
    "name": {
@@ -1743,6 +1908,15 @@
    },
    "effet": "Un muret : tu tires par-dessus et tu recharges plus vite.",
    "officiel": "Crée une petite barrière par-dessus laquelle vous pouvez viser et qui augmente la vitesse de rechargement, la stabilité et la portée de votre arme. Attire les tirs ennemis quand vous vous abritez derrière."
+  },
+  "c_gambler_arc": {
+   "hash": 426473317,
+   "name": {
+    "fr": "Esquive du parieur",
+    "en": "Gambler's Dodge"
+   },
+   "effet": "Une esquive au sol qui rend de la mêlée.",
+   "officiel": "Esquivez pour vous jeter à terre, éviter les attaques ennemies et générer de l'énergie d'attaque de mêlée. Le gain d'énergie est échelonné sur votre statistique de mêlée. Esquiver à proximité des ennemis augmente le gain d'énergie."
   },
   "c_gambler_solar": {
    "hash": 3636300855,
@@ -1814,7 +1988,8 @@
     "en": "Bleak Watcher"
    },
    "effet": "Maintenir la touche grenade pose une tourelle de Stase qui ralentit puis gèle les ennemis.",
-   "officiel": "[Grenade] : Maintenez appuyé pour transformer votre grenade en tourelle stasique qui tire des projectiles capables de ralentir les projectiles des ennemis à proximité."
+   "officiel": "[Grenade] : Maintenez appuyé pour transformer votre grenade en tourelle stasique qui tire des projectiles capables de ralentir les projectiles des ennemis à proximité.",
+   "icone": 2642597904
   },
   "he_p": {
    "hash": 790664814,
@@ -1823,7 +1998,8 @@
     "en": "Hellion"
    },
    "effet": "Ta compétence de classe invoque un mortier qui brûle les ennemis à distance pendant 20 s.",
-   "officiel": "Activez votre compétence de classe pour invoquer un mortier solaire capable de lancer des projectiles enflammés sur des cibles distantes. Les cibles touchées par le mortier subissent des Blessures solaires. Les dégâts de Trublion sont échelonnés en fonction de l'avantage amélioré de la statistique de grenade."
+   "officiel": "Activez votre compétence de classe pour invoquer un mortier solaire capable de lancer des projectiles enflammés sur des cibles distantes. Les cibles touchées par le mortier subissent des Blessures solaires. Les dégâts de Trublion sont échelonnés en fonction de l'avantage amélioré de la statistique de grenade.",
+   "icone": 83039192
   },
   "s_needle2": {
    "hash": 1885339915,
@@ -1933,6 +2109,24 @@
    "slot": "Fusil à pompe lourd abyssal"
   },
   {
+   "id": "gifted",
+   "type": "armure",
+   "classType": 1,
+   "slot": "Torse"
+  },
+  {
+   "id": "cowl",
+   "type": "armure",
+   "classType": 1,
+   "slot": "Casque"
+  },
+  {
+   "id": "guile",
+   "type": "armure",
+   "classType": 2,
+   "slot": "Gantelets"
+  },
+  {
    "id": "doom",
    "type": "armure",
    "classType": 0,
@@ -1967,6 +2161,18 @@
    "type": "armure",
    "classType": 2,
    "slot": "Jambières"
+  },
+  {
+   "id": "trinity",
+   "type": "arme",
+   "classType": null,
+   "slot": "Arc cryo-électrique"
+  },
+  {
+   "id": "thunder",
+   "type": "arme",
+   "classType": null,
+   "slot": "Mitrailleuse cryo-électrique"
   },
   {
    "id": "turncoat",
@@ -2449,7 +2655,15 @@
      "stat": "melee",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Restauration",
+    "Radiance",
+    "Blessure solaire",
+    "Affaiblissement",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "cuirasse-foudre",
@@ -2947,7 +3161,16 @@
      "stat": "weapons",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Amplificateur",
+    "Piste ionique",
+    "Charge éclair",
+    "Cécité",
+    "Affaiblissement",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "manteau-stase",
@@ -3495,7 +3718,17 @@
      "stat": "super",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Cristal de stase",
+    "Éclat stasique",
+    "Armure de givre",
+    "Embrasement",
+    "Ralentissement",
+    "Gel",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "actium-chorale",
@@ -3959,7 +4192,16 @@
      "stat": "weapons",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Dévoration",
+    "Surbouclier",
+    "Brèche abyssale",
+    "Affaiblissement",
+    "Volatile",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "masque-stase",
@@ -4515,7 +4757,17 @@
      "stat": "melee",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Cristal de stase",
+    "Éclat stasique",
+    "Armure de givre",
+    "Embrasement",
+    "Ralentissement",
+    "Gel",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "chargeur-solaire",
@@ -5085,7 +5337,15 @@
      "stat": "class",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Restauration",
+    "Radiance",
+    "Blessure solaire",
+    "Embrasement",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "danse-orage",
@@ -5644,7 +5904,16 @@
      "stat": "super",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Amplificateur",
+    "Piste ionique",
+    "Surbouclier",
+    "Secousse",
+    "Cécité",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "evasion-tourelles",
@@ -6150,7 +6419,18 @@
      "stat": "grenade",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Amplificateur",
+    "Brindille",
+    "Blessure solaire",
+    "Secousse",
+    "Ralentissement",
+    "Gel",
+    "Effilochage",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "aube-ignitions",
@@ -6701,7 +6981,15 @@
      "stat": "health",
      "bonus": 10
     }
-   }
+   },
+   "mots": [
+    "Restauration",
+    "Radiance",
+    "Feu follet",
+    "Blessure solaire",
+    "Embrasement",
+    "Orbe de puissance"
+   ]
   },
   {
    "id": "croc-abyssal",
@@ -7222,7 +7510,15 @@
       }
      ]
     }
-   }
+   },
+   "mots": [
+    "Surbouclier",
+    "Brèche abyssale",
+    "Affaiblissement",
+    "Volatile",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "melas-marteau",
@@ -7795,7 +8091,17 @@
       }
      ]
     }
-   }
+   },
+   "mots": [
+    "Restauration",
+    "Radiance",
+    "Feu follet",
+    "Surbouclier",
+    "Blessure solaire",
+    "Embrasement",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "gerfaut-invisible",
@@ -8345,7 +8651,17 @@
       }
      ]
     }
-   }
+   },
+   "mots": [
+    "Invisibilité",
+    "Dévoration",
+    "Brèche abyssale",
+    "Affaiblissement",
+    "Neutralisation",
+    "Volatile",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "galanor-lames",
@@ -8801,7 +9117,15 @@
       }
      ]
     }
-   }
+   },
+   "mots": [
+    "Restauration",
+    "Radiance",
+    "Blessure solaire",
+    "Embrasement",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   },
   {
    "id": "geomag-chaos",
@@ -9273,7 +9597,15 @@
       }
      ]
     }
-   }
+   },
+   "mots": [
+    "Amplificateur",
+    "Piste ionique",
+    "Charge éclair",
+    "Secousse",
+    "Cécité",
+    "Orbe de puissance"
+   ]
   },
   {
    "id": "essaim-brindilles",
@@ -9734,7 +10066,1624 @@
       }
      ]
     }
-   }
+   },
+   "mots": [
+    "Maille tissée",
+    "Enchevêtrement",
+    "Brindille",
+    "Sectionnement",
+    "Effilochage",
+    "Orbe de puissance"
+   ]
+  },
+  {
+   "id": "conviction-secousse",
+   "mode": "pve",
+   "exotiques": [
+    "gifted",
+    "trinity"
+   ],
+   "classType": 1,
+   "element": "arc",
+   "titre": "Poing de foudre",
+   "idee": "Tu fonces dans la mêlée. Chaque Secousse te rend plus solide, et tes éliminations te rendent ton esquive, qui te rend ta mêlée.",
+   "usage": "Combat rapproché, contenus difficiles",
+   "difficulte": "Intermédiaire",
+   "super": "s_edge",
+   "melee": "m_combo",
+   "grenade": "g_flash",
+   "classe": "c_gambler_arc",
+   "aspects": [
+    "tempest",
+    "lethal"
+   ],
+   "fragments": [
+    "resistance",
+    "frequency",
+    "ions",
+    "discharge"
+   ],
+   "boucle": [
+    "Glisse, puis mêlée chargée : Attaque de la tempête inflige Secousse à tout le groupe.",
+    "Esquive près d'un ennemi pour récupérer ta mêlée et activer Courant meurtrier.",
+    "Frappe : le coup inflige Secousse et explose. Chaque élimination renforce Coups combinés.",
+    "Trop de monde ? Lance ta Grenade aveuglante, puis finis à distance avec Goule trinitaire."
+   ],
+   "stats": [
+    [
+     "melee",
+     "Plus de 100, en premier"
+    ],
+    [
+     "super",
+     "70 ou plus"
+    ],
+    [
+     "grenade",
+     "Environ 70"
+    ],
+    [
+     "class",
+     "50 ou plus"
+    ],
+    [
+     "weapons",
+     "Avec les points restants"
+    ]
+   ],
+   "armes": [
+    {
+     "slot": "Cinétique",
+     "choix": [
+      {
+       "hash": 42435996,
+       "name": {
+        "fr": "Rétroneuf",
+        "en": "Mint Retrograde"
+       },
+       "type": "Fusil à impulsion",
+       "element": "strand",
+       "exotique": false
+      }
+     ],
+     "attributs": [
+      {
+       "hash": 2578928832,
+       "name": {
+        "fr": "Munitions rembobinées",
+        "en": "Rewind Rounds"
+       },
+       "officiel": "Quand le chargeur de cette arme est vide, il se remplit à nouveau depuis ses réserves en fonction du nombre de cibles touchées."
+      },
+      {
+       "hash": 4049631843,
+       "name": {
+        "fr": "Un pour tous",
+        "en": "One for All"
+       },
+       "officiel": "Toucher trois cibles différentes augmente les dégâts pendant une durée moyenne."
+      }
+     ],
+     "note": "Pour les cibles à distance"
+    },
+    {
+     "slot": "Énergie",
+     "choix": [
+      {
+       "hash": 814876685,
+       "name": {
+        "fr": "Goule trinitaire",
+        "en": "Trinity Ghoul"
+       },
+       "type": "Arc de combat",
+       "element": "arc",
+       "exotique": true
+      }
+     ],
+     "attributs": [],
+     "note": "Nettoie les groupes de loin"
+    },
+    {
+     "slot": "Puissance",
+     "choix": [
+      {
+       "hash": 2765451288,
+       "name": {
+        "fr": "Synanceia",
+        "en": "Synanceia"
+       },
+       "type": "Épée",
+       "element": "solar",
+       "exotique": false
+      }
+     ],
+     "attributs": [
+      {
+       "hash": 2077819806,
+       "name": {
+        "fr": "Lame impatiente",
+        "en": "Eager Edge"
+       },
+       "officiel": "Gagnez immédiatement une distance de fente à l'épée augmentée quand vous sortez cette arme."
+      }
+     ],
+     "note": "Épée, pour te déplacer et frapper fort"
+    }
+   ],
+   "mods": {
+    "helmet": [
+     "hands",
+     "dynamo",
+     "harm"
+    ],
+    "arms": [
+     "heavy",
+     "heavy",
+     "heavy"
+    ],
+    "chest": [
+     "concus",
+     "arcres",
+     "arcres"
+    ],
+    "legs": [
+     "better",
+     "arcsurge",
+     "arcsurge"
+    ],
+    "classItem": [
+     "reaper",
+     "attract",
+     "dilat"
+    ]
+   },
+   "set": [
+    {
+     "hash": 499993704,
+     "name": {
+      "fr": "Potentiel lumineux",
+      "en": "Luminopotent"
+     },
+     "pieces": 4,
+     "bonus": [
+      {
+       "pieces": 2,
+       "nom": "Surcadençage ionique",
+       "texte": "Sous l'effet d'Amplificateur, vos fusils à fusion, fusils à fusion linéaire et armes calorifiques ont un maniement, un rechargement et une vitesse de dissipation améliorés."
+      },
+      {
+       "pieces": 4,
+       "nom": "Choc et élimination",
+       "texte": "Les frags avec Secousse ou contre des combattants souffrant de Secousse créent des Pistes ioniques."
+      }
+     ]
+    }
+   ],
+   "artefact": {
+    "hash": 3821685388,
+    "name": {
+     "fr": "Tablette de la ruine",
+     "en": "Tablet of Ruin"
+    },
+    "perks": [
+     {
+      "hash": 2596646298,
+      "name": {
+       "fr": "Électrification",
+       "en": "Flashover"
+      },
+      "officiel": "Quand vous obtenez le maximum de Charge éclair, vous recevez aussi Amplificateur. Les éclairs infligent plus de dégâts."
+     },
+     {
+      "hash": 3585856470,
+      "name": {
+       "fr": "Diélectrique",
+       "en": "Dielectric"
+      },
+      "officiel": "Éliminer des cibles souffrant de malus cryo-électriques confère Charge éclair. Éliminer rapidement des cibles souffrant de malus cryo-électriques fait apparaître un orbe de puissance et restaure une petite portion de santé."
+     },
+     {
+      "hash": 1319563986,
+      "name": {
+       "fr": "Explosion défibrillatrice",
+       "en": "Defibrillating Blast"
+      },
+      "officiel": "Étourdir un Champion confère le cumul maximum de Charges éclair. Toucher des cibles avec ces charges leur inflige Secousse et vous soigne."
+     },
+     {
+      "hash": 1319563984,
+      "name": {
+       "fr": "Plus de limite",
+       "en": "Limit Break"
+      },
+      "officiel": "Lancer un Super lorsque vous êtes en état critique ou que vous bénéficiez d'un bonus élémentaire correspondant à votre élément de Super augmente temporairement vos dégâts de Super."
+     },
+     {
+      "hash": 3585856466,
+      "name": {
+       "fr": "Siphon élémentaire",
+       "en": "Elemental Siphon"
+      },
+      "officiel": "Les frags rapides à l'aide d'une arme cinétique ou d'une arme correspondant à votre Super équipé créent un objet élémentaire à ramasser qui correspond à votre Super équipé. Les objets élémentaires confèrent de l'énergie de Super correspondante quand ils sont récupérés."
+     },
+     {
+      "hash": 3585856465,
+      "name": {
+       "fr": "Éclat photonique",
+       "en": "Photonic Flare"
+      },
+      "officiel": "Éliminer une cible épuisée ou sectionnée avec des dégâts cryo-électriques libère une rafale qui inflige Cécité. Les cibles épuisées infligent des dégâts réduits."
+     }
+    ]
+   },
+   "suppose": [
+    "La source ne décrit pas la façon de jouer : je l'ai écrite d'après les effets officiels des compétences."
+   ],
+   "sources": [
+    {
+     "nom": "BLUE 2 U sur Mobalytics, 16 juin 2026",
+     "url": "https://mobalytics.gg/destiny-2/profile/deadly-gun-cx6z6d/builds/2b672f01-2928-45b6-80b6-bf0c7a5c03f4"
+    }
+   ],
+   "alternative": "Sans Goule trinitaire, prends une arme cryo-électrique avec Tir voltaïque, qui inflige aussi Secousse.",
+   "name": "Poing de foudre",
+   "activity": "",
+   "archetype": {
+    "hash": 1687144140,
+    "name": {
+     "fr": "Escarmoucheur",
+     "en": "Skirmisher"
+    },
+    "stats": [
+     "melee",
+     "weapons"
+    ]
+   },
+   "energie": {
+    "helmet": 10,
+    "arms": 10,
+    "chest": 10,
+    "legs": 10,
+    "classItem": 11
+   },
+   "modStat": {
+    "helmet": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "arms": {
+     "hash": 2639422088,
+     "stat": "melee",
+     "bonus": 5
+    },
+    "chest": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "legs": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "classItem": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    }
+   },
+   "loadout": {
+    "id": "conviction-secousse",
+    "name": "Poing de foudre",
+    "classType": 1,
+    "activity": "",
+    "favorite": false,
+    "notes": "Tu fonces dans la mêlée. Chaque Secousse te rend plus solide, et tes éliminations te rendent ton esquive, qui te rend ta mêlée.",
+    "subclass": {
+     "element": "arc",
+     "super": {
+      "hash": 3769507635,
+      "name": {
+       "fr": "Lame de l'orage",
+       "en": "Storm's Edge"
+      }
+     },
+     "melee": {
+      "hash": 2716335211,
+      "name": {
+       "fr": "Coups combinés",
+       "en": "Combination Blow"
+      }
+     },
+     "grenade": {
+      "hash": 2909720723,
+      "name": {
+       "fr": "Grenade aveuglante",
+       "en": "Flashbang Grenade"
+      }
+     },
+     "classAbility": {
+      "hash": 426473317,
+      "name": {
+       "fr": "Esquive du parieur",
+       "en": "Gambler's Dodge"
+      }
+     },
+     "aspects": [
+      {
+       "hash": 4194622037,
+       "name": {
+        "fr": "Attaque de la tempête",
+        "en": "Tempest Strike"
+       }
+      },
+      {
+       "hash": 4194622038,
+       "name": {
+        "fr": "Courant meurtrier",
+        "en": "Lethal Current"
+       }
+      }
+     ],
+     "fragments": [
+      {
+       "hash": 1727069366,
+       "name": {
+        "fr": "Étincelle de résistance",
+        "en": "Spark of Resistance"
+       }
+      },
+      {
+       "hash": 1727069361,
+       "name": {
+        "fr": "Étincelle de fréquence",
+        "en": "Spark of Frequency"
+       }
+      },
+      {
+       "hash": 1727069363,
+       "name": {
+        "fr": "Étincelle ionique",
+        "en": "Spark of Ions"
+       }
+      },
+      {
+       "hash": 1727069362,
+       "name": {
+        "fr": "Étincelle de décharge",
+        "en": "Spark of Discharge"
+       }
+      }
+     ]
+    },
+    "weapons": {
+     "kinetic": null,
+     "energy": {
+      "hash": 814876685,
+      "name": {
+       "fr": "Goule trinitaire",
+       "en": "Trinity Ghoul"
+      }
+     },
+     "power": null
+    },
+    "armor": {
+     "helmet": null,
+     "arms": null,
+     "chest": {
+      "hash": 1627691271,
+      "name": {
+       "fr": "Conviction donnée",
+       "en": "Gifted Conviction"
+      }
+     },
+     "legs": null,
+     "classItem": null
+    },
+    "mods": {
+     "helmet": [
+      {
+       "hash": 3938489430,
+       "name": {
+        "fr": "Manuel",
+        "en": "Hands-On"
+       }
+      },
+      {
+       "hash": 2414626352,
+       "name": {
+        "fr": "Dynamo",
+        "en": "Dynamo"
+       }
+      },
+      {
+       "hash": 3832366019,
+       "name": {
+        "fr": "Siphon harmonieux",
+        "en": "Harmonic Siphon"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "arms": [
+      {
+       "hash": 2447449706,
+       "name": {
+        "fr": "Main lourde",
+        "en": "Heavy Handed"
+       }
+      },
+      {
+       "hash": 2447449706,
+       "name": {
+        "fr": "Main lourde",
+        "en": "Heavy Handed"
+       }
+      },
+      {
+       "hash": 2447449706,
+       "name": {
+        "fr": "Main lourde",
+        "en": "Heavy Handed"
+       }
+      },
+      {
+       "hash": 2639422088,
+       "name": {
+        "fr": "Mod de mêlée mineur",
+        "en": "Minor Melee Mod"
+       }
+      }
+     ],
+     "chest": [
+      {
+       "hash": 3719981603,
+       "name": {
+        "fr": "Amortisseur de commotion",
+        "en": "Concussive Dampener"
+       }
+      },
+      {
+       "hash": 953234331,
+       "name": {
+        "fr": "Résistance cryo-électrique",
+        "en": "Arc Resistance"
+       }
+      },
+      {
+       "hash": 953234331,
+       "name": {
+        "fr": "Résistance cryo-électrique",
+        "en": "Arc Resistance"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "legs": [
+      {
+       "hash": 2194294579,
+       "name": {
+        "fr": "Déjà mieux",
+        "en": "Better Already"
+       }
+      },
+      {
+       "hash": 1834163303,
+       "name": {
+        "fr": "Surcharge d'arme cryo-électrique",
+        "en": "Arc Weapon Surge"
+       }
+      },
+      {
+       "hash": 1834163303,
+       "name": {
+        "fr": "Surcharge d'arme cryo-électrique",
+        "en": "Arc Weapon Surge"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "classItem": [
+      {
+       "hash": 40751621,
+       "name": {
+        "fr": "Faucheur",
+        "en": "Reaper"
+       }
+      },
+      {
+       "hash": 11126525,
+       "name": {
+        "fr": "Attraction puissante",
+        "en": "Powerful Attraction"
+       }
+      },
+      {
+       "hash": 1755737153,
+       "name": {
+        "fr": "Dilatation du temps",
+        "en": "Time Dilation"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ]
+    }
+   },
+   "mots": [
+    "Amplificateur",
+    "Piste ionique",
+    "Charge éclair",
+    "Secousse",
+    "Cécité",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
+  },
+  {
+   "id": "capuche-orage",
+   "mode": "pve",
+   "exotiques": [
+    "cowl",
+    "thunder"
+   ],
+   "classType": 1,
+   "element": "arc",
+   "titre": "Assassin de l'orage",
+   "idee": "Tu tues au poing, tu disparais en te soignant, puis tu recommences sur la cible suivante.",
+   "usage": "Solo, contenus difficiles",
+   "difficulte": "Facile",
+   "super": "s_gather",
+   "melee": "m_combo",
+   "grenade": "g_storm2",
+   "classe": "c_gambler_arc",
+   "aspects": [
+    "flow",
+    "tempest"
+   ],
+   "fragments": [
+    "resistance",
+    "shock",
+    "discharge",
+    "frequency"
+   ],
+   "boucle": [
+    "Lance ta grenade, ou tire avec Insensible, pour infliger Secousse au groupe.",
+    "Achève un ennemi à la mêlée chargée : tu deviens invisible et tu te soignes.",
+    "Esquive près d'un ennemi pour récupérer ta mêlée, puis choisis la cible suivante.",
+    "Garde Maître du tonnerre et ton super pour les ennemis les plus solides."
+   ],
+   "stats": [
+    [
+     "melee",
+     "En premier"
+    ],
+    [
+     "class",
+     "Pour esquiver souvent"
+    ],
+    [
+     "grenade",
+     "Ensuite"
+    ]
+   ],
+   "armes": [
+    {
+     "slot": "Cinétique",
+     "choix": [
+      {
+       "hash": 3977654524,
+       "name": {
+        "fr": "Vol festif",
+        "en": "Festival Flight"
+       },
+       "type": "Lance-grenades",
+       "element": "strand",
+       "exotique": false
+      }
+     ],
+     "attributs": [
+      {
+       "hash": 923806249,
+       "name": {
+        "fr": "Tranchage",
+        "en": "Slice"
+       },
+       "officiel": "Utiliser votre compétence de classe permet à cette arme de sectionner les cibles à l'impact pendant une courte durée, jusqu'à un nombre de cibles maximum."
+      },
+      {
+       "hash": 243981275,
+       "name": {
+        "fr": "Orbes d'attrition",
+        "en": "Attrition Orbs"
+       },
+       "officiel": "Infliger des dégâts continus crée un orbe de puissance."
+      }
+     ],
+     "note": "Sectionne les ennemis et crée des orbes"
+    },
+    {
+     "slot": "Énergie",
+     "choix": [
+      {
+       "hash": 2979764077,
+       "name": {
+        "fr": "Insensible",
+        "en": "No Feelings"
+       },
+       "type": "Fusil d'éclaireur",
+       "element": "arc",
+       "exotique": false
+      }
+     ],
+     "attributs": [
+      {
+       "hash": 2173046394,
+       "name": {
+        "fr": "Tir voltaïque",
+        "en": "Voltshot"
+       },
+       "officiel": "Recharger cette arme après avoir éliminé une cible surcharge cette arme pendant un court moment et inflige des secousses au prochain impact."
+      }
+     ],
+     "note": "Recharge après une élimination pour infliger Secousse"
+    },
+    {
+     "slot": "Puissance",
+     "choix": [
+      {
+       "hash": 3325463374,
+       "name": {
+        "fr": "Maître du tonnerre",
+        "en": "Thunderlord"
+       },
+       "type": "Mitrailleuse",
+       "element": "arc",
+       "exotique": true
+      }
+     ],
+     "attributs": [],
+     "note": "Pour les ennemis solides"
+    }
+   ],
+   "mods": {
+    "helmet": [
+     "hands",
+     "harm",
+     "special"
+    ],
+    "arms": [
+     "impact",
+     "mfont",
+     "heavy"
+    ],
+    "chest": [
+     "concus",
+     "solres",
+     "voidres"
+    ],
+    "legs": [
+     "arcsurge",
+     "elem",
+     "holster"
+    ],
+    "classItem": [
+     "bomber",
+     "attract",
+     "reaper"
+    ]
+   },
+   "set": [
+    {
+     "hash": 499993704,
+     "name": {
+      "fr": "Potentiel lumineux",
+      "en": "Luminopotent"
+     },
+     "pieces": 4,
+     "bonus": [
+      {
+       "pieces": 2,
+       "nom": "Surcadençage ionique",
+       "texte": "Sous l'effet d'Amplificateur, vos fusils à fusion, fusils à fusion linéaire et armes calorifiques ont un maniement, un rechargement et une vitesse de dissipation améliorés."
+      },
+      {
+       "pieces": 4,
+       "nom": "Choc et élimination",
+       "texte": "Les frags avec Secousse ou contre des combattants souffrant de Secousse créent des Pistes ioniques."
+      }
+     ]
+    }
+   ],
+   "artefact": {
+    "hash": 3821685388,
+    "name": {
+     "fr": "Tablette de la ruine",
+     "en": "Tablet of Ruin"
+    },
+    "perks": [
+     {
+      "hash": 1319563985,
+      "name": {
+       "fr": "En lambeaux",
+       "en": "To Shreds"
+      },
+      "officiel": "Infliger des dégâts continus à des cibles victimes de Sectionnement les effiloche. Éliminer une cible sectionnée crée un point d'énergie filobscure et confère Maille tissée aux alliés proches pendant une courte durée."
+     },
+     {
+      "hash": 1319563986,
+      "name": {
+       "fr": "Explosion défibrillatrice",
+       "en": "Defibrillating Blast"
+      },
+      "officiel": "Étourdir un Champion confère le cumul maximum de Charges éclair. Toucher des cibles avec ces charges leur inflige Secousse et vous soigne."
+     },
+     {
+      "hash": 3585856469,
+      "name": {
+       "fr": "Tenir bon",
+       "en": "Hold the Line"
+      },
+      "officiel": "Quand vous êtes encerclé, les mitrailleuses et les glaives ont une meilleure vitesse de rechargement et stabilité ; les frags vous soignent."
+     },
+     {
+      "hash": 2596646298,
+      "name": {
+       "fr": "Électrification",
+       "en": "Flashover"
+      },
+      "officiel": "Quand vous obtenez le maximum de Charge éclair, vous recevez aussi Amplificateur. Les éclairs infligent plus de dégâts."
+     },
+     {
+      "hash": 2596646301,
+      "name": {
+       "fr": "Transport de horde",
+       "en": "Horde Shuttle"
+      },
+      "officiel": "Les dégâts d'arme infligés aux cibles effilochées font parfois apparaître une Brindille. Les Brindilles sectionnent les cibles à qui elles infligent des dégâts."
+     },
+     {
+      "hash": 3585856470,
+      "name": {
+       "fr": "Diélectrique",
+       "en": "Dielectric"
+      },
+      "officiel": "Éliminer des cibles souffrant de malus cryo-électriques confère Charge éclair. Éliminer rapidement des cibles souffrant de malus cryo-électriques fait apparaître un orbe de puissance et restaure une petite portion de santé."
+     },
+     {
+      "hash": 2596646302,
+      "name": {
+       "fr": "Plomb en or",
+       "en": "Gold from Lead"
+      },
+      "officiel": "Ramasser des munitions spéciales a une chance d'octroyer des munitions lourdes."
+     }
+    ]
+   },
+   "suppose": [
+    "La source ne remplit que deux mods sur le casque, les bras et le torse. J'ai ajouté Détecteur de munitions spéciales, Main lourde et Résistance abyssale.",
+    "Elle ne décrit pas la façon de jouer : je l'ai écrite d'après les effets officiels."
+   ],
+   "sources": [
+    {
+     "nom": "Bxvanguard sur Mobalytics, 4 septembre 2026",
+     "url": "https://mobalytics.gg/destiny-2/profile/fierce-golem-cilhyx/builds/c370305d-4c56-4bd7-a148-bce99105a3d0"
+    }
+   ],
+   "alternative": "Sans Maître du tonnerre, toute mitrailleuse cryo-électrique convient : c'est la capuche qui te garde en vie.",
+   "name": "Assassin de l'orage",
+   "activity": "",
+   "archetype": {
+    "hash": 351770835,
+    "name": {
+     "fr": "Pilleur",
+     "en": "Reaver"
+    },
+    "stats": [
+     "class",
+     "melee"
+    ]
+   },
+   "energie": {
+    "helmet": 10,
+    "arms": 11,
+    "chest": 10,
+    "legs": 11,
+    "classItem": 9
+   },
+   "modStat": {
+    "helmet": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "arms": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "chest": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "legs": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    },
+    "classItem": {
+     "hash": 4287799666,
+     "stat": "melee",
+     "bonus": 10
+    }
+   },
+   "loadout": {
+    "id": "capuche-orage",
+    "name": "Assassin de l'orage",
+    "classType": 1,
+    "activity": "",
+    "favorite": false,
+    "notes": "Tu tues au poing, tu disparais en te soignant, puis tu recommences sur la cible suivante.",
+    "subclass": {
+     "element": "arc",
+     "super": {
+      "hash": 3769507632,
+      "name": {
+       "fr": "Formation orageuse",
+       "en": "Gathering Storm"
+      }
+     },
+     "melee": {
+      "hash": 2716335211,
+      "name": {
+       "fr": "Coups combinés",
+       "en": "Combination Blow"
+      }
+     },
+     "grenade": {
+      "hash": 2481624867,
+      "name": {
+       "fr": "Grenade de l'orage",
+       "en": "Storm Grenade"
+      }
+     },
+     "classAbility": {
+      "hash": 426473317,
+      "name": {
+       "fr": "Esquive du parieur",
+       "en": "Gambler's Dodge"
+      }
+     },
+     "aspects": [
+      {
+       "hash": 4194622036,
+       "name": {
+        "fr": "État de grâce",
+        "en": "Flow State"
+       }
+      },
+      {
+       "hash": 4194622037,
+       "name": {
+        "fr": "Attaque de la tempête",
+        "en": "Tempest Strike"
+       }
+      }
+     ],
+     "fragments": [
+      {
+       "hash": 1727069366,
+       "name": {
+        "fr": "Étincelle de résistance",
+        "en": "Spark of Resistance"
+       }
+      },
+      {
+       "hash": 1727069364,
+       "name": {
+        "fr": "Étincelle d'électrocution",
+        "en": "Spark of Shock"
+       }
+      },
+      {
+       "hash": 1727069362,
+       "name": {
+        "fr": "Étincelle de décharge",
+        "en": "Spark of Discharge"
+       }
+      },
+      {
+       "hash": 1727069361,
+       "name": {
+        "fr": "Étincelle de fréquence",
+        "en": "Spark of Frequency"
+       }
+      }
+     ]
+    },
+    "weapons": {
+     "kinetic": null,
+     "energy": null,
+     "power": {
+      "hash": 3325463374,
+      "name": {
+       "fr": "Maître du tonnerre",
+       "en": "Thunderlord"
+      }
+     }
+    },
+    "armor": {
+     "helmet": {
+      "hash": 2203146422,
+      "name": {
+       "fr": "Capuche d'assassin",
+       "en": "Assassin's Cowl"
+      }
+     },
+     "arms": null,
+     "chest": null,
+     "legs": null,
+     "classItem": null
+    },
+    "mods": {
+     "helmet": [
+      {
+       "hash": 3938489430,
+       "name": {
+        "fr": "Manuel",
+        "en": "Hands-On"
+       }
+      },
+      {
+       "hash": 3832366019,
+       "name": {
+        "fr": "Siphon harmonieux",
+        "en": "Harmonic Siphon"
+       }
+      },
+      {
+       "hash": 2595839237,
+       "name": {
+        "fr": "Détecteur de munitions spéciales",
+        "en": "Special Ammo Finder"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "arms": [
+      {
+       "hash": 377010989,
+       "name": {
+        "fr": "Récupérateur d'impact",
+        "en": "Impact Induction"
+       }
+      },
+      {
+       "hash": 633101315,
+       "name": {
+        "fr": "Source de mêlée",
+        "en": "Melee Font"
+       }
+      },
+      {
+       "hash": 2447449706,
+       "name": {
+        "fr": "Main lourde",
+        "en": "Heavy Handed"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "chest": [
+      {
+       "hash": 3719981603,
+       "name": {
+        "fr": "Amortisseur de commotion",
+        "en": "Concussive Dampener"
+       }
+      },
+      {
+       "hash": 3194530172,
+       "name": {
+        "fr": "Résistance solaire",
+        "en": "Solar Resistance"
+       }
+      },
+      {
+       "hash": 3410844187,
+       "name": {
+        "fr": "Résistance abyssale",
+        "en": "Void Resistance"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "legs": [
+      {
+       "hash": 1834163303,
+       "name": {
+        "fr": "Surcharge d'arme cryo-électrique",
+        "en": "Arc Weapon Surge"
+       }
+      },
+      {
+       "hash": 3712696020,
+       "name": {
+        "fr": "Charge élémentaire",
+        "en": "Elemental Charge"
+       }
+      },
+      {
+       "hash": 3581696649,
+       "name": {
+        "fr": "Étui filobscur",
+        "en": "Strand Holster"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ],
+     "classItem": [
+      {
+       "hash": 4188291233,
+       "name": {
+        "fr": "Bombardier",
+        "en": "Bomber"
+       }
+      },
+      {
+       "hash": 11126525,
+       "name": {
+        "fr": "Attraction puissante",
+        "en": "Powerful Attraction"
+       }
+      },
+      {
+       "hash": 40751621,
+       "name": {
+        "fr": "Faucheur",
+        "en": "Reaper"
+       }
+      },
+      {
+       "hash": 4287799666,
+       "name": {
+        "fr": "Mod de mêlée",
+        "en": "Melee Mod"
+       }
+      }
+     ]
+    }
+   },
+   "mots": [
+    "Amplificateur",
+    "Piste ionique",
+    "Charge éclair",
+    "Invisibilité",
+    "Secousse",
+    "Sectionnement",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
+  },
+  {
+   "id": "ruse-flammes",
+   "mode": "pve",
+   "exotiques": [
+    "guile"
+   ],
+   "classType": 2,
+   "element": "solar",
+   "titre": "Poing solaire",
+   "idee": "Tu montes 10 cumuls au glaive, puis tes mêlées font fondre un boss pendant dix secondes.",
+   "usage": "Boss, dégâts en peu de temps",
+   "difficulte": "Avancé",
+   "super": "s_song",
+   "melee": "m_celest",
+   "grenade": "g_heal",
+   "classe": "c_phoenix_solar",
+   "aspects": [
+    "tof",
+    "ic"
+   ],
+   "fragments": [
+    "benevolence",
+    "empyrean",
+    "solace",
+    "torches",
+    "searing"
+   ],
+   "boucle": [
+    "Tue de petits ennemis au glaive ou à la mêlée jusqu'à 10 cumuls.",
+    "Active Chant des flammes : ta mêlée revient presque aussitôt.",
+    "Tire avec Niveau d'alerte, frappe avec Feu céleste, et alterne sans t'arrêter.",
+    "Les cumuls retombent vite : lance-toi seulement quand le boss est prêt à prendre des dégâts."
+   ],
+   "stats": [
+    [
+     "super",
+     "En premier"
+    ],
+    [
+     "weapons",
+     "Ensuite"
+    ],
+    [
+     "melee",
+     "Ensuite"
+    ]
+   ],
+   "armes": [
+    {
+     "slot": "Cinétique",
+     "choix": [
+      {
+       "hash": 950894542,
+       "name": {
+        "fr": "Niveau d'alerte",
+        "en": "Threat Level"
+       },
+       "type": "Fusil à pompe",
+       "element": "kinetic",
+       "exotique": false
+      }
+     ],
+     "attributs": [
+      {
+       "hash": 2360754333,
+       "name": {
+        "fr": "Canon de tranchée",
+        "en": "Trench Barrel"
+       },
+       "officiel": "Après une attaque de mêlée réussie, cette arme reçoit un bonus de dégâts, de maniement et de vitesse de rechargement pendant une courte durée, ou après trois coups tirés."
+      },
+      {
+       "hash": 2679249093,
+       "name": {
+        "fr": "Coup double",
+        "en": "One-Two Punch"
+       },
+       "officiel": "Frapper un ennemi avec tous les projectiles d'un tir augmente les dégâts de mêlée pendant un court instant"
+      }
+     ],
+     "note": "Tire une cartouche, puis frappe"
+    },
+    {
+     "slot": "Énergie",
+     "choix": [],
+     "attributs": [],
+     "note": "Un glaive, au choix : ses coups ajoutent aussi des cumuls"
+    },
+    {
+     "slot": "Puissance",
+     "choix": [],
+     "attributs": [],
+     "note": "Au choix"
+    }
+   ],
+   "mods": {
+    "helmet": [
+     "sfont",
+     "harm",
+     "heavyammo"
+    ],
+    "arms": [
+     "focus",
+     "bolster",
+     "heavy"
+    ],
+    "chest": [
+     "concus",
+     "solres",
+     "voidres"
+    ],
+    "legs": [
+     "kinsurge",
+     "kinsurge",
+     "kinsurge"
+    ],
+    "classItem": [
+     "dilat",
+     "dilat",
+     "reaper"
+    ]
+   },
+   "set": [],
+   "artefact": {
+    "hash": 2180638678,
+    "name": {
+     "fr": "Journal du Chasseur",
+     "en": "Hunter's Journal"
+    },
+    "perks": [
+     {
+      "hash": 1533272844,
+      "name": {
+       "fr": "Broyeur de bouclier",
+       "en": "Shieldcrush"
+      },
+      "officiel": "Lorsque vous avez Maille tissée, Armure de givre ou un surbouclier abyssal, votre mêlée se recharge plus vite et inflige plus de dégâts. Lorsque vous êtes sous l'effet d'Amplificateur ou de Radiance, votre grenade se recharge plus vite et inflige plus de dégâts."
+     }
+    ]
+   },
+   "suppose": [
+    "La source cite un fragment « Dawn » qui n'existe pas en Solaire. J'ai mis Tison de torches, qui donne Radiance avec la mêlée.",
+    "Ces deux aspects acceptent 5 fragments et la source n'en donne que 4 : j'ai ajouté Tison à calciner.",
+    "J'ai complété les mods laissés libres : Main lourde, Faucheur et les résistances.",
+    "La source ne dit pas quel glaive prendre."
+   ],
+   "sources": [
+    {
+     "nom": "Blueberries.gg, 26 juillet 2026",
+     "url": "https://www.blueberries.gg/armor/destiny-2-warlock-builds/"
+    }
+   ],
+   "alternative": "Sans Niveau d'alerte, prends un autre fusil à pompe cinétique avec Coup double.",
+   "name": "Poing solaire",
+   "activity": "",
+   "archetype": {
+    "hash": 4227065942,
+    "name": {
+     "fr": "Parangon",
+     "en": "Paragon"
+    },
+    "stats": [
+     "super",
+     "melee"
+    ]
+   },
+   "energie": {
+    "helmet": 10,
+    "arms": 10,
+    "chest": 10,
+    "legs": 10,
+    "classItem": 10
+   },
+   "modStat": {
+    "helmet": {
+     "hash": 2724608735,
+     "stat": "super",
+     "bonus": 10
+    },
+    "arms": {
+     "hash": 2724608735,
+     "stat": "super",
+     "bonus": 10
+    },
+    "chest": {
+     "hash": 2724608735,
+     "stat": "super",
+     "bonus": 10
+    },
+    "legs": {
+     "hash": 350061697,
+     "stat": "super",
+     "bonus": 5
+    },
+    "classItem": {
+     "hash": 350061697,
+     "stat": "super",
+     "bonus": 5
+    }
+   },
+   "loadout": {
+    "id": "ruse-flammes",
+    "name": "Poing solaire",
+    "classType": 2,
+    "activity": "",
+    "favorite": false,
+    "notes": "Tu montes 10 cumuls au glaive, puis tes mêlées font fondre un boss pendant dix secondes.",
+    "subclass": {
+     "element": "solar",
+     "super": {
+      "hash": 2274196884,
+      "name": {
+       "fr": "Chant des flammes",
+       "en": "Song of Flame"
+      }
+     },
+     "melee": {
+      "hash": 1470370539,
+      "name": {
+       "fr": "Feu céleste",
+       "en": "Celestial Fire"
+      }
+     },
+     "grenade": {
+      "hash": 1841016428,
+      "name": {
+       "fr": "Grenade de soin",
+       "en": "Healing Grenade"
+      }
+     },
+     "classAbility": {
+      "hash": 2979486801,
+      "name": {
+       "fr": "Piqué du Phénix",
+       "en": "Phoenix Dive"
+      }
+     },
+     "aspects": [
+      {
+       "hash": 83039193,
+       "name": {
+        "fr": "Empreinte du feu",
+        "en": "Touch of Flame"
+       }
+      },
+      {
+       "hash": 83039195,
+       "name": {
+        "fr": "Bond d'Icare",
+        "en": "Icarus Dash"
+       }
+      }
+     ],
+     "fragments": [
+      {
+       "hash": 362132292,
+       "name": {
+        "fr": "Tison de bienveillance",
+        "en": "Ember of Benevolence"
+       }
+      },
+      {
+       "hash": 362132294,
+       "name": {
+        "fr": "Tison empyréen",
+        "en": "Ember of Empyrean"
+       }
+      },
+      {
+       "hash": 362132300,
+       "name": {
+        "fr": "Tison de réconfort",
+        "en": "Ember of Solace"
+       }
+      },
+      {
+       "hash": 362132288,
+       "name": {
+        "fr": "Tison de torches",
+        "en": "Ember of Torches"
+       }
+      },
+      {
+       "hash": 1051276351,
+       "name": {
+        "fr": "Tison à calciner",
+        "en": "Ember of Searing"
+       }
+      }
+     ]
+    },
+    "weapons": {
+     "kinetic": null,
+     "energy": null,
+     "power": null
+    },
+    "armor": {
+     "helmet": null,
+     "arms": {
+      "hash": 900910756,
+      "name": {
+       "fr": "Ruse de l'hiver",
+       "en": "Winter's Guile"
+      }
+     },
+     "chest": null,
+     "legs": null,
+     "classItem": null
+    },
+    "mods": {
+     "helmet": [
+      {
+       "hash": 1130820873,
+       "name": {
+        "fr": "Source de Super",
+        "en": "Super Font"
+       }
+      },
+      {
+       "hash": 3832366019,
+       "name": {
+        "fr": "Siphon harmonieux",
+        "en": "Harmonic Siphon"
+       }
+      },
+      {
+       "hash": 554409585,
+       "name": {
+        "fr": "Détecteur de munitions lourdes",
+        "en": "Heavy Ammo Finder"
+       }
+      },
+      {
+       "hash": 2724608735,
+       "name": {
+        "fr": "Mod de Super",
+        "en": "Super Mod"
+       }
+      }
+     ],
+     "arms": [
+      {
+       "hash": 3685945823,
+       "name": {
+        "fr": "Frappe concentrée",
+        "en": "Focusing Strike"
+       }
+      },
+      {
+       "hash": 3726719281,
+       "name": {
+        "fr": "Détonation renforçante",
+        "en": "Bolstering Detonation"
+       }
+      },
+      {
+       "hash": 2447449706,
+       "name": {
+        "fr": "Main lourde",
+        "en": "Heavy Handed"
+       }
+      },
+      {
+       "hash": 2724608735,
+       "name": {
+        "fr": "Mod de Super",
+        "en": "Super Mod"
+       }
+      }
+     ],
+     "chest": [
+      {
+       "hash": 3719981603,
+       "name": {
+        "fr": "Amortisseur de commotion",
+        "en": "Concussive Dampener"
+       }
+      },
+      {
+       "hash": 3194530172,
+       "name": {
+        "fr": "Résistance solaire",
+        "en": "Solar Resistance"
+       }
+      },
+      {
+       "hash": 3410844187,
+       "name": {
+        "fr": "Résistance abyssale",
+        "en": "Void Resistance"
+       }
+      },
+      {
+       "hash": 2724608735,
+       "name": {
+        "fr": "Mod de Super",
+        "en": "Super Mod"
+       }
+      }
+     ],
+     "legs": [
+      {
+       "hash": 14520248,
+       "name": {
+        "fr": "Surcharge d'arme cinétique",
+        "en": "Kinetic Weapon Surge"
+       }
+      },
+      {
+       "hash": 14520248,
+       "name": {
+        "fr": "Surcharge d'arme cinétique",
+        "en": "Kinetic Weapon Surge"
+       }
+      },
+      {
+       "hash": 14520248,
+       "name": {
+        "fr": "Surcharge d'arme cinétique",
+        "en": "Kinetic Weapon Surge"
+       }
+      },
+      {
+       "hash": 350061697,
+       "name": {
+        "fr": "Mod de Super mineur",
+        "en": "Minor Super Mod"
+       }
+      }
+     ],
+     "classItem": [
+      {
+       "hash": 1755737153,
+       "name": {
+        "fr": "Dilatation du temps",
+        "en": "Time Dilation"
+       }
+      },
+      {
+       "hash": 1755737153,
+       "name": {
+        "fr": "Dilatation du temps",
+        "en": "Time Dilation"
+       }
+      },
+      {
+       "hash": 40751621,
+       "name": {
+        "fr": "Faucheur",
+        "en": "Reaper"
+       }
+      },
+      {
+       "hash": 350061697,
+       "name": {
+        "fr": "Mod de Super mineur",
+        "en": "Minor Super Mod"
+       }
+      }
+     ]
+    }
+   },
+   "mots": [
+    "Restauration",
+    "Radiance",
+    "Feu follet",
+    "Blessure solaire",
+    "Orbe de puissance",
+    "Charge d'armure"
+   ]
   }
  ],
  "statistiques": {
@@ -9773,6 +11722,132 @@
    "nom": "Armes",
    "a100": "Rechargement et maniement améliorés, jusqu'à 15 % de dégâts en plus sur les ennemis normaux.",
    "a200": "Jusqu'à 15 % de dégâts en plus sur les boss, 10 % avec une arme lourde."
+  }
+ },
+ "mots": {
+  "Restauration": {
+   "texte": "Votre santé et vos boucliers se régénèrent au fil du temps. Ne peut être interrompu en subissant des dégâts.",
+   "officiel": true
+  },
+  "Radiance": {
+   "texte": "Vos armes sont améliorées par le pouvoir du Voyageur et infligent plus de dégâts aux combattants.",
+   "officiel": true
+  },
+  "Feu follet": {
+   "texte": "Une concentration lumineuse d'énergie solaire. Quand on les ramasse, les Feux follets confèrent de l'énergie de grenade.",
+   "officiel": true
+  },
+  "Amplificateur": {
+   "texte": "Votre vitesse de déplacement et votre maniement d'arme sont grandement améliorés. Après un court sprint, votre vitesse de mouvement augmente encore. Éliminer des cibles rapidement avec des dégâts cryo-électriques vous confère Amplificateur.",
+   "officiel": true
+  },
+  "Piste ionique": {
+   "texte": "Un éclair de pure énergie cryo-électrique qui se déplace le long du sol et cherche son créateur. Quand elles sont ramassées, les Pistes ioniques confèrent de l'énergie de compétence.",
+   "officiel": true
+  },
+  "Charge éclair": {
+   "texte": "Obtenez des cumuls de Charge éclair cryo-électrique. Lorsque vous disposez de Charge éclair, les dégâts d'arme continus génèrent des cumuls de Charge éclair. Lorsque les cumuls sont au maximum, tous les dégâts de compétence génèrent un puissant éclair cryo-électrique à l'emplacement de la cible. Obtenir un cumul de Charge éclair vous confère de l'énergie de mêlée.",
+   "officiel": true
+  },
+  "Invisibilité": {
+   "texte": "Vous disparaissez du champ de vision et n'apparaissez plus sur le radar. Lorsque vous êtes invisible, la portée de votre radar est réduite. Réaliser des actions offensives mettra fin à l'invisibilité.",
+   "officiel": true
+  },
+  "Dévoration": {
+   "texte": "Régalez-vous de l'énergie de vos ennemis vaincus. Les frags restaurent de la santé, vous octroient de l'énergie de grenade et prolongent Dévoration.",
+   "officiel": true
+  },
+  "Surbouclier": {
+   "texte": "Une barrière de Lumière abyssale vous protège, elle réduit les dégâts reçus de la part des combattants.",
+   "officiel": true
+  },
+  "Brèche abyssale": {
+   "texte": "Une rupture dimensionnelle regorgeant d'énergie abyssale. Quand vous les ramassez, les Brèches abyssales octroient de l'énergie de compétence de classe.",
+   "officiel": true
+  },
+  "Cristal de stase": {
+   "texte": "Un cristal de stase solidifiée. À sa création, il gèle les combattants proches et ralentit les joueurs proches. Les cristaux peuvent être détruits, infligeant ainsi des dégâts dans la zone.",
+   "officiel": true
+  },
+  "Éclat stasique": {
+   "texte": "Un petit éclat stasique qui peut se ramasser pour restaurer l'énergie de mêlée.",
+   "officiel": true
+  },
+  "Armure de givre": {
+   "texte": "Des couches de matière stasique durable vous renforcent, réduisant les dégâts subis. La résistance aux dégâts d'Armure de givre augmente à chaque cumul supplémentaire.",
+   "officiel": true
+  },
+  "Maille tissée": {
+   "texte": "Votre corps est protégé par une maille protectrice de filobscur serré, qui réduit grandement les dégâts qui ne sont pas de précision.",
+   "officiel": true
+  },
+  "Enchevêtrement": {
+   "texte": "Un nœud de filobscur, qui grouille de potentialités. Les Enchevêtrements peuvent être pris pour cibles et détruits, ou bien ramassés et lancés, ce qui inflige des dégâts. Éliminer des cibles affectées par n'importe quel malus de filobscur les transformera en Enchevêtrement.",
+   "officiel": true
+  },
+  "Brindille": {
+   "texte": "Une créature tissée de pure matière filobscure qui traque les cibles proches et leur inflige des dégâts.",
+   "officiel": true
+  },
+  "Transcendance": {
+   "texte": "Vous résonnez en parfaite harmonie avec la Lumière et les Ténèbres. Vous améliorez ainsi votre régénération de compétence et augmentez vos dégâts d'arme et votre résistance aux dégâts face aux combattants. Votre grenade est remplacée par une grenade prismatique unique combinant plusieurs types de dégâts. Éliminer des cibles quand vous êtes sous l'effet de Transcendance augmente sa durée.",
+   "officiel": true
+  },
+  "Blessure solaire": {
+   "texte": "La cible est brûlée par une Lumière solaire destructrice et subit des dégâts avec le temps. Ces dégâts augmentent en même temps que la cible cumule plus de Blessures solaires. Une fois qu'assez de Blessures solaires se sont accumulées sur la cible, elle s'embrase.",
+   "officiel": true
+  },
+  "Embrasement": {
+   "texte": "",
+   "officiel": true
+  },
+  "Secousse": {
+   "texte": "La cible est énergisée par une Lumière cryo-électrique destructrice. Sous l'effet de Secousse, elle subit des dégâts supplémentaires et inflige la foudre en chaîne aux cibles proches.",
+   "officiel": true
+  },
+  "Cécité": {
+   "texte": "Les combattants sont désorientés et ne peuvent pas tirer. L'interface des Gardiens adverses est retirée et leur vision obscurcie.",
+   "officiel": true
+  },
+  "Affaiblissement": {
+   "texte": "La cible reçoit plus de dégâts et ses mouvements sont ralentis.",
+   "officiel": true
+  },
+  "Neutralisation": {
+   "texte": "La cible est privée de toute compétence active, elle ne peut activer aucune compétence ni mode de mouvement pendant que la Neutralisation est active. Les combattants touchés ne peuvent pas utiliser leurs armes.",
+   "officiel": true
+  },
+  "Volatile": {
+   "texte": "La cible est affectée par de l'énergie abyssale instable et explosera si elle reçoit des dégâts supplémentaires.",
+   "officiel": true
+  },
+  "Ralentissement": {
+   "texte": "La cible voit sa vitesse de mouvement et sa régénération de compétence ralenties. Les performances de ses armes sont réduites. Après avoir cumulé assez de ralentissements, la cible est gelée.",
+   "officiel": true
+  },
+  "Gel": {
+   "texte": "La cible est piégée dans de la matière stasique et ne peut plus bouger. Si elle subit des dégâts supplémentaires pendant qu'elle est gelée, la cible se brise.",
+   "officiel": true
+  },
+  "Suspension": {
+   "texte": "La cible est immobilisée par une toile de filobscur qui la soulève dans les airs. Les cibles en Suspension se transforment en Enchevêtrement une fois éliminées.",
+   "officiel": true
+  },
+  "Sectionnement": {
+   "texte": "La connexion de la cible à son environnement est coupée, les dégâts qu'elle inflige sont nettement réduits. Les cibles sous l'effet de Sectionnement deviennent un Enchevêtrement une fois éliminées.",
+   "officiel": true
+  },
+  "Effilochage": {
+   "texte": "La cible est imprégnée de filobscur destructeur. En subissant des dégâts supplémentaires, elle crée des projectiles effilochants qui traquent les cibles proches. Une fois éliminées, les cibles effilochées deviennent un Enchevêtrement.",
+   "officiel": true
+  },
+  "Orbe de puissance": {
+   "texte": "Une boule lumineuse au sol. La ramasser charge ton super, et elle déclenche beaucoup de mods de jambières.",
+   "officiel": false
+  },
+  "Charge d'armure": {
+   "texte": "Certains mods en donnent quand tu ramasses un orbe. Tant que tu en as, d'autres mods te renforcent ; elles diminuent avec le temps ou se dépensent.",
+   "officiel": false
   }
  }
 }
