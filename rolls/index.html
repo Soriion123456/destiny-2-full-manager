@@ -38,6 +38,7 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}
 .ext{font-weight:600}.ext.non{color:var(--ok)}.ext.oui{color:var(--moyen)}.ext.doute{color:var(--mut)}.srcs{margin:12px 0 0;color:var(--mut);font-size:15px}
 .usages{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.usages li{background:var(--panel);padding:16px 20px;display:grid;gap:10px}.usages b{font-weight:600}
 .effet{background:var(--panel);padding:20px 24px;margin-top:20px;display:grid;gap:8px}.effet p{margin:0;max-width:75ch;white-space:pre-line;overflow-wrap:anywhere}
+.tag.col{background:#9db4ff}
 .une .tag{display:inline-block;margin-top:4px;font-size:15px;font-weight:600}
 .retour{margin:24px 0 20px}#vueFiche>section{padding:0;margin-top:56px}#vueFiche h2+.info{margin:6px 0 0}
 .tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 34%,#17222a),#17222a 75%);padding:28px 32px}
@@ -97,7 +98,7 @@ const $=i=>document.getElementById(i),esc=x=>D2.esc(x).replace(/« /g,'«\u00a0'
 const KEY='d2fm.rolls',PTS={S:5,A:4,B:3,C:2,D:1,F:0};
 const ROLE={G:'Add clear',B:'DPS',S:'Survie',E:'Support',K:'Contrôle',A:'Compétences',M:'Munitions',D:'Mobilité',R:'Confort'},ICI={S:'meilleur choix',A:'très bon',B:'bon dans certains combos',C:'moyen sur cette arme',D:'faible sur cette arme',F:'faible sur cette arme'},NIV={S:[3,'Meilleur choix'],A:[2,'Très bon'],B:[1,'Bon dans certains combos']};
 const SY={G:'<circle cx="4" cy="11.5" r="2.4"/><circle cx="12" cy="11.5" r="2.4"/><circle cx="8" cy="4.5" r="2.4"/>',B:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.8"/>',C:'<path d="M8 1.5 14 4v4c0 3.4-2.4 5.4-6 6.5C4.4 13.4 2 11.4 2 8V4Z"/>',S:'<path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4Z"/>',E:'<circle cx="5.5" cy="5" r="2.5"/><circle cx="11.5" cy="6" r="2"/><path d="M1.5 14c0-6 8-6 8 0M11 10.500c2.5-.5 3.8 1 3.8 3.5"/>',K:'<path d="M8 1.500v13M2.4 4.750l11.2 6.500M13.6 4.750 2.4 11.250"/>',A:'<path d="M9.5 1.5 3 9h4l-.8 5.500L13 7H8.700Z"/>',M:'<path d="M5 14.500V6.500C5 4.5 6.5 2.5 8 1.500c1.5 1 3 3 3 5v8Z"/>',D:'<path d="m2 3 5 5-5 5M8.5 3l5 5-5 5"/>',R:'<path d="M13.5 8A5.5 5.5 0 1 1 11.8 4M12.3 1v3.400H8.9"/>'};
-let D,C,filt='toutes',max=24,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map(),XO=[],OB=null,EX=null,exMoi=new Set();
+let D,C,filt='toutes',max=24,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map(),XO=[],OB=null,EX=null,exMoi=new Set(),COL=null;
 try{saved=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 const nm=w=>w.name.fr||w.name.en,P=h=>D.perks[h],pn=h=>nm(P(h)),fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
@@ -127,8 +128,11 @@ function indexe(){const S=saved.map((s,i)=>{const w=D.weapons.find(w=>w.name.en=
  MES=[...(inv?.items||[]),...S];PAR=new Map();for(const x of MES){if(!PAR.has(x.weapon))PAR.set(x.weapon,[]);PAR.get(x.weapon).push(x)}for(const l of PAR.values())l.sort((a,b)=>b.res.score-a.res.score)}
 const GX=['S','A','B','C','D','E','F',null];
 const VUE={miennes:()=>true,garder:x=>x.res.verdict=='garder',correct:x=>x.res.verdict=='correct',demanteler:x=>x.res.verdict=='demanteler',doublons:x=>PAR.get(x.weapon).length>1};
-const cartex=x=>`<li><button type="button" class="une" data-x="${XO.indexOf(x)}">${D2.icone(x.hashes[0],68)}<span><b>${esc(nm(x))}</b><small>${D2.element(x.element)} ${esc(x.type)}</small>${aMoi(x)?'<span class="tag">Tu l\'as</span>':''}</span><span class="una">${nt(x.notes.meta,'Note parmi les exotiques')}exo</span></button></li>`;
+const cartex=x=>`<li><button type="button" class="une" data-x="${XO.indexOf(x)}">${D2.icone(x.hashes[0],68)}<span><b>${esc(nm(x))}</b><small>${D2.element(x.element)} ${esc(x.type)}</small>${etiq(x)}</span><span class="una">${nt(x.notes.meta,'Note parmi les exotiques')}exo</span></button></li>`;
 const aMoi=x=>x.hashes.some(h=>exMoi.has(h))||exMoi.has(x.name.fr);
+/* Dans l'inventaire, ou seulement débloqué dans les Collections du jeu */
+const colle=x=>!aMoi(x)&&COL&&x.hashes.some(h=>COL.ex.has(h)),repris=x=>x.hashes.some(h=>COL.ex.has(h)&&!COL.non.has(h));
+const etiq=(x,long)=>aMoi(x)?'<span class="tag">Tu l\'as</span>':colle(x)?`<span class="tag col">Débloquée</span>${long?`<p>${repris(x)?'À récupérer dans tes Collections, en jeu.':'Bungie indique que les Collections ne permettent pas de la récupérer.'}</p>`:''}`:'';
 const parNom=(x,q)=>!q||[x.name.en,x.name.fr].some(n=>fold(n).includes(q));
 function dessineListe(){
  if(!$('q')){$('contenu').innerHTML=`<div id="relie"></div><div class="seg" id="seg" role="group" aria-label="Armes à afficher"></div><div class="filtres"><input type="search" class="d-champ" id="q" autocomplete="off" aria-label="Chercher une arme ou un perk" placeholder="Chercher une arme ou un perk">
@@ -143,8 +147,8 @@ function dessineListe(){
  $('barre').hidden=!mine;$('barre').innerHTML=[['miennes','Toutes'],...Object.entries(VERDICT).map(([k,t])=>[k,`<span class="pt" data-v="${k}"></span>${t} (${n(k)})`]),['doublons',`Doublons (${[...PAR.values()].filter(l=>l.length>1).length})`],...(sans.length?[['sans',`Sans verdict (${sans.length})`]]:[])].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k==filt}">${t}</button>`).join('');
  relie();
  const q=fold(F.q.trim());
- if(exos){const T=F.g&&new Set(D.weapons.filter(w=>w.groupe===F.g).map(w=>w.type)),l=XO.filter(x=>parNom(x,q)&&(!F.e||x.element===F.e)&&(!T||T.has(x.type))).sort((a,b)=>(F.t=='nom'?0:GX.indexOf(a.notes.meta)-GX.indexOf(b.notes.meta))||nm(a).localeCompare(nm(b),'fr')),k=l.filter(aMoi).length;
-  $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} exotique${l.length>1?'s':''}${k?`, dont ${k} que tu as`:''}. La note les compare entre elles, pas aux légendaires.`:'Aucune arme exotique trouvée.';$('grille').innerHTML=l.slice(0,max).map(cartex).join('');$('plus').hidden=l.length<=max;return}
+ if(exos){const T=F.g&&new Set(D.weapons.filter(w=>w.groupe===F.g).map(w=>w.type)),l=XO.filter(x=>parNom(x,q)&&(!F.e||x.element===F.e)&&(!T||T.has(x.type))).sort((a,b)=>(F.t=='nom'?0:GX.indexOf(a.notes.meta)-GX.indexOf(b.notes.meta))||nm(a).localeCompare(nm(b),'fr')),k=l.filter(aMoi).length,kc=l.filter(colle).length;
+  $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} exotique${l.length>1?'s':''}${k?`, dont ${k} que tu as`:''}${kc?`${k?' et':', dont'} ${kc} débloquée${kc>1?'s':''} en plus dans tes Collections`:''}. La note les compare entre elles, pas aux légendaires.`:'Aucune arme exotique trouvée.';$('grille').innerHTML=l.slice(0,max).map(cartex).join('');$('plus').hidden=l.length<=max;return}
  if(filt=='sans'){const l=[...sans].filter(x=>!q||fold(x.nom).includes(q)).sort((a,b)=>a.classee-b.classee||a.nom.localeCompare(b.nom,'fr'));$('plus').hidden=true;
   $('nb').textContent='Ces armes ne sont pas notées. Ça ne veut pas dire qu\'elles sont mauvaises : regarde-les sur light.gg avant de les démanteler.';
   $('grille').innerHTML=l.map(x=>`<li><a class="une" href="https://www.light.gg/db/items/${x.hash}/" target="_blank" rel="noopener">${D2.icone(x.hash,68)}<span><b>${esc(x.nom)}</b><small>${x.classee?'Perks non reconnus sur ce roll':'Absente des classements utilisés'}${lieu(x)?'<br>'+esc(lieu(x)):''}</small></span><small>light.gg</small></a></li>`).join('');return}
@@ -173,7 +177,7 @@ const MUN={primaire:'Munitions primaires',speciale:'Munitions spéciales',lourde
 function ouvrirExo(x){if($('vueFiche').hidden)posListe=scrollY;W=null;src=null;EX=x;$('vueListe').hidden=true;$('vueFiche').hidden=false;document.querySelector('.d-tete').hidden=true;document.body.style.setProperty('--accent',`var(--${x.element})`);
  const U={vagues:'Add clear',boss:'DPS boss',survie:'Survie et GM',vitesse:'Speedrun'};
  $('vueFiche').innerHTML=`<button type="button" class="d-btn retour" id="retour">Retour aux armes</button>
- <div class="tete">${D2.icone(x.hashes[0],112).replace('<d-ico','<d-ico class="g x"')}<div><h2>${esc(nm(x))}</h2><p>${D2.element(x.element)} ${esc(x.type)} exotique<br>${MUN[x.munitions]?`${MUN[x.munitions]}<br>`:''}${nm(x)!=x.name.en?`<span lang="en">${esc(x.name.en)}</span>, `:''}<a href="https://www.light.gg/db/items/${x.hashes[0]}/" target="_blank" rel="noopener">voir sur light.gg</a></p>${aMoi(x)?'<span class="tag">Tu l\'as</span>':''}</div>
+ <div class="tete">${D2.icone(x.hashes[0],112).replace('<d-ico','<d-ico class="g x"')}<div><h2>${esc(nm(x))}</h2><p>${D2.element(x.element)} ${esc(x.type)} exotique<br>${MUN[x.munitions]?`${MUN[x.munitions]}<br>`:''}${nm(x)!=x.name.en?`<span lang="en">${esc(x.name.en)}</span>, `:''}<a href="https://www.light.gg/db/items/${x.hashes[0]}/" target="_blank" rel="noopener">voir sur light.gg</a></p>${etiq(x,1)}</div>
  <div class="notes"><div>${nt(x.notes.meta,'Parmi les exotiques')}<span>Exotiques<small>comparées entre elles</small></span></div></div></div>
  ${x.avis?`<div class="sousligne"><p class="role">${esc(x.avis)}</p></div>`:''}
  ${obtenir(x)}
@@ -227,7 +231,7 @@ function fiche(){const w=W,g=D.groupes[w.groupe];$('vueListe').hidden=true;$('vu
  $('mes').hidden=!PAR.has(w);selection()}
 
 /* ---- Compte Bungie ---- */
-function recevoir(c,nouveaux){exMoi=new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr]).filter(Boolean));persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
+function recevoir(c,nouveaux){COL=c.collections?{ex:new Set(c.collections.exotiques),non:new Set(c.collections.bloques)}:null;exMoi=new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr]).filter(Boolean));persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
  const ids=new Set([...(nouveaux||[]).map(i=>i.instanceId),...neufs.map(x=>x.id)]);neufs=inv.items.filter(x=>ids.has(x.id)).slice(0,6);indexe()}
 const parAdresse=()=>{const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}const x=XO.find(x=>x.hashes.includes(+m[2]));if(x){ouvrirExo(x);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x.owned,x);return true}return false};
 async function compte(){const B=window.D2Compte;if(!B||!B.statut().enLigne)return;try{const c=await B.lire();if(c)recevoir(c)}catch(e){console.error(e);inv={message:'Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer.'}}}
