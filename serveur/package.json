@@ -1,0 +1,12 @@
+{
+  "name": "catalyst-connexion",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy" },
+  "devDependencies": { "wrangler": "^4.0.0" },
+  "cloudflare": {
+    "bindings": {
+      "CLIENT_SECRET": { "description": "Le « OAuth client_secret » affiché par Bungie sur la page de ton application. Colle-le ici, et nulle part ailleurs." }
+    }
+  }
+}

@@ -28,7 +28,7 @@
   function expire(oui) {
     z.querySelector('.expire')?.remove(); if (!oui) { try { sessionStorage.removeItem('d2fm.compte.pauseVue'); } catch {} return; }
     if (surCompte() || vue()) return;
-    const n = document.createElement('div'); n.className = 'expire'; n.innerHTML = '<span><b>Actualisation en pause</b><small>La connexion Bungie dure une heure.</small></span><button type="button" class="reprendre">Reprendre</button><button type="button" class="fermer" aria-label="Fermer">×</button>';
+    const n = document.createElement('div'); n.className = 'expire'; n.innerHTML = '<span><b>Actualisation en pause</b><small>Reconnecte-toi à Bungie pour continuer.</small></span><button type="button" class="reprendre">Reprendre</button><button type="button" class="fermer" aria-label="Fermer">×</button>';
     n.querySelector('.fermer').onclick = () => { try { sessionStorage.setItem('d2fm.compte.pauseVue', '1'); } catch {} n.remove(); };
     n.querySelector('.reprendre').onclick = () => { try { C.connexion(); } catch { location.href = racine + 'compte/index.html'; } };
     z.prepend(n);

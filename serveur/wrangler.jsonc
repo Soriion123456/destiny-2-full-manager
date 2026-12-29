@@ -1,0 +1,10 @@
+{
+  "name": "catalyst-connexion",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "ORIGINE": "https://soriion123456.github.io",
+    "CLIENT_ID": "58078"
+  }
+}

@@ -46,7 +46,9 @@ window.D2Compte = (() => {
   /* Réglages du site (cle-bungie.json, communs à tous les visiteurs), sinon ceux saisis dans ce navigateur. */
   let site = null;
   const valide = c => c && /^[0-9a-f]{32}$/i.test(c.cle) && /^\d{1,9}$/.test(c.clientId) ? {cle: String(c.cle).toLowerCase(), clientId: String(c.clientId)} : null;
-  const pret = fetch(racine + 'cle-bungie.json', {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).then(c => { site = valide(c); }).catch(() => {});
+  let relais = ''; // petit serveur qui garde le code secret et prolonge la connexion (relais.json, dossier serveur/)
+  const lireJson = f => fetch(racine + f, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const pret = Promise.all([lireJson('cle-bungie.json'), lireJson('relais.json?v=1ed5b5c1')]).then(([c, s]) => { site = valide(c); if (/^https:\/\/[\w.-]+\.workers\.dev\/?$/.test(s?.adresse)) relais = s.adresse; });
   const config = () => site || lireLS(K.conf);
   function reglerConfig(cle, clientId) {
     cle = String(cle).trim().toLowerCase(); clientId = String(clientId).trim();
@@ -56,9 +58,33 @@ window.D2Compte = (() => {
     oter(K.jeton);
   }
   const jeton = () => { const j = lireLS(K.jeton); return j && j.expire > Date.now() + 30000 ? j : null; };
+  const prolongeable = () => { const j = lireLS(K.jeton); return relais && j?.suite && j.suiteExpire > Date.now() + 60000 ? j : null; };
+  const connecte = () => !!(jeton() || prolongeable());
+  const garderJeton = (d, avant) => ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000,
+    ...(d.refresh_token ? {suite: d.refresh_token, suiteExpire: Date.now() + (d.refresh_expires_in || 0) * 1000} : avant && {suite: avant.suite, suiteExpire: avant.suiteExpire})});
+  const demander = corps => fetch(relais, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
+  let renouvellement = null;
+  /** Jeton valable, prolongé sans rien demander si besoin. `refuse` : jeton que Bungie vient de refuser. null s'il faut se reconnecter. */
+  async function jetonFrais(refuse) {
+    const bon = () => { const j = jeton(); return j && j.valeur !== refuse ? j : null; };
+    if (bon()) return bon();
+    if (!prolongeable()) return null;
+    const faire = async () => {
+      if (bon()) return; // un autre onglet vient de le faire
+      const avant = prolongeable(); if (!avant) return;
+      let r, d;
+      try { r = await demander({refresh_token: avant.suite}); d = await r.json(); } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
+      if (lireLS(K.jeton)?.suite !== avant.suite) return; // déconnexion ou nouvelle connexion entre-temps
+      if (r.ok && d.access_token) { garderJeton(d, avant); return; }
+      if (/AuthorizationRecord(Expired|Revoked)|AuthorizationCode(Invalid|Stale)|AccessTokenHasExpired|invalid_grant/i.test(`${d.error} ${d.error_description}`)) { oter(K.jeton); return; }
+      throw new Erreur('reseau', 'Bungie n’a pas pu prolonger la connexion. Nouvel essai dans un instant.');
+    };
+    await (renouvellement ??= Promise.resolve(navigator.locks ? navigator.locks.request('d2fm.jeton', faire) : faire()).finally(() => { renouvellement = null; }));
+    return bon();
+  }
   function statut() {
-    const e = lireLS(K.eq), j = jeton();
-    return {enLigne: enLigne(), configure: !!config(), siteRegle: !!site, connecte: !!j, expireA: j?.expire || null, pseudo: e?.pseudo || null, majA: e?.majA || null};
+    const e = lireLS(K.eq), j = jeton(), p = prolongeable();
+    return {enLigne: enLigne(), configure: !!config(), siteRegle: !!site, connecte: !!(j || p), durable: !!p, expireA: p?.suiteExpire || j?.expire || null, pseudo: e?.pseudo || null, majA: e?.majA || null};
   }
   /** Envoie sur Bungie. Au retour, la page compte ramène ici si l'on venait d'une autre page du site. */
   function connexion() {
@@ -72,7 +98,8 @@ window.D2Compte = (() => {
   function refusJeton(d) {
     const brut = String(d?.error_description || d?.error || 'aucune raison donnée'), code = String(d?.error || '');
     let t = 'Bungie a refusé la connexion.';
-    if (/OriginHeader/i.test(brut)) t = `La case « Origin Header » de ton application Bungie doit contenir exactement ${adresses().origine}, sans barre à la fin.`;
+    if (relais && /relais|secret|credential|invalid_client|unauthorized_client/i.test(brut + code)) t = 'Le code secret enregistré chez Cloudflare ne correspond pas à ton application Bungie.';
+    else if (/OriginHeader/i.test(brut)) t = `La case « Origin Header » de ton application Bungie doit contenir exactement ${adresses().origine}, sans barre à la fin.`;
     else if (/NotFound/i.test(brut)) t = 'Bungie ne connaît pas ce client_id. Vérifie-le dans les réglages.';
     else if (/not configured|client type/i.test(brut)) t = 'Ton application Bungie n’accepte pas encore les connexions. Choisis « Public » dans « OAuth Client Type », puis enregistre.';
     else if (code === 'invalid_client' || code === 'unauthorized_client' || /secret|credential/i.test(brut)) t = 'Ton application Bungie est sans doute de type « Confidential ». Choisis « Public » dans « OAuth Client Type », puis enregistre.';
@@ -90,11 +117,11 @@ window.D2Compte = (() => {
     if (!attendu || u.searchParams.get('state') !== attendu) throw new Erreur('etat', 'Cette connexion ne vient pas de cette page. Relance-la avec le bouton.');
     let r, d;
     try {
-      r = await fetch(API + '/App/OAuth/Token/', {method: 'POST', body: new URLSearchParams({grant_type: 'authorization_code', code, client_id: config()?.clientId || ''})});
+      r = relais ? await demander({code}) : await fetch(API + '/App/OAuth/Token/', {method: 'POST', body: new URLSearchParams({grant_type: 'authorization_code', code, client_id: config()?.clientId || ''})});
       d = await r.json();
     } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
     if (!r.ok || !d.access_token) throw refusJeton(d);
-    ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000}); oter(K.lecture); suivre();
+    garderJeton(d); oter(K.lecture); suivre();
     const suite = sessionStorage.getItem(K.suite); sessionStorage.removeItem(K.suite);
     if (suite && suite.startsWith(new URL('..', racine).href)) { location.replace(suite); return new Promise(() => {}); }
     return true;
@@ -103,14 +130,17 @@ window.D2Compte = (() => {
   const toutEffacer = () => { deconnexion(); oter(K.conf); };
 
   const attendre = ms => new Promise(f => setTimeout(f, ms));
-  async function appel(chemin, corps, essai = 0, ouvert = false) {
-    const j = ouvert ? null : jeton(), c = config(); if (ouvert && !c) throw new Erreur('config', 'Le site n’est pas encore réglé pour lire Bungie.'); if (!ouvert && (!j || !c)) throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.');
+  async function appel(chemin, corps, essai = 0, ouvert = false, repris = false) {
+    const j = ouvert ? null : await jetonFrais(), c = config(); if (ouvert && !c) throw new Erreur('config', 'Le site n’est pas encore réglé pour lire Bungie.'); if (!ouvert && (!j || !c)) throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.');
     let r, d;
     try {
       r = await fetch(API + chemin, {method: corps ? 'POST' : 'GET', cache: 'no-store', headers: {'X-API-Key': c.cle, ...(j && {Authorization: 'Bearer ' + j.valeur}), ...(corps && {'Content-Type': 'application/json'})}, body: corps && JSON.stringify(corps)});
     } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
     try { d = await r.json(); } catch {}
-    if (j && r.status === 401 && d?.ErrorCode !== 2108) { oter(K.jeton); throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.'); }
+    if (j && r.status === 401 && d?.ErrorCode !== 2108) {
+      if (!repris && await jetonFrais(j.valeur)) return appel(chemin, corps, essai, ouvert, true); // refusé avant toute action : sans risque de la faire deux fois
+      oter(K.jeton); throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.');
+    }
     if (!d) throw new Erreur('reponse', 'La réponse de Bungie est illisible (code ' + r.status + ').');
     if ([31, 35, 36, 37, 51, 54, 56, 57, 1672].includes(d.ErrorCode) && essai < 2 && (d.ThrottleSeconds || 0) <= 15) { await attendre(1000 * Math.max(d.ThrottleSeconds || 0, 1 + essai)); return appel(chemin, corps, essai + 1, ouvert); }
     if (d.ErrorCode !== 1) throw erreurBungie(d.ErrorCode, d.ErrorStatus, corps);
@@ -187,7 +217,7 @@ window.D2Compte = (() => {
   async function passage() {
     clearTimeout(minuterie); if (!suivi) return;
     let delai = RYTHME;
-    if (!jeton()) { suivi = false; return etatSuivi('expire'); }
+    if (!connecte()) { suivi = false; return etatSuivi('expire'); }
     if (document.hidden || ecritures || enCours || Date.now() - derniereEcriture < 3000) { minuterie = setTimeout(passage, 5000); return; }
     const tour = async verrou => { if (!verrou) return;
       const commun = lireLS(K.eq);
@@ -211,7 +241,7 @@ window.D2Compte = (() => {
   }
   let connaitPlug = () => true;
   /** Démarre seul sur chaque page dès qu'une connexion est active. */
-  async function suivre() { await pret; if (suivi || !jeton() || !enLigne()) return; const o = await objets(); connaitPlug = h => !!o.plugs[h]; doctrine = h => o.gear[h]?.[3] === 'subclass'; suivi = true; passage(); }
+  async function suivre() { await pret; if (suivi || !connecte() || !enLigne()) return; const o = await objets(); connaitPlug = h => !!o.plugs[h]; doctrine = h => o.gear[h]?.[3] === 'subclass'; suivi = true; passage(); }
   const reveil = () => { if (!document.hidden && suivi && Date.now() - dernierPassage > 3000 && !pause && !enCours) passage(); };
   document.addEventListener('visibilitychange', reveil); window.addEventListener('focus', reveil);
   window.addEventListener('storage', async e => { // un autre onglet vient d'actualiser, de se connecter ou de se déconnecter
@@ -233,7 +263,7 @@ window.D2Compte = (() => {
     });
     f.fin = suite.catch(() => {}); return suite;
   }
-  const peutEcrire = () => !!jeton() && !lireLS(K.lecture);
+  const peutEcrire = () => connecte() && !lireLS(K.lecture);
   const ecriture = {
     transferer: ({instanceId, hash, characterId, versCoffre}) => action('Items/TransferItem', {itemReferenceHash: hash, stackSize: 1, transferToVault: !!versCoffre, itemId: instanceId, characterId}, 120),
     recupererCourrier: ({instanceId, hash, characterId}) => action('Items/PullFromPostmaster', {itemReferenceHash: hash, stackSize: 1, itemId: instanceId, characterId}, 120),
@@ -429,4 +459,4 @@ window.D2Compte = (() => {
   return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, deplacer, lirePublic, lireActivites, lireMarchands, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=964d7c1e', document.currentScript.src).href}));
+document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=d3cf670d', document.currentScript.src).href}));

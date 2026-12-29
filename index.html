@@ -48,6 +48,6 @@ $('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,t,c,x,art,img])=>`<a 
 if(site){$('compte').hidden=false;$('lien-compte').href=site;
  const montre=c=>{if(!c?.characters?.length)return;$('titre-compte').textContent='Tes Gardiens';$('texte-compte').hidden=true;$('lien-compte').textContent='Mon compte';$('lien-compte').classList.remove('go');$('persos').hidden=false;
   $('persos').innerHTML=c.characters.map(p=>`<li><i class="cl cl${+p.classType}"></i>${D2.esc(D2.CLASSES[p.classType])} · ${+p.light||'?'}</li>`).join('')};
- const j=document.createElement('script');j.src='compte/bungie.js?v=8eb16576';j.onload=()=>D2Compte.lire().then(montre).catch(()=>{});document.head.append(j);
+ const j=document.createElement('script');j.src='compte/bungie.js?v=0b47131f';j.onload=()=>D2Compte.lire().then(montre).catch(()=>{});document.head.append(j);
  addEventListener('d2compte:maj',e=>montre(e.detail.compte))}
 }</script></body></html>
