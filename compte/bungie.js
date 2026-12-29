@@ -305,7 +305,7 @@ window.D2Compte = (() => {
     const res = [];
     for (const [h, objets] of Object.entries(o.collections)) {
       const cl = o.gear[objets[0]]?.[4], etats = [compte[h], ...Object.entries(persos).filter(([c]) => !(cl < 3) || r.characters.data[c]?.classType === cl).map(([, v]) => v.collectibles?.[h])];
-      const eus = etats.filter(e => e && !(e.state & 1)); // 1 = pas encore obtenu, 64 = récupération désactivée
+      const eus = etats.filter(e => e && !(e.state & 5)); // 1 = pas encore obtenu, 4 = caché dans le jeu, 64 = récupération désactivée
       if (eus.length) res.push([+h, eus.every(e => e.state & 64) ? 1 : 0]);
     }
     return res;
@@ -323,7 +323,8 @@ window.D2Compte = (() => {
   function exotiques(b, o) {
     if (!b.exo || !o.collections) return null;
     const l = f => [...new Set(b.exo.filter(f).flatMap(([h]) => o.collections[h] || []))], ok = l(x => !x[1]);
-    return {exotiques: l(() => true), bloques: l(x => x[1]).filter(h => !ok.includes(h)), nombre: new Set(b.exo.map(([h]) => (o.collections[h] || []).join())).size, total: new Set(Object.values(o.collections).map(l => l.join())).size};
+    const compte = (hs, tout, ar, pr) => { const v = [...new Map(hs.map(h => [o.collections[h].join(), o.gear[o.collections[h][0]][3]])).values()], n = v.filter(e => ARMES.includes(e)).length; return {[tout]: v.length, [ar]: n, [pr]: v.length - n}; };
+    return {exotiques: l(() => true), bloques: l(x => x[1]).filter(h => !ok.includes(h)), ...compte(Object.keys(o.collections).filter(h => b.exo.some(x => x[0] === +h)), 'nombre', 'armes', 'armures'), ...compte(Object.keys(o.collections), 'total', 'totalArmes', 'totalArmures')};
   }
   function habiller(b, o) {
     const nom = d => ({fr: d[0], en: d[1] || d[0]});

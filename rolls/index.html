@@ -90,7 +90,7 @@ footer{padding-top:72px;padding-bottom:90px;color:var(--mut)}footer p,footer li{
 <li><b>God rolls :</b> le n°1 réunit le meilleur choix de chaque colonne. Le n°2 est le combo recommandé qui s'en éloigne le plus, par la situation ou par la façon de jouer. Les combos viennent d'Aegis, des listes de 48klocs et des vidéos citées. La situation et l'explication sont écrites par nous, à partir de l'effet officiel des perks.</li></ul></details>
 <p>Un « god roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, les vidéos de <span id="srcv"></span>, manifeste de Bungie pour les noms, les textes et la liste des perks possibles. Données lues le 29 décembre 2026.</p>
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
-<script src="../compte/bungie.js?v=8ebfdd1f"></script><!-- compte -->
+<script src="../compte/bungie.js?v=be966352"></script><!-- compte -->
 <script src="verdict.js?v=c563df0a"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
 <script>
 {
@@ -148,7 +148,7 @@ function dessineListe(){
  relie();
  const q=fold(F.q.trim());
  if(exos){const T=F.g&&new Set(D.weapons.filter(w=>w.groupe===F.g).map(w=>w.type)),l=XO.filter(x=>parNom(x,q)&&(!F.e||x.element===F.e)&&(!T||T.has(x.type))).sort((a,b)=>(F.t=='nom'?0:GX.indexOf(a.notes.meta)-GX.indexOf(b.notes.meta))||nm(a).localeCompare(nm(b),'fr')),k=l.filter(aMoi).length,kc=l.filter(colle).length;
-  $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} exotique${l.length>1?'s':''}${k?`, dont ${k} que tu as`:''}${kc?`${k?' et':', dont'} ${kc} débloquée${kc>1?'s':''} en plus dans tes Collections`:''}. La note les compare entre elles, pas aux légendaires.`:'Aucune arme exotique trouvée.';$('grille').innerHTML=l.slice(0,max).map(cartex).join('');$('plus').hidden=l.length<=max;return}
+  $('nb').textContent=l.length?`${k+kc?`Tu as ${COL?'débloqué':'sur toi ou au coffre'} ${k+kc} arme${k+kc>1?'s':''} exotique${k+kc>1?'s':''} sur ${l.length}${kc?`, dont ${kc} seulement dans tes Collections`:''}.`:`${l.length} arme${l.length>1?'s':''} exotique${l.length>1?'s':''} dans le jeu.`} La note les compare entre elles, pas aux légendaires.`:'Aucune arme exotique trouvée.';$('grille').innerHTML=l.slice(0,max).map(cartex).join('');$('plus').hidden=l.length<=max;return}
  if(filt=='sans'){const l=[...sans].filter(x=>!q||fold(x.nom).includes(q)).sort((a,b)=>a.classee-b.classee||a.nom.localeCompare(b.nom,'fr'));$('plus').hidden=true;
   $('nb').textContent='Ces armes ne sont pas notées. Ça ne veut pas dire qu\'elles sont mauvaises : regarde-les sur light.gg avant de les démanteler.';
   $('grille').innerHTML=l.map(x=>`<li><a class="une" href="https://www.light.gg/db/items/${x.hash}/" target="_blank" rel="noopener">${D2.icone(x.hash,68)}<span><b>${esc(x.nom)}</b><small>${x.classee?'Perks non reconnus sur ce roll':'Absente des classements utilisés'}${lieu(x)?'<br>'+esc(lieu(x)):''}</small></span><small>light.gg</small></a></li>`).join('');return}
