@@ -153,7 +153,7 @@ window.D2Compte = (() => {
   }
 
   /* ---- Actualisation automatique ---- */
-  const RYTHME = 30000;
+  const RYTHME = 10000; // Bungie n'envoie aucun signal quand le compte change : il faut demander régulièrement.
   let minuterie = null, suivi = false, dernierPassage = 0, pause = 0, ecritures = 0, connu = null;
   const signature = r => resume(JSON.stringify([
     [...Object.entries(r.characterEquipment?.data || {}).map(([c, v]) => [c, 'e', v.items]), ...Object.entries(r.characterInventories?.data || {}).map(([c, v]) => [c, 'i', v.items]), ['coffre', 'c', r.profileInventory?.data?.items]]
@@ -203,7 +203,8 @@ window.D2Compte = (() => {
   let connaitPlug = () => true;
   /** Démarre seul sur chaque page dès qu'une connexion est active. */
   async function suivre() { await pret; if (suivi || !jeton() || !enLigne()) return; const o = await objets(); connaitPlug = h => !!o.plugs[h]; doctrine = h => o.gear[h]?.[3] === 'subclass'; suivi = true; passage(); }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && suivi && Date.now() - dernierPassage > RYTHME && !pause) passage(); });
+  const reveil = () => { if (!document.hidden && suivi && Date.now() - dernierPassage > 3000 && !pause && !enCours) passage(); };
+  document.addEventListener('visibilitychange', reveil); window.addEventListener('focus', reveil);
   window.addEventListener('storage', async e => { // un autre onglet vient d'actualiser, de se connecter ou de se déconnecter
     if (e.key === K.eq && e.newValue) { const b = lireLS(K.eq); if (b && b.majA !== connu?.majA) annoncer(connu, b, await objets()); }
     if (e.key === K.jeton && e.newValue) suivre();
