@@ -3,7 +3,7 @@
   const C = window.D2Compte, esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const st = document.createElement('style');
   st.textContent = `#d2-suivi{position:fixed;left:16px;bottom:16px;z-index:40;display:grid;gap:8px;max-width:min(340px,calc(100vw - 32px));font-size:15px}
-#d2-suivi>*{background:var(--panel,#17222a);border:1px solid var(--line,#ffffff2e);border-left:3px solid var(--act,#7fe0d2);color:var(--ink,#f3f6f7);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px #0008}
+#d2-suivi>*{background:#17222a;border:1px solid var(--line,#ffffff2e);border-left:3px solid var(--act,#7fe0d2);color:var(--ink,#f3f6f7);padding:10px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 6px 24px #0008}
 #d2-suivi .expire{border-left-color:var(--exo,#e9c845)}#d2-suivi b{display:block}#d2-suivi small{display:block;color:var(--mut,#b4c0c6);font-size:14px}
 #d2-suivi button,#d2-suivi a{flex:none;min-height:44px;padding:6px 12px;border:1px solid var(--line,#ffffff2e);background:#ffffff14;color:inherit;cursor:pointer;font:inherit;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}`;
   const z = document.createElement('div'); z.id = 'd2-suivi'; z.setAttribute('role', 'status');
