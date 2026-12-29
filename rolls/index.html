@@ -34,7 +34,6 @@ summary{cursor:pointer}#relie summary,footer summary{padding:12px 0;font-weight:
 .bas{margin-top:28px}
 /* Comparer, à chercher */
 .outils{margin-top:16px}.god .ch{margin-top:18px}.lien{background:none;border:0;padding:4px;color:var(--act);text-decoration:underline;cursor:pointer;font:inherit}
-.chr{border-top:1px solid var(--line);padding:16px 20px;display:grid;gap:14px;justify-items:start}.chr p{margin:0}.chr .oui{color:var(--ok)}.chr .ici{color:var(--act)}.chr .d-paire{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:16px}
 #vq{width:100%;max-width:560px;margin:8px 0 24px;background:#0a1116}.mot{font-size:20px;max-width:60ch}
 .vsd{margin-top:24px}.vs{display:grid;grid-template-columns:1fr 1fr;gap:6px 32px;padding:18px 0;border-top:1px solid var(--line)}.vs h3{grid-column:1/-1;margin:0;font-size:15px;font-weight:600;color:var(--mut)}.vs>div{min-width:0;overflow-wrap:anywhere}.vs small{display:block;color:var(--mut);font-size:15px}.vs.tete{border:0;background:var(--panel);padding:24px}.vs .d-paire{display:grid;gap:10px}.vs .d-pk.pas{opacity:.55}.vsd h2{margin:40px 0 12px}.vs.st{padding:10px 0}
 .vs .d-pk,.vs .d-paire,.vt .t{hyphens:auto}.vt{display:grid;gap:8px;justify-items:start;align-content:start}.vt .t{font-size:20px;line-height:1.25}
@@ -72,10 +71,10 @@ footer{padding-block:32px 60px}footer summary{font-weight:500}
 /* Exotique, comparateur, à chercher : version 4 */
 .pc{display:none}#vueFiche .exo2 section:first-child{margin-top:20px}.avis dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;margin:0;background:var(--panel);padding:8px 14px;align-items:center}.avis dd{margin:0;padding:4px 0}.stats{gap:4px 16px}.exo2 .info{font-size:14px;margin:6px 0 0}
 .mot{font-size:16px;margin:4px 0 0}.vsd{margin-top:14px}.vs{padding:8px 0;gap:2px 20px}.vs.st{padding:4px 0}.vs small{font-size:14px}.vs.tete{padding:12px 14px}.vs.tete h3{display:none}.vt{gap:4px}.vt d-ico{--t:56px!important}.vt .t{font-size:16px}.vsd h2{margin:18px 0 6px;font-size:16px}#vueFiche section.vs{margin-top:0}.vs .d-paire{gap:4px}.vs.noms{border:0;font-weight:600;font-size:14px}.vs.noms h3:empty{display:none}
-.chr{padding:8px 14px;gap:6px;justify-items:stretch;font-size:14px}.chr .d-paire{font-size:14px;gap:2px 14px}.chr .d-slot{--t:32px!important}.bas2{display:flex;justify-content:space-between;align-items:center;gap:12px}.bas2 .d-btn{flex:none;min-height:32px;padding:2px 12px;font-size:14px}#vq{margin:8px 0 12px}
+#vq{margin:8px 0 12px}
 @media(min-width:900px){.vsd .vs{grid-template-columns:130px minmax(0,1fr) minmax(0,1fr);align-items:center}.vsd .vs h3{grid-column:auto;font-size:14px}.vsd .vs.tete h3,.vsd .vs.noms h3:empty{display:block}.vsd .vs.tete{padding:12px 0}.vsd .vt{grid-template-columns:56px minmax(0,1fr);column-gap:12px}.vt d-ico{grid-row:span 3}.vs2.avec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.vs2.avec .vsd h2{margin-top:0}}
 @media(min-width:1100px){.pc{display:block}.tel{display:none}div.pc{margin-top:20px}.pc h2{font-size:16px;margin:0 0 4px}.pc .stats{grid-template-columns:repeat(2,150px minmax(0,1fr));margin-top:8px}.exo2{display:grid;grid-template-columns:minmax(0,1fr) 440px;gap:20px;align-items:start}}
-@media(max-width:560px){.bas2 .d-btn{min-height:44px}.vt d-ico{--t:48px!important}}
+@media(max-width:560px){.vt d-ico{--t:48px!important}}
 /* Mes armes, À chercher, tri, comparateurs */
 .une .mtel{display:none}.table small.oui,.lieu.oui{color:var(--ok)!important}.table small.ici,.lieu.ici{color:var(--act)!important}
 #contenu>.seg{order:1}#contenu>.filtres{order:2}#contenu>.barre{order:3;padding:0}#nb{order:4}#contenu>#relie.ok{order:5}#entete{order:6}#grille{order:7}#contenu>.plus{order:8}
@@ -234,7 +233,7 @@ function ouvrirExo(x){TRI=VS=null;W=null;src=null;montre(x.element);EX=x;
  const U={vagues:'Add clear',boss:'DPS boss',survie:'Survie et GM',vitesse:'Speedrun'},sc=x.scores||{},m=Math.max(0,...Object.values(sc)),fort=m>1?Object.keys(U).filter(k=>sc[k]==m).map(k=>U[k]):[];
  const etat=aMoi(x)?'<span>Tu l\'as</span>':colle(x)?`<span>${repris(x)?'Débloquée : à récupérer dans tes Collections, en jeu':'Débloquée, mais tes Collections ne permettent pas de la récupérer'}</span>`:'';
  $('vueFiche').innerHTML=haut(x,'exo',`${D2.element(x.element)} ${esc(x.type)} exotique`,[MUN[x.munitions],joue(x.usageType,x.type)].filter(Boolean).join('. '),nivExo(x),'parmi les exotiques')+ouLigne(x,etat)+outils(x.hashes[0],1)
- +'<div class="exo2"><div class="exg">'+(x.avis||fort.length?`<section><h2>${fort.length?`Son point fort : ${esc(et(fort))}`:'À quoi elle sert'}</h2>${x.avis?`<p>${esc(x.avis)}</p>`:''}${partage(x)}</section>`:'')
+ +'<div class="exo2"><div class="exg">'+(x.avis||fort.length?`<section><h2>${fort.length?`Son point fort : ${esc(et(fort))}`:'L\'avis d\'Aegis'}</h2>${x.avis?`<p>${esc(x.avis)}</p>`:''}${partage(x)}</section>`:'')
  +(x.effets?.length?`<section><h2>Ses perks</h2><div class="d-grille">${x.effets.map(f=>D2.objet({hash:f.ico||f.hash,src:f.src,nom:f.nom,type:'Perk exotique',texte:f.officiel+(f.varie?`\n${f.varie} perks possibles dans cette case.`:''),forme:'nu'},f.varie?`${f.varie} perks possibles`:'Voir l\'effet')).join('')}</div></section>`:'')+catalyseur(x)+statsPc(x)+'</div><div class="exd">'+craft(x)+notesExo(x)
  +(x.build?`<p class="bas"><a class="d-btn go" href="${D2.lien('builds')}#${encodeURIComponent(x.build)}">Voir ses builds</a></p>`:'')+'</div></div>'+savoir('où la trouver, sources',raisonExo(x)+statsDe(x)+ouDetail(x)+'<h3>Ailleurs</h3>'+lg(x));
  scrollTo({top:0});try{history.replaceState(null,'','#w='+x.hashes[0])}catch{}}

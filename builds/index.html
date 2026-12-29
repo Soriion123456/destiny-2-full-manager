@@ -4,55 +4,69 @@
 <meta name="description" content="Des builds PvE pour Titan, Chasseur et Arcaniste, tirés de guides et de vidéos : mods, fragments, armes et boucle de gameplay."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Builds Destiny 2 par exotique"><meta property="og:description" content="Des builds PvE pour Titan, Chasseur et Arcaniste, tirés de guides et de vidéos : mods, fragments, armes et boucle de gameplay."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/builds/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../common/base.css?v=be132169">
 <style>
-.etape{margin-top:32px}.etape>h2{margin-bottom:12px}
-.filtres{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin:32px 0 20px}.filtres .d-champ{flex:1 1 300px;width:auto}
-.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tuile{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 10px 14px;border:0;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.3;text-align:center;cursor:pointer}
-.tuile .d-slot{--t:72px;pointer-events:none}.tuile:hover{background:var(--panel2);box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
-.tuile.abs .d-slot{filter:grayscale(1);opacity:.55}
-.voir-plus{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}.mut{color:var(--mut)}
-.d-plus.methode{margin-top:32px}
-.tuile .d-niv{pointer-events:none;margin-top:auto}.tuile .d-niv{text-align:center}.tuile .d-niv b{font-weight:600}
-.retour{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:24px}
-#build{outline:0;scroll-margin-top:64px}#build h2{margin:40px 0 16px}
-.d-haut h1{overflow-wrap:anywhere;hyphens:auto}.d-haut .meta{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;font-size:17px;margin-bottom:8px}.d-haut .meta .og{color:var(--mut)}.d-haut .idee{color:var(--ink);font-size:18px}
-.d-ligne.au .d-slot{opacity:.6}.sous-armes{margin-top:18px}
-.d-icones span{overflow-wrap:anywhere;hyphens:auto}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.replis{margin-top:40px}
-.replis h3{margin:28px 0 12px}.replis h3:first-child{margin-top:4px}.replis p{max-width:66ch;margin:0 0 12px}.replis ul{margin:0;padding-left:20px;display:grid;gap:8px}
-.piece{display:grid;grid-template-columns:140px minmax(0,1fr);gap:8px 20px;align-items:center;padding:12px 0}.piece+.piece{border-top:1px solid var(--line)}.piece>b{font-weight:600}.piece>div{display:flex;flex-wrap:wrap;gap:10px 26px}.piece span.m{display:inline-flex;align-items:center;gap:10px}
+/* Liste */
+.invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#choix{display:block;padding-top:10px}
+.outils{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.outils .d-champ{flex:1 1 200px;width:auto;min-width:0;max-width:460px;background:#0a1116}
+#classes{flex:none}#classes{display:flex}#classes button{min-height:38px;padding:4px 14px;width:auto;white-space:nowrap}
+.d-onglets button{white-space:nowrap}.d-onglets small{font-size:14px}
+#voirF{display:none}.suite-f{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:6px}
+#elem button{padding:6px 10px;justify-content:center}#elem button:first-child{padding-inline:14px}
+.aide{margin:10px 0 8px;color:var(--mut);font-size:14px}
+.tuiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px}
+.tuile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border:0;background:var(--panel);color:var(--ink);font-size:14px;line-height:1.25;text-align:center;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
+.tuile .d-slot{--t:56px;pointer-events:none}.tuile:hover{background:var(--panel2);box-shadow:0 0 0 2px #fff}
+.tuile.abs .d-slot{filter:grayscale(1);opacity:.55}.tuile .d-niv{pointer-events:none;margin-top:auto;text-align:center}
+.voir-plus{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}.mut{color:var(--mut)}
+.d-plus.methode{margin-top:20px}
+/* Fiche */
+#build{outline:0;scroll-margin-top:64px;padding-top:10px}#build h2{margin:18px 0 8px}
+.retour{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-bottom:8px}.retour .actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.d-haut{padding:10px 16px;gap:16px}.d-haut>.d-slot{--t:64px}.d-haut h1{margin:0;overflow-wrap:anywhere;hyphens:auto}.d-haut .meta{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center}.d-haut .meta .og{color:var(--mut)}.d-haut .idee{color:var(--ink);margin-top:2px}
+.infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:8px}
+.avis{margin:0;padding:8px 14px;border-left:3px solid var(--c-or,#d9b54a);background:#ffffff0a;font-size:14px;line-height:1.45}.avis b{margin-right:6px}.avis p{margin:0}.bilan.ok{border-left-color:var(--c-ok,#6fc28b)}
+.corps{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+.corps .d-bloc{padding:0;background:none}#build .corps h2.d-bar{margin:0 0 8px}#build .corps .d-bar:not(:first-child){margin-top:14px}
+.corps h3,.corps h3:not(:first-child){margin:12px 0 6px;color:var(--mut);font-size:14px;font-weight:600}.corps .d-bar+h3{margin-top:0}
+.corps .d-ligne{margin:0;gap:12px;padding:5px 8px;background:var(--panel);min-width:0}.corps .d-ligne+.d-ligne{margin-top:2px}.d-ligne>span:first-of-type{min-width:0}
+.d-ligne.au .d-slot{opacity:.6}.perks{display:flex;gap:6px;margin-left:auto}.sous-armes{margin-left:auto;min-height:28px;padding:2px 12px;font-size:14px}.d-bar:has(.sous-armes){padding-right:3px}@media(pointer:coarse){.sous-armes{min-height:44px}}
+.piece2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:4px 8px;background:var(--panel);font-weight:600;line-height:1.25}.piece2+.piece2{margin-top:2px}.piece2 .q{display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere}.piece2.exo .q b{color:var(--exo)}.piece2 small{display:block;color:var(--mut);font-size:14px;font-weight:400}.piece2 .m{display:flex;gap:5px}
+.d-icones span{overflow-wrap:anywhere;hyphens:auto}.rang{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}.rang span{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+.corps .d-boucle{display:grid;grid-auto-flow:row;grid-template-columns:minmax(0,1fr);gap:2px}.corps .d-boucle li{display:flex;gap:12px;padding:8px 12px}.corps .d-boucle li::before{flex:0 0 12px;margin:0;font-size:16px;line-height:1.4}
+.set{padding:8px 12px;background:var(--panel)}.set+.set{margin-top:2px}.set p{margin:4px 0 0;color:var(--mut);font-size:14px;line-height:1.4}@media(min-width:761px){.bilan p{display:inline}.bilan p+p::before{content:' '}}
+.replis .d-plus{margin:0}.replis{margin-top:14px;display:grid;gap:8px;align-items:start}.replis h3{margin:18px 0 6px}.replis h3:first-child{margin-top:4px}.replis p{max-width:80ch;margin:0 0 8px}.replis ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.piece{display:grid;grid-template-columns:130px minmax(0,1fr);gap:6px 16px;align-items:center;padding:8px 0}.piece+.piece{border-top:1px solid var(--line)}.piece>b{font-weight:600}.piece>div{display:flex;flex-wrap:wrap;gap:8px 22px}.piece span.m{display:inline-flex;align-items:center;gap:8px}
 .larges{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));max-width:860px}
-.d-pan h3{margin:28px 0 8px}.d-pan h4{margin:16px 0 4px;font-size:16px;font-weight:600;color:var(--mut)}.d-pan p{margin:4px 0 10px}
-.d-pan h3+p{margin-top:0}
-footer{padding-block:56px 40px;color:var(--mut);font-size:15px}
+.d-pan h3{margin:20px 0 6px}.d-pan h4{margin:12px 0 4px;font-size:14px;font-weight:600;color:var(--mut)}.d-pan p{margin:2px 0 8px}.d-pan h3+p{margin-top:0}
+footer{padding-block:32px 40px;color:var(--mut);font-size:14px}
 #dit{position:fixed;z-index:70;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#0d151b;font-weight:600;padding:12px 20px}
-@media(max-width:680px){.d-haut h1{font-size:26px}.tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}.tuile .d-slot{--t:64px}.ong button{flex:1 1 auto;justify-content:center;padding:10px 12px}.actions .d-btn{flex:1 1 100%}.piece{grid-template-columns:minmax(0,1fr)}.retour{padding-block:16px}}
-.avis{margin:16px 0 0;padding:14px 20px;border-left:3px solid var(--c-or,#d9b54a);background:rgba(255,255,255,.04);max-width:72ch}.avis b{margin-right:8px}
-.tris{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:20px}#miens{margin-bottom:20px}#elem button{padding:10px 13px;justify-content:center}#elem button:first-child{padding-inline:18px}@media(max-width:680px){#elem{flex:1 1 100%;flex-wrap:nowrap;gap:4px}#elem button{flex:1 1 0;padding:10px 0}#elem button:first-child{flex:0 0 auto;padding-inline:12px}#mis button,#miens button{padding-inline:14px}.d-icones{column-gap:6px}}.bilan p{margin:0}.bilan p+p{margin-top:6px}.bilan.ok{border-left-color:var(--c-ok,#6fc28b)}
+@media(min-width:1100px){.replis{grid-template-columns:1fr 1fr}}
+@media(min-width:1100px) and (max-height:820px){.corps .d-ligne{padding:2px 8px}.piece2{padding:2px 8px}#build .corps .d-bar:not(:first-child){margin-top:10px}.corps h3,.corps h3:not(:first-child){margin:8px 0 4px}.d-icones{row-gap:6px}.d-icones>*{gap:4px}}
+@media(max-width:1099px){.corps{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.corps>:last-child{grid-column:1/-1}}
+@media(max-width:760px){.outils>*{flex:1 1 100%!important;max-width:none!important}#classes button{flex:1 1 0;padding:4px 2px;min-height:48px}.outils #genre{flex:1 1 0!important}#genre button{flex:1 1 0;justify-content:center}#voirF{display:inline-flex;flex:0 0 auto!important}
+.suite-f{display:none}.suite-f.ouvert{display:grid;gap:8px;margin-top:8px}.suite-f .d-onglets button{flex:1 1 auto;justify-content:center;padding-inline:10px}#elem{flex-wrap:nowrap}#elem button{flex:1 1 0;padding:8px 0}
+.tuiles{grid-template-columns:repeat(3,minmax(0,1fr))}.corps{grid-template-columns:minmax(0,1fr)}
+.retour .actions{margin:0;flex:1 1 100%}.retour .actions .d-btn{flex:1 1 auto;padding-inline:8px;text-align:center;justify-content:center}.retour .d-onglets{flex:1 1 auto}.retour .d-onglets button{flex:1 1 auto;justify-content:center;padding-inline:8px}.piece{grid-template-columns:minmax(0,1fr)}.d-icones{column-gap:6px}#dit{width:max-content;max-width:92vw}}
 </style></head>
 <body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js?v=b84e6c03"></script>
 <script src="../compte/bungie.js?v=5f874013"></script>
 <script src="remplacer.js?v=60b41937"></script>
-<main id="choix">
-<header class="large d-tete"><h1>Choisis ton exotique</h1><p>Prends ta classe, puis un exotique. Chaque build PvE vient d’un créateur ou d’un guide.</p></header>
-<section class="large" aria-label="Choix de l’exotique">
-<div id="classes"></div>
-<div class="filtres"><input class="d-champ" id="q" type="search" placeholder="Chercher un exotique, en français ou en anglais" aria-label="Chercher un exotique"><div class="d-onglets" id="genre" role="group" aria-label="Armures ou armes"></div></div>
-<div class="tris"><div class="d-onglets" id="mis" role="group" aria-label="Type d’activité"></div>
-<div class="d-onglets" id="elem" role="group" aria-label="Doctrine"></div></div>
-<div class="d-onglets" id="miens" role="group" aria-label="Ton équipement" hidden></div>
+<main id="choix" class="large">
+<h1 class="invisible">Builds PvE par exotique</h1>
+<div class="outils"><div id="classes"></div><input class="d-champ" id="q" type="search" placeholder="Chercher un exotique" aria-label="Chercher un exotique, en français ou en anglais"><div class="d-onglets" id="genre" role="group" aria-label="Armures ou armes"></div><button type="button" class="d-btn" id="voirF" aria-expanded="false" aria-controls="filtres">Filtres</button></div>
+<div class="suite-f" id="filtres"><div class="d-onglets" id="mis" role="group" aria-label="Type d’activité"></div><div class="d-onglets" id="elem" role="group" aria-label="Doctrine"></div><div class="d-onglets" id="miens" role="group" aria-label="Ton équipement" hidden></div></div>
 <div id="liste"></div>
-<div id="methode"></div></section></main>
+<div id="methode"></div></main>
 <div id="build" tabindex="-1" hidden></div>
 <footer class="large" id="pied"><p data-credits></p></footer>
 <div id="dit" role="status" hidden></div>
 <script>
 (async()=>{
 try{history.scrollRestoration='manual'}catch{}
-const VERSION='5.5.3',$=i=>document.getElementById(i),{esc}=D2;let D;
+const VERSION='6',$=i=>document.getElementById(i),{esc}=D2;let D;
 try{const r=await fetch('builds.json?v=4cb0c48d'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
 await D2.pret;
-const O=D.objets,CLE='d2fm.builds.classe',PAS=24;
+const O=D.objets,CLE='d2fm.builds.classe',PAS=160;
 let classe=null,mission=null,genre='armure',elem=null,tri='',cpt=null,poss=null,coll=null,bloc=null,ARM=null,rolls=null,vus=PAS,exo=null,ici=null,haut=0;
 try{const v=localStorage.getItem(CLE);if(v==='0'||v==='1'||v==='2')classe=+v}catch{}
 const slug=k=>O[k].name.en.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-'),fr=k=>O[k].name.fr||O[k].name.en;
@@ -117,8 +131,9 @@ function liste(){
  $('genre').innerHTML=[['armure','Armures'],['arme','Armes']].map(([k,t])=>`<button type="button" data-genre="${k}" aria-pressed="${g===k}">${t} <small>${n(k)}</small></button>`).join('');
  $('mis').innerHTML=[['','Toutes les activités'],...Object.entries(MISSIONS).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button type="button" data-mis="${k}" aria-pressed="${(mission||'')===k}">${t}</button>`).join('');
  $('elem').innerHTML=[['','Toutes'],...['arc','solar','void','stasis','strand','prismatic'].map(k=>[k,D2.ELEMENTS[k]])].map(([k,t])=>`<button type="button" data-elem="${k}" aria-pressed="${(elem||'')===k}"${k?` title="${t}" aria-label="${t}"`:''}>${k?D2.element(k):t}</button>`).join('');
- $('miens').hidden=!poss;$('miens').innerHTML=poss?[['','Tous les exotiques'],['miens','Mes exotiques'],...(sait()?[['jouable','Builds que je peux monter']]:[])].map(([k,t])=>`<button type="button" data-tri="${k}" aria-pressed="${tri===k}">${t}</button>`).join(''):'';
- $('liste').innerHTML=(l.length?`<p class="mut">${ailleurs?'Trouvé en dehors de ta classe ou de tes filtres. ':''}${mission?MISSIONS[mission][1]+'. ':''}${tri==='jouable'?'Tu as l’exotique et les armes, ou une remplaçante sûre. ':''}Le niveau compare les exotiques entre eux en PvE. Les meilleurs d’abord.${poss?(coll?' En gris : pas encore débloqué.':' En gris : pas trouvé sur ton compte.'):''}</p><div class="tuiles">${vis.map(([e])=>`<button type="button" class="tuile${poss&&!aMoi(e)?' abs':''}" data-exo="${esc(e.id)}"><span class="d-slot exo">${D2.icone(O[e.id].hash)}</span>${esc(fr(e.id))}${aBuild(e)?D2.niveau(niv(e),{petit:true}):'<small class="mut">Pas encore de build</small>'}</button>`).join('')}</div>`:'<p>Aucun exotique ne correspond. Change la recherche ou les filtres.</p>')
+ {const n=[mission,elem,tri].filter(Boolean).length;$('voirF').textContent=n?`Filtres (${n})`:'Filtres'}
+ $('miens').hidden=!poss;$('miens').innerHTML=poss?[['','Tous'],['miens','Mes exotiques'],...(sait()?[['jouable','Builds que je peux monter']]:[])].map(([k,t])=>`<button type="button" data-tri="${k}" aria-pressed="${tri===k}">${t}</button>`).join(''):'';
+ $('liste').innerHTML=(l.length?`<p class="aide">${ailleurs?'Trouvé en dehors de ta classe ou de tes filtres. ':''}${mission?MISSIONS[mission][1]+'. ':''}${tri==='jouable'?'Tu as l’exotique et les armes, ou une remplaçante sûre. ':''}Les meilleurs exotiques PvE d’abord.${poss&&!tri?(coll?' En gris : pas encore débloqué.':' En gris : pas trouvé sur ton compte.'):''}</p><div class="tuiles">${vis.map(([e])=>`<button type="button" class="tuile${poss&&!aMoi(e)?' abs':''}" data-exo="${esc(e.id)}"><span class="d-slot exo">${D2.icone(O[e.id].hash)}</span>${esc(fr(e.id))}${aBuild(e)?D2.niveau(niv(e),{petit:true}):'<small class="mut">Pas encore de build</small>'}</button>`).join('')}</div>`:'<p>Aucun exotique ne correspond. Change la recherche ou les filtres.</p>')
   +(l.length>vus?`<div class="voir-plus"><button type="button" class="d-btn" id="plus">Voir plus</button><span class="mut">${vis.length} sur ${l.length}</span></div>`:'');
 }
 /* Armes de remplacement : tes armes d'abord, puis ce qui est mieux classé */
@@ -144,14 +159,16 @@ async function noterRolls(){if(rolls||!window.D2Compte)return;try{if(typeof eval
 const htmlArmes=b=>b.armes.map((a,i)=>`<h3>${esc(nomCase(a))}</h3>${a.choix.length?a.choix.map(c=>D2.objet(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg'}))).join(''):'<p><b>Au choix</b></p>'}${a.note&&!(a.note==='Au choix'&&!a.choix.length)?`<p class="mut">${esc(a.note)}.</p>`:''}${ouIci(a)}${a.attributs.length?`<h4>Perk${a.attributs.length>1?'s':''} à chercher</h4>${a.attributs.map(t=>ligne(t,'Perk',{forme:'nu'})).join('')}`:''}${choixArmes(b,i)}`).join('')+(b.alternative?`<h3>Si tu n’as pas tout</h3><p>${esc(b.alternative)}</p>`:'')+(ARM?`<h3>Comment ce classement est fait</h3><p class="mut">Une remplaçante a la même case, le même type et le même élément que l’arme du build, et une bonne note dans les listes PvE récentes. L’ordre est un calcul de l’appli. ${rolls?'Pour tes armes, ton roll compte pour un quart.':''}</p>`:'');
 let pan=null;async function ouvreArmes(b){if(!ARM){await chargerArmes()}if(cpt&&!rolls)await noterRolls();if(ici===b)pan=D2.panneau(htmlArmes(b),'Tes armes pour ce build')}
 const redessine=()=>{if(ici&&pan?.open)D2.panneau(htmlArmes(ici),'Tes armes pour ce build')};
-const ic=(l,cl='',libres=0)=>`<div class="d-icones${cl}">${l.map(([k,ty,x])=>`<div>${D2.slot(k?.hash&&!k.name?k:obj(k,ty,x||{}),52)}<span lang="fr">${esc(typeof k==='string'?fr(k):k.name.fr||k.name.en)}</span></div>`).join('')}${`<div>${D2.slot(null,52)}<span>Au choix</span></div>`.repeat(libres)}</div>`;
+const ic=(l,cl='',libres=0)=>`<div class="d-icones${cl}">${l.map(([k,ty,x])=>`<div>${D2.slot(k?.hash&&!k.name?k:obj(k,ty,x||{}),42)}<span lang="fr">${esc(typeof k==='string'?fr(k):k.name.fr||k.name.en)}</span></div>`).join('')}${`<div>${D2.slot(null,42)}<span>Au choix</span></div>`.repeat(libres)}</div>`;
 const infos=k=>[O[k].effet,bonus(O[k])].filter(Boolean).join(' ')+(O[k].officiel&&O[k].officiel!==O[k].effet?(O[k].effet?'\n\n':'')+'Texte officiel : '+O[k].officiel:'');
 const cap=(k,ty)=>[k,ty,{texte:infos(k)}];
 const ETAT2={oui:'Tu l’as',collections:'Dans tes Collections',bloque:'Débloqué',non:'Pas débloqué'};
 const possede=c=>{const e=c.exotique?etat({hash:c.hash,name:c.name}):cpt?cpt.items.some(i=>i.name?.en===c.name.en)?'oui':'non':null;return!e?'':e==='non'?(c.exotique&&coll?ETAT2.non:'Pas trouvé sur ton compte'):ETAT2[e]};
-const rangArme=a=>{const c=a.choix[0];if(!c)return`<div class="d-ligne au">${D2.slot(null,56)}<span><b>Au choix</b><small>${esc(nomCase(a))}</small></span></div>`;
+const rangArme=a=>{const c=a.choix[0];if(!c)return`<div class="d-ligne au">${D2.slot(null,44)}<span><b>Au choix</b><small>${esc(nomCase(a))}</small></span></div>`;
  const p=possede(c),txt=[c.exotique?O['h'+c.hash]?.effet||Object.values(O).find(o=>o.hash===c.hash)?.effet||'':'',a.attributs.length?'Perks à chercher : '+a.attributs.map(t=>t.name.fr).join(', ')+'.':'',a.choix.length>1?'Sinon : '+a.choix.slice(1).map(x=>x.name.fr).join(', ')+'.':''].filter(Boolean).join('\n\n');
- return`<div class="d-ligne${c.exotique?' exo':''}">${D2.slot(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg',texte:txt}),56)}<span><b>${esc(c.name.fr)}</b><small>${D2.element(c.element)||''} ${esc(c.type)}</small>${p?`<small>${p}</small>`:''}</span></div>`};
+ return`<div class="d-ligne${c.exotique?' exo':''}">${D2.slot(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg',texte:txt}),44)}<span><b>${esc(c.name.fr)}</b><small>${D2.element(c.element)||''} ${esc(c.type)}</small>${p?`<small>${p}</small>`:''}</span>${a.attributs.length?`<span class="perks">${a.attributs.slice(0,3).map(t=>D2.slot(obj(t,'Perk à chercher',{forme:'nu'}),36)).join('')}</span>`:''}</div>`};
+/* Une pièce d'armure : l'exotique ou un emplacement, avec ses mods */
+const rangPiece=(b,k,l,arm,ae,ea)=>{const x=ae?.slot===PIECES[k],m=b.modStat[k];return`<div class="piece2${x?' exo':''}"><span class="q">${x?D2.slot(obj(arm,ae.slot,{rare:'exo',texte:O[arm].effet||O[arm].officiel||''}),40):''}<span><b>${esc(x?fr(arm):PIECES[k])}</b>${x&&ea?`<small>${ea==='non'&&!coll?'Pas trouvé sur ton compte':ETAT2[ea]}</small>`:''}</span></span><span class="m">${l.map(q=>D2.slot(obj(q,`Mod d’armure, ${O[q].cout||0} énergie`,{texte:infos(q)}),32)).join('')}${D2.slot({hash:m.hash,nom:`+${m.bonus} ${NS[m.stat]}`,type:'Mod de stat',texte:''},32)}</span></div>`};
 function fiche(b){
  ici=b;document.body.style.setProperty('--accent',`var(--${b.element})`);
  const E=D2.ELEMENTS[b.element],e=D.exotiques.find(x=>x.id===exo)||{},pr=choixDe(exo);if(!pr.includes(b)){const i=pr.findIndex(x=>x.mission===b.mission);i<0?pr.push(b):pr[i]=b}
@@ -159,18 +176,16 @@ function fiche(b){
  const lo=D2.lien('loadouts')||'',site=lo.startsWith('https://claude.ai')?null:lo,og=ORIGINE[b.origine]||ORIGINE.compose,n=b.notes||{},pe=e.id?e:D.exotiques.find(x=>x.id===b.principal),vids=b.videos||[];
  const sources=[...(b.sources||[]),...vids].filter((s,i,a)=>a.findIndex(y=>y.url===s.url)===i),lien=s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.nom)}</a>${s.date?` (${jour(s.date)})`:''}`;
  const arm=b.exotiques[0],ae=D.exotiques.find(x=>x.id===arm),ea=etat(arm),art=art_(b),pl=k=>D.statistiques[k];
- $('build').innerHTML=`<div class="large retour"><button type="button" class="d-btn" id="retour">← Tous les exotiques</button>${pr.length>1?`<div class="d-onglets ong" role="group" aria-label="Type d’activité">${pr.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===b}">${MISSIONS[x.mission][0]}</button>`).join('')}</div>`:`<span class="mut">${MISSIONS[b.mission][0]}</span>`}</div>
-<main class="large">
-<div class="d-haut">${D2.slot(obj(exo,'Exotique',{rare:'exo',texte:O[exo].effet||O[exo].officiel||''}),104)}<div><h1>${esc(fr(exo))}</h1><p class="meta"><span>${D2.classe(b.classType)} ${D2.CLASSES[b.classType]}</span><span>${D2.element(b.element)} ${E}</span><span class="og">${og[0]}${b.suppose?.some(x=>/mon choix|j’ai|j'ai|ma proposition/.test(x))?', complété par l’appli':''}</span></p><p class="idee">${esc(b.idee)}</p></div>${D2.niveau(niv(pe),{sous:'Exotique en PvE'})}</div>
-<h2>Boucle de gameplay</h2><ol class="d-boucle">${b.boucle.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>${b.avant?`<p class="avis"><b>Vidéo du ${jour(b.avant)}</b> Elle date d’avant la mise à jour du 9 juin 2026. Tout existe encore dans le jeu, mais l’équilibrage a pu changer.</p>`:''}${b.avis?`<p class="avis"><b>À savoir</b> ${esc(b.avis)}</p>`:''}
-${htmlBilan(b)}
-<h2>Le build</h2><div class="d-trois">
-<div class="d-bloc"><h3>Super et compétences</h3>${ic([cap(b.super,'Super'),cap(b.melee,'Mêlée'),cap(b.grenade,'Grenade'),cap(b.classe,'Compétence de classe')])}<h3>Aspects</h3>${ic(b.aspects.map(k=>cap(k,'Aspect')))}<h3>Fragments</h3>${ic(b.fragments.map(k=>cap(k,'Fragment')),'',b.fragmentsLibres)}</div>
-<div class="d-bloc"><h3>Armes</h3>${b.armes.map(rangArme).join('')}<button type="button" class="d-btn sous-armes" id="armes">${b.armes.some(a=>a.choix.some(c=>!c.exotique))?'Perks et remplaçantes':'Détail des armes'}</button></div>
-<div class="d-bloc"><h3>Armure exotique</h3><div class="d-ligne exo">${D2.slot(obj(arm,ae?.slot||'Armure exotique',{rare:'exo',texte:O[arm].effet||O[arm].officiel||''}),56)}<span><b>${esc(fr(arm))}</b><small>${esc(ae?.slot||'Armure')}</small>${ea?`<small>${ea==='non'&&!coll?'Pas trouvé sur ton compte':ETAT2[ea]}</small>`:''}</span></div><h3>Stats, dans cet ordre</h3>${b.stats.map(([k])=>`<div class="d-ligne">${D2.icone('s'+pl(k).hash,30)}<span>${esc(pl(k).nom)}</span></div>`).join('')}${b.set.length?`<h3>Set d’armure</h3>${b.set.map(s=>`<div class="d-ligne"><span>${esc(s.name.fr)}<small>${s.pieces} pièces</small></span></div>`).join('')}`:''}</div></div>
-<div class="actions">${site?`<a class="d-btn go" href="${esc(site)}#build=${encodeURIComponent(b.id)}">Utiliser dans Loadouts</a>`:'<button type="button" class="d-btn go" id="copie">Copier pour Loadouts</button>'}<button type="button" class="d-btn" id="partage">Partager</button><button type="button" class="d-btn" id="texte">Copier en texte</button></div>
+ $('build').innerHTML=`<main class="large"><div class="retour"><button type="button" class="d-btn" id="retour">← Exotiques</button>${pr.length>1?`<div class="d-onglets ong" role="group" aria-label="Type d’activité">${pr.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===b}">${MISSIONS[x.mission][0]}</button>`).join('')}</div>`:`<span class="mut">${MISSIONS[b.mission][0]}</span>`}<div class="actions">${site?`<a class="d-btn go" href="${esc(site)}#build=${encodeURIComponent(b.id)}">Utiliser dans Loadouts</a>`:'<button type="button" class="d-btn go" id="copie">Copier pour Loadouts</button>'}<button type="button" class="d-btn" id="partage">Partager</button><button type="button" class="d-btn" id="texte">Copier</button></div></div>
+<div class="d-haut">${D2.slot(obj(exo,'Exotique',{rare:'exo',texte:O[exo].effet||O[exo].officiel||''}),64)}<div><h1>${esc(fr(exo))}</h1><p class="meta"><span>${D2.classe(b.classType)} ${D2.CLASSES[b.classType]}</span><span>${D2.element(b.element)} ${E}</span><span class="og">${og[0]}${b.suppose?.some(x=>/mon choix|j’ai|j'ai|ma proposition/.test(x))?', complété par l’appli':''}</span></p><p class="idee">${esc(b.idee)}</p></div>${D2.niveau(niv(pe),{sous:'Exotique en PvE'})}</div>
+<div class="infos">${htmlBilan(b)}${b.avant?`<p class="avis"><b>Vidéo du ${jour(b.avant)}</b> D’avant la mise à jour du 9 juin 2026. Tout existe encore, mais l’équilibrage a pu changer.</p>`:''}${b.avis?`<p class="avis"><b>À savoir</b> ${esc(b.avis)}</p>`:''}</div>
+<div class="corps">
+<section class="d-bloc"><h2 class="d-bar">Armes<button type="button" class="d-btn sous-armes" id="armes">${b.armes.some(a=>a.choix.some(c=>!c.exotique))?'Perks et remplaçantes':'Détail des armes'}</button></h2>${b.armes.map(rangArme).join('')}
+<h2 class="d-bar">Armure<small>mods</small></h2>${Object.entries(b.mods).map(([k,l])=>rangPiece(b,k,l,arm,ae,ea)).join('')}</section>
+<section class="d-bloc"><h2 class="d-bar">Doctrine<small>${E}</small></h2><h3>Super et compétences</h3>${ic([cap(b.super,'Super'),cap(b.melee,'Mêlée'),cap(b.grenade,'Grenade'),cap(b.classe,'Compétence de classe')])}<h3>Aspects</h3>${ic(b.aspects.map(k=>cap(k,'Aspect')))}<h3>Fragments</h3>${ic(b.fragments.map(k=>cap(k,'Fragment')),'',b.fragmentsLibres)}</section>
+<section class="d-bloc"><h2 class="d-bar">Boucle de gameplay</h2><ol class="d-boucle">${b.boucle.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol><h2 class="d-bar">Stats<small>dans cet ordre</small></h2><div class="rang">${b.stats.map(([k])=>`<span>${D2.icone('s'+pl(k).hash,26)}${esc(pl(k).nom)}</span>`).join('')}</div>${b.set.length?`<h2 class="d-bar">Set d’armure</h2>${b.set.map(s=>`<div class="set"><b>${esc(s.name.fr)}, ${s.pieces} pièces</b></div>`).join('')}`:''}</section></div>
 <div class="replis">
-<details class="d-plus"><summary>Mods d’armure <small>pièce par pièce</small></summary><div>${Object.entries(b.mods).map(([k,l])=>{const m=b.modStat[k];return`<div class="piece"><b>${PIECES[k]}</b><div>${l.map(x=>`<span class="m">${D2.slot(obj(x,`Mod d’armure, ${O[x].cout||0} énergie`,{texte:infos(x)}),40)}${esc(fr(x))}</span>`).join('')}<span class="m">${D2.slot({hash:m.hash,nom:`+${m.bonus} ${NS[m.stat]}`,type:'Mod de stat',texte:''},40)}+${m.bonus} ${NS[m.stat]}</span></div></div>`}).join('')}
+<details class="d-plus"><summary>Mods et bonus de set <small>pièce par pièce</small></summary><div>${Object.entries(b.mods).map(([k,l])=>{const m=b.modStat[k];return`<div class="piece"><b>${PIECES[k]}</b><div>${l.map(x=>`<span class="m">${D2.slot(obj(x,`Mod d’armure, ${O[x].cout||0} énergie`,{texte:infos(x)}),40)}${esc(fr(x))}</span>`).join('')}<span class="m">${D2.slot({hash:m.hash,nom:`+${m.bonus} ${NS[m.stat]}`,type:'Mod de stat',texte:''},40)}+${m.bonus} ${NS[m.stat]}</span></div></div>`}).join('')}
 <h3>Stats à viser</h3><ul>${b.stats.map(([k,x])=>`<li><b>${NS[k]}</b> : ${esc(x)}.</li>`).join('')}${b.archetype?`<li>Archétype d’armure à garder : <b>${esc(b.archetype.name.fr)}</b> (${b.archetype.stats.map(s=>NS[s]).join(', puis ')}).</li>`:''}</ul>
 ${b.set.length?`<h3>Bonus de set</h3><ul>${b.set.flatMap(s=>s.bonus.map(x=>`<li><b>${esc(s.name.fr)}, ${x.pieces} pièces</b> : ${esc(x.texte)}</li>`)).join('')}</ul>`:''}</div></details>
 <details class="d-plus"><summary>En savoir plus <small>artéfact, note, sources</small></summary><div>
@@ -200,7 +215,7 @@ function noteDou(e){const src=D.sourcesNotes||{};
  return e.avisSources?`<p>Moyenne de ${e.avisSources.length>1?e.avisSources.length+' listes PvE':'la seule liste PvE qui en parle'}, où Aegis compte double.</p><ul>${e.avisSources.map(([s,n])=>`<li><a href="${esc(src[s].url)}" target="_blank" rel="noopener">${esc(src[s].nom)}</a> (${esc(src[s].quoi)}) : ${NOTE(n)}</li>`).join('')}</ul>${e.avis?`<p>L’avis d’Aegis : ${esc(e.avis)}</p>`:''}`
  :`<p>Une seule source classe toutes les armures : <a href="${AEGIS}" target="_blank" rel="noopener">Aegis</a>, qui juge surtout le contenu très difficile. Une armure peut donc valoir mieux dans une activité facile.</p>${e.avis?`<p>${esc(e.avis)}</p>`:''}`}
 function sansBuild(k){const e=D.exotiques.find(x=>x.id===k);if($('build').hidden)haut=scrollY;ici=null;exo=k;document.body.style.removeProperty('--accent');$('choix').hidden=true;$('build').hidden=false;
- $('build').innerHTML=`<div class="large retour"><button type="button" class="d-btn" id="retour">← Tous les exotiques</button></div><main class="large"><div class="d-haut">${D2.slot(obj(k,'Exotique',{rare:'exo',texte:O[k].officiel||''}),104)}<div><h1>${esc(fr(k))}</h1><p class="idee">Pas encore de build.</p><p>${esc(e.sansBuild?.raison||'Je n’ai pas trouvé de source assez complète.')}</p>${(e.sansBuild?.videos||[]).map(v=>`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nom)}</a> (${jour(v.date)})</p>`).join('')}</div>${D2.niveau(niv(e),{sous:'Exotique en PvE'})}</div>
+ $('build').innerHTML=`<main class="large"><div class="retour"><button type="button" class="d-btn" id="retour">← Exotiques</button></div><div class="d-haut">${D2.slot(obj(k,'Exotique',{rare:'exo',texte:O[k].officiel||''}),64)}<div><h1>${esc(fr(k))}</h1><p class="idee">Pas encore de build.</p><p>${esc(e.sansBuild?.raison||'Je n’ai pas trouvé de source assez complète.')}</p>${(e.sansBuild?.videos||[]).map(v=>`<p><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nom)}</a> (${jour(v.date)})</p>`).join('')}</div>${D2.niveau(niv(e),{sous:'Exotique en PvE'})}</div>
 <h2>Ce qu’il fait</h2><p style="max-width:66ch">${esc(O[k].officiel||O[k].effet||'Effet non trouvé.')}</p><h2>D’où vient la note</h2><div style="max-width:66ch">${noteDou(e)}</div></main>`;
  $('retour').onclick=()=>{if(history.state?.liste)history.back();else{adresse('push',' ');fermer()}};scrollTo(0,0);$('build').focus({preventScroll:true})}
 function montre(b,k){if($('build').hidden)haut=scrollY;exo=k||b.principal;$('choix').hidden=true;$('build').hidden=false;fiche(b);scrollTo(0,0);$('build').focus({preventScroll:true})}
@@ -212,6 +227,7 @@ $('genre').onclick=e=>{const t=e.target.closest('[data-genre]');if(t){genre=t.da
 $('mis').onclick=e=>{const t=e.target.closest('button');if(!t)return;mission=t.dataset.mis||null;vus=PAS;liste();$('mis').querySelector(`[data-mis="${mission||''}"]`).focus()};
 $('elem').onclick=e=>{const t=e.target.closest('button');if(!t)return;elem=t.dataset.elem||null;vus=PAS;liste();$('elem').querySelector(`[data-elem="${elem||''}"]`).focus()};
 $('miens').onclick=e=>{const t=e.target.closest('button');if(!t)return;tri=t.dataset.tri;vus=PAS;liste();$('miens').querySelector(`[data-tri="${tri}"]`).focus()};
+$('voirF').onclick=()=>{const o=$('filtres').classList.toggle('ouvert');$('voirF').setAttribute('aria-expanded',o)};
 $('q').oninput=()=>{vus=PAS;liste()};
 D2.classes($('classes'),classe,c=>{classe=c;vus=PAS;try{localStorage.setItem(CLE,c===null?'':c)}catch{}liste()},{tous:true});
 const compte=async c=>{cpt=c?.items?.length?c:null;const x=cpt&&c.collections;poss=cpt?new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr])):null;coll=x?.exotiques?new Set(x.exotiques):null;bloc=x?.bloques?new Set(x.bloques):null;rolls=null;bil=new Map();if(cpt&&!ARM)await chargerArmes();if(!poss||tri==='jouable'&&!sait())tri='';if($('build').hidden)liste();
