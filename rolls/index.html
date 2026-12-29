@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Rolls d'armes Destiny 2</title>
 <meta name="claude:search" content="Notes et rolls des armes légendaires de Destiny 2 en PvE. Chaque arme est notée Excellent, Bon, Situationnel ou Faible, avec les rolls à viser et tous ses perks. Le compte Bungie relié, chaque roll possédé a sa note et la page dit s'il est à garder. Page sombre façon menu de Destiny, icônes du jeu, en français. God roll checker, light.gg.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=b9c7e2e8">
+<link rel="stylesheet" href="../common/base.css?v=53f2cfc8">
 <style>
 main{padding-bottom:40px}.d-tete p{font-size:18px}.info{color:var(--mut)}.err{color:var(--bad)}
 /* Liste */
@@ -34,7 +34,7 @@ summary{cursor:pointer}#relie summary,footer summary{padding:12px 0;font-weight:
 footer{padding-top:72px;padding-bottom:90px;color:var(--mut)}footer p,footer li{max-width:80ch}footer li{margin-bottom:10px}
 @media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}.filtres{grid-template-columns:1fr 1fr}.filtres input,.filtres label:last-child{grid-column:1/-1}.moi li{grid-template-columns:minmax(0,1fr) auto;padding:16px 18px}.moi li>.d-paire{grid-column:1/-1}}
 @media(max-width:560px){.seg{gap:22px}.seg button{font-size:18px}.barre{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(18px,3vw));padding-inline:max(18px,3vw);scrollbar-width:none}.barre button{flex:none}.une,.ex button{gap:12px;padding:12px}.une>d-ico{--t:56px!important}#vueFiche .d-pk{margin-bottom:8px}.duo .d-paire{grid-template-columns:1fr}.seg{gap:16px}.seg button{white-space:nowrap;font-size:17px}.fin summary small{display:none}}
-</style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js?v=263e6610"></script>
+</style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js?v=c438e330"></script>
 <header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Les armes légendaires et exotiques notées pour le PvE, avec tes rolls et où les récupérer.</p></header>
 <main class="large">
 <div id="vueListe"><div id="neuf" aria-live="polite"></div>
@@ -51,8 +51,9 @@ footer{padding-top:72px;padding-bottom:90px;color:var(--mut)}footer p,footer li{
 <li><b>Où récupérer une arme :</b> l'endroit vient de la colonne « Source » d'Aegis et des boutiques écrites dans les données du jeu. L'extension vient des conditions du jeu, de l'aide de Bungie et de guides cités sur la fiche. Sans confirmation, la fiche dit « non vérifiée ».</li></ul><p>Un « god roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, les vidéos de <span id="srcv"></span>, manifeste de Bungie pour les noms, les textes et la liste des perks possibles. Données lues le 29 décembre 2026.</p></details>
 
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
-<script src="../compte/bungie.js?v=c45ab92b"></script><!-- compte -->
+<script src="../compte/bungie.js?v=8eb16576"></script><!-- compte -->
 <script src="tri.js?v=0699ea4c"></script>
+<script src="fiche-roll.js?v=4255b922"></script><!-- note et phrases d'un roll, partagées avec la page Inventaire -->
 <script src="verdict.js?v=88d9bc98"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
 <script>
 {
@@ -67,12 +68,11 @@ const maj=s=>s[0].toUpperCase()+s.slice(1),et=l=>l.length<2?l.join(''):l.slice(0
 const mots=t=>D2.mots?D2.mots(t):esc(t);
 const sous=w=>`${D2.element(w.element)} ${esc(w.type)}${w.version?', version '+w.version:''}${w.distinct?.length&&!w.version?`<br>Version avec ${esc(w.distinct.map(pn).join(' ou '))}`:''}`;
 /* La seule note d'une arme : la méta, sinon celle de son type */
-const nivArme=w=>D2.rangNiveau(w.notes.meta||w.notes.categorie),nivExo=x=>D2.rangNiveau(x.notes.meta,true);
+const {nivArme,nivExo}=D2Roll;
 const motNiv=n=>D2.NIVEAUX[n],sansMeta=w=>!w.notes.meta&&w.notes.categorie?'dans son type':'';
 const lieu=x=>x.i!=null?'Gardé en mémoire':x.location=='vault'?'Coffre':x.location=='postmaster'?'Commis des postes':x.characterId?(D2.CLASSES[persos[x.characterId]]||'Personnage')+(x.location=='equipped'?', équipée':''):'';
 const noms=x=>['t1','t2'].map(k=>x.res.choix[k]&&pn(x.res.choix[k].h)).filter(Boolean).join(' + ');
-const PHR=['','À démanteler','En attendant mieux','À garder','À garder'];
-const avis=x=>{const n=x.res.niveau,l=PAR.get(x.weapon)||[],i=l.indexOf(x);return n>1&&i>0?(l[0].res.score==x.res.score&&n==l[0].res.niveau?'Tu en as un aussi bon':'Tu as mieux'):PHR[n]+(l.length>1&&n>1?', ton meilleur':'')};
+const avis=x=>D2Roll.avis(x,PAR.get(x.weapon)||[x]);
 const attr=x=>x.i!=null?`data-s="${x.i}"`:`data-i="${inv.items.indexOf(x)}"`,num=w=>D.weapons.indexOf(w);
 const duoIc=x=>`<span class="ic">${['t1','t2'].map(k=>x.res.choix[k]).filter(Boolean).map(c=>D2.icone(c.h,40)).join('')}</span>`;
 /* Une arme, sa note, et le meilleur roll du compte. mode 'rolls' : les rolls du compte dessous, sans la note de l'arme */
@@ -81,7 +81,7 @@ const carte=(w,ex=[],mode)=>`<li><button type="button" class="une" data-w="${num
 /* ---- Liste ---- */
 /* Réunit les armes du compte et les rolls gardés en mémoire, rangés par arme */
 function indexe(){const S=saved.map((s,i)=>{const w=D.weapons.find(w=>w.name.en===s.w),o=w&&s.p.map(h=>C.canon(h)??h),res=w&&evaluer(w,o,D.perks);return res&&{weapon:w,owned:o,res,i}}).filter(Boolean);
- MES=[...(inv?.items||[]),...S];PAR=new Map();for(const x of MES){if(!PAR.has(x.weapon))PAR.set(x.weapon,[]);PAR.get(x.weapon).push(x)}for(const l of PAR.values())l.sort((a,b)=>b.res.niveau-a.res.niveau||b.res.score-a.res.score)}
+ MES=[...(inv?.items||[]),...S];PAR=new Map();for(const x of MES){if(!PAR.has(x.weapon))PAR.set(x.weapon,[]);PAR.get(x.weapon).push(x)}for(const l of PAR.values())l.sort(D2Roll.ordre)}
 const GX=['S','A','B','C','D','E','F',null];
 const VUE={miennes:()=>true,n4:x=>x.res.niveau==4,n3:x=>x.res.niveau==3,n2:x=>x.res.niveau==2,n1:x=>x.res.niveau==1,doublons:x=>PAR.get(x.weapon).length>1};
 const cartex=x=>`<li><button type="button" class="une" data-x="${XO.indexOf(x)}">${D2.icone(x.hashes[0],68)}<span><b class="t">${esc(nm(x))}</b><small>${D2.element(x.element)} ${esc(x.type)}</small>${etiq(x)}</span>${D2.niveau(nivExo(x),{petit:true})}</button></li>`;
@@ -152,8 +152,7 @@ function colonne(k,t){const l=W.pool[k];if(!l.length)return'';const o=h=>{const 
 const possedeCombo=c=>(PAR.get(W)||[]).some(x=>x.owned.includes(c.a)&&x.owned.includes(c.b));
 const titreGod=(c,G)=>esc(D.situations[c.s[0]])+(G.length>1&&G[0].s[0]==G[1].s[0]?`, ${esc(c.style[0].toLowerCase()+c.style.slice(1))}`:'');
 const god=(c,i,G)=>`<div class="d-bloc god"><h3>${titreGod(c,G)}${possedeCombo(c)?', tu l\'as':''}</h3>${paire([c.a,c.b],52)}<p>${esc(c.why||D.quand[c.s[0]])}</p></div>`;
-const conseil=x=>{const n=x.res.niveau;if(x.autreVersion)return'Autre version de l\'arme : note moins sûre.';if(n>2)return nivArme(W)==1?'Bon roll, mais l\'arme est faible : à garder en attendant mieux.':'';
- const m=['t1','t2'].filter(k=>!'SA'.includes(x.res.choix[k]?.note||'F')&&W.reco[k].length).map(k=>pn(W.reco[k][0]));return m.length?`Vise ${m.join(' et ')}.`:''};
+const conseil=x=>D2Roll.conseil(x,D.perks);
 const mesRolls=()=>{const l=PAR.get(W)||[];return l.length?`<h2>${l.length>1?`Tes ${l.length} rolls`:'Ton roll'}</h2><ul class="moi">${l.map(x=>`<li class="${x===src?'vu':''}">${paire(['t1','t2'].map(k=>x.res.choix[k]?.h).filter(Boolean),44)}<small>${[avis(x),lieu(x),objet(x.id)?.locked?'Lock':''].filter(Boolean).map(esc).join('. ')}.${conseil(x)?'<br>'+esc(conseil(x)):''}${x.id&&CPT?`<br><button type="button" class="d-btn" data-lock="${x.id}">${objet(x.id)?.locked?'Unlock':'Lock'}</button>`:''}${x.i!=null?`<br><button type="button" class="d-btn" data-oublie="${x.i}">Retirer</button>`:''}</small>${D2.niveau(x.res.niveau,{petit:true})}</li>`).join('')}</ul>`:''};
 const duree=t=>`${Math.floor(t/60)} min ${String(t%60).padStart(2,'0')}`;
 const videos=()=>W.videos?`<h3>En vidéo</h3>${W.videos.map(x=>{const v=D.videos[x.v];return`<p><b>${esc(v.auteur)} :</b> ${esc(x.txt)} <a href="https://www.youtube.com/watch?v=${x.v}&amp;t=${x.t}s" target="_blank" rel="noopener">Voir le passage à ${duree(x.t)}</a> (en anglais)</p>`}).join('')}`:'';
