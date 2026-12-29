@@ -6,7 +6,7 @@
    n.par.get(instanceId) -> {weapon, owned, res, autreVersion} */
 const D2Roll = (() => {
   const PHRASES = ['', 'À démanteler', 'En attendant mieux', 'À garder', 'À garder'];
-  const nivArme = w => D2.rangNiveau(w.notes.meta || w.notes.categorie), nivExo = x => D2.rangNiveau(x.notes.meta, true);
+  const nivArme = w => D2.rangNiveau(w.notes.meta || w.notes.categorie), nivExo = x => x.niveau || D2.rangNiveau(x.notes.meta, true);
   /** Du meilleur au moins bon */
   const ordre = (a, b) => b.res.niveau - a.res.niveau || b.res.score - a.res.score;
   /** copies : tous les exemplaires notés de la même arme, triés avec ordre */
@@ -42,7 +42,7 @@ const D2Roll = (() => {
             <p>L'arme elle-même : ${D2.NIVEAUX[nivArme(w)] || 'pas de note'}.</p>${x.res.niveau < 4 && but.length ? `<h3>${but.length > 1 ? 'Les rolls à viser' : 'Le roll à viser'}</h3>${but.map(c => paire([c.a, c.b])).join('<br>')}` : ''}${lien('arme=' + i.instanceId, 'Voir la fiche complète')}`;
         }
         const e = i.exotic && exotique(i);
-        if (e) return `${D2.niveau(nivExo(e), {sous: 'parmi les exotiques'})}${e.avis ? `<p>${D2.esc(e.avis)}</p>` : ''}${(e.effets || []).map(f => D2.objet({hash: f.hash, nom: f.nom, type: 'Perk exotique', texte: f.officiel, forme: 'nu'}, f.varie ? `${f.varie} perks possibles` : 'Voir l\'effet')).join('')}${lien('w=' + e.hashes[0], 'Voir la fiche complète')}`;
+        if (e) return `${D2.niveau(nivExo(e), {sous: 'parmi les exotiques'})}${e.avis ? `<p>${D2.esc(e.avis)}</p>` : ''}${(e.effets || []).map(f => D2.objet({hash:f.ico||f.hash,src:f.src,nom:f.nom, type: 'Perk exotique', texte: f.officiel, forme: 'nu'}, f.varie ? `${f.varie} perks possibles` : 'Voir l\'effet')).join('')}${lien('w=' + e.hashes[0], 'Voir la fiche complète')}`;
         return `${D2.niveau(0)}<p>Cette arme ou ce roll n'est pas dans les classements que Catalyst utilise. Ça ne veut pas dire qu'elle est mauvaise.</p>`;
       }
       return {par, niveau, html, avis: i => { const x = par.get(i.instanceId); return x ? avis(x, g.get(x.weapon)) : ''; }};

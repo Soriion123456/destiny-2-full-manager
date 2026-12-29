@@ -143,6 +143,6 @@ function tic(){if(!D||document.hidden)return;const t=now();
  for(const n of document.querySelectorAll('[data-fin]'))n.textContent=duree(n.dataset.fin-t);
  if(Date.now()-luA>(direct()&&etatX==='ok'?30:4)*60000)lire()}
 setInterval(tic,15000);document.addEventListener('visibilitychange',tic);
-Promise.all([fetch('data/rotations.json?v=bdd07ee2',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),D2.pret]).then(([d])=>{D=d;va(location.hash.slice(1));montre();lire()}).catch(()=>{$('vue').innerHTML='<p class="fin err">Les rotations n’ont pas pu être chargées. Recharge la page dans quelques minutes.</p>'});
+Promise.all([fetch('data/rotations.json?v=7346df42',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),D2.pret]).then(([d])=>{D=d;va(location.hash.slice(1));montre();lire()}).catch(()=>{$('vue').innerHTML='<p class="fin err">Les rotations n’ont pas pu être chargées. Recharge la page dans quelques minutes.</p>'});
 }
 </script></body></html>
