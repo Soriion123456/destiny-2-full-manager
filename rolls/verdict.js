@@ -59,7 +59,7 @@ function lireCsv(text) {
   return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, r[i] || ''])));
 }
 
-const cle = s => s.toLowerCase().replace(/\*$/, '').replace(/^enhanced | enhanced$/g, '').replace(/ \((adept|harrowed|timelost|adepte)\)$/, '').replace(/[’]/g, "'").trim();
+const cle = s => s.toLowerCase().replace(/\*$/, '').replace(/^enhanced | enhanced$/g, '').replace(/ \((adept|harrowed|timelost|expert|tourmenté|temps perdu)\)$/, '').replace(/[’]/g, "'").trim();
 
 /** Retrouve l'arme de la liste : par hash, sinon par nom (autre version). */
 function chercheur(data) {
@@ -73,6 +73,7 @@ function chercheur(data) {
     arme: h => parHash.get(+h) || null,
     attribut: n => noms.get(cle(n)) || [],
     canon: h => alias.get(+h),
+    classee: (h, nom) => parHash.has(+h) || parNom.has(cle(nom || '')),
     noter(hash, nom, owned) {
       const exact = parHash.get(hash), w = exact || parNom.get(cle(nom || '')); if (!w) return null;
       const o = [...new Set(owned.map(h => alias.get(+h) ?? +h))], res = evaluer(w, o, data.perks);
@@ -92,12 +93,12 @@ function classer(items) {
 /** Évalue les armes du compte Bungie. items : c.items de D2Compte.lire(). attributs : D2Compte.attributsPourVerdict. */
 function evaluerCompte(items, data, attributs) {
   const c = chercheur(data), armes = items.filter(i => ['kinetic', 'energy', 'power'].includes(i.slot));
-  const out = {items: [], absentes: [], exotiques: 0, total: armes.length};
+  const out = {items: [], absentes: [], sansAvis: [], exotiques: 0, total: armes.length};
   for (const i of armes) {
     if (i.exotic) { out.exotiques++; continue; }
     const owned = [...attributs(i), ...[...i.plugs, ...i.options].flatMap(p => c.attribut(p.name.en))].filter(Boolean);
     const n = c.noter(i.hash, i.name.en, owned);
-    if (!n) { out.absentes.push(i.name.fr || i.name.en); continue; }
+    if (!n) { out.absentes.push(i.name.fr || i.name.en); out.sansAvis.push({hash: i.hash, nom: i.name.fr || i.name.en, classee: c.classee(i.hash, i.name.en), location: i.location, characterId: i.characterId}); continue; }
     out.items.push({...n, id: i.instanceId, power: i.power, location: i.location, characterId: i.characterId, locked: i.locked});
   }
   classer(out.items); return out;
@@ -108,16 +109,16 @@ function evaluerExport(text, data) {
   const rows = lireCsv(text);
   if (!rows.length || !('Hash' in rows[0]) || !('Perks 0' in rows[0])) return {erreur: 'format'};
   const c = chercheur(data);
-  const items = [], absentes = []; let exotiques = 0, connus = 0;
+  const items = [], absentes = [], sansAvis = []; let exotiques = 0, connus = 0;
   for (const r of rows) {
     if (/^exoti/i.test(r.Rarity)) { exotiques++; continue; }
     const owned = Object.keys(r).filter(k => /^Perks \d+$/.test(k)).flatMap(k => c.attribut(r[k]));
-    const n = c.noter(+String(r.Hash).replace(/\D/g, ''), r.Name, owned);
+    const hash = +String(r.Hash).replace(/\D/g, ''), n = c.noter(hash, r.Name, owned);
     connus += owned.length;
-    if (!n) { absentes.push(r.Name); continue; }
+    if (!n) { absentes.push(r.Name); sansAvis.push({hash, nom: r.Name, classee: c.classee(hash, r.Name)}); continue; }
     items.push({...n, id: String(r.Id).replace(/\D/g, ''), power: r.Power});
   }
   if (rows.length > exotiques && !connus) return {erreur: 'langue'};
-  return {items: classer(items), absentes, exotiques, total: rows.length};
+  return {items: classer(items), absentes, sansAvis, exotiques, total: rows.length};
 }
 if (typeof module !== 'undefined') module.exports = {evaluer, noterAttribut, evaluerExport, evaluerCompte, chercheur, lireCsv, VERDICT};
