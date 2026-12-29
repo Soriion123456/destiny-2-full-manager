@@ -20,7 +20,7 @@
   addEventListener('d2compte:maj', e => {
     const c = e.detail.changements; if (!c) return;
     const n = c.nouveaux.filter(i => EQ.includes(i.slot)), armes = n.filter(i => EQ.indexOf(i.slot) < 3);
-    if (n.length) annonce(n.length === 1 ? (armes.length ? 'Nouvelle arme' : 'Nouvelle armure') : n.length + ' nouveaux drops', n.slice(0, 3).map(i => i.name.fr).join(', ') + (n.length > 3 ? '…' : ''), armes.length && !location.pathname.includes('/rolls/') ? [armes.length === 1 ? 'Voir le roll' : 'Voir mes armes', racine + 'rolls/index.html' + (armes.length === 1 ? '#arme=' + armes[0].instanceId : '')] : null);
+    if (n.length) annonce(n.length === 1 ? (armes.length ? 'Nouvelle arme' : 'Nouvelle armure') : n.length + ' nouveaux drops', n.slice(0, 3).map(i => i.name.fr).join(', ') + (n.length > 3 ? '…' : ''), armes.length && !location.pathname.includes('/rolls/') ? [armes.length === 1 ? 'Voir le roll' : 'Voir mes armes', racine + 'rolls/index.html' + (armes.length === 1 ? '#arme=' + armes[0].instanceId : '')] : !armes.length && !location.pathname.includes('/loadouts/') ? ['Comparer à mes loadouts', racine + 'loadouts/index.html'] : null);
     if (c.loadouts) annonce('Loadouts du jeu mis à jour');
     else if (c.doctrine) annonce('Doctrine mise à jour');
   });

@@ -33,21 +33,28 @@ window.D2Suggerer = (() => {
         liste = D2Remplacer.classer(c, 0, armes); r = D2Remplacer.pourMoi(liste, items, scores, 40); a = liste.find(x => x.arme.h.includes(voulu.hash));
       }
       if (!a) return {miennes: [], mieux: [], actuelle: null};
-      fiche = r.miennes.find(x => x.arme === a.arme); const s = scores[voulu.instanceId] ?? fiche?.roll ?? null, total = s === null ? a.points : Math.round(.75 * a.points + .25 * s);
-      return {miennes: r.miennes.filter(x => x.arme !== a.arme && x.total > total).slice(0, 2), mieux: liste.filter(x => x.points > a.points && !r.miennes.some(y => y.arme === x.arme)), actuelle: {...a, roll: s, total}};
+      fiche = r.miennes.find(x => x.arme === a.arme); const porte = voulu.instanceId && items.find(i => i.instanceId === voulu.instanceId), moi = porte && D2Remplacer.pourMoi([a], [porte], scores, 1).miennes[0];
+      const s = moi ? moi.roll : fiche?.roll ?? null, total = moi?.total ?? fiche?.total ?? a.points;
+      if (fiche) fiche.meme = true; // un autre exemplaire de la même arme, mieux noté
+      const mieuxQue = x => x.total > total && (x.arme !== a.arme || (porte && s !== null && x.roll > s && x.item.instanceId !== voulu.instanceId));
+      return {miennes: r.miennes.filter(mieuxQue).slice(0, 2), mieux: liste.filter(x => x.points > a.points && !r.miennes.some(y => y.arme === x.arme)), actuelle: {...a, roll: s, total}};
     }
     return {miennes: r.miennes.slice(0, 3), mieux: r.mieux, actuelle: null};
   }
 
-  /** Stats à favoriser, avec leur poids : celles du build, sinon les objectifs du loadout, sinon aucune. */
-  function priorites(l, build, stats) {
+  /** Stats à favoriser, avec leur poids : celles du build, sinon les objectifs du loadout, sinon celles que son armure monte déjà. */
+  function priorites(l, build, stats, compte) {
     const ordre = build?.stats?.length ? build.stats.map(s => s[0]) : Object.entries(l.stats || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    if (!ordre.length && compte) { // aucun choix : les stats les plus fortes de l'armure du loadout
+      const p = Object.values(l.armor || {}).map(o => o?.instanceId && compte.items.find(i => i.instanceId === o.instanceId)?.statsBase).filter(Boolean);
+      if (p.length > 2) ordre.push(...stats.map(x => [x.key, p.reduce((n, b) => n + (b[x.hash] || 0), 0)]).sort((a, b) => b[1] - a[1]).map(([k]) => k));
+    }
     return ordre.slice(0, 3).map((k, n) => ({s: stats.find(x => x.key === k), p: [3, 2, 1][n]})).filter(x => x.s);
   }
-  /** Armures légendaires possédées, la meilleure d'abord. Une pièce dont Bungie n'a pas donné les stats n'est pas classée. */
-  function armure(l, k, {compte, perso, build, stats}) {
-    const pr = priorites(l, build, stats), sets = new Set((build?.set || []).map(s => s.name.fr));
-    return prenables(compte, perso).filter(i => i.slot === k && !i.exotic && (i.classType === l.classType || i.classType === 3) && i.statsBase).map(i => {
+  /** Armures légendaires possédées (ou, avec `exo`, les exemplaires de cet exotique), la meilleure d'abord. Une pièce dont Bungie n'a pas donné les stats n'est pas classée. */
+  function armure(l, k, {compte, perso, build, stats, exo}) {
+    const pr = priorites(l, build, stats, compte), sets = new Set((build?.set || []).map(s => s.name.fr));
+    return prenables(compte, perso).filter(i => i.slot === k && (exo ? i.hash === exo : !i.exotic) && (i.classType === l.classType || i.classType === 3) && i.statsBase).map(i => {
       const v = h => i.statsBase[h] || 0, total = Object.values(i.statsBase).reduce((a, b) => a + b, 0);
       const ens = sets.has(i.set);
       return {item: i, points: pr.reduce((n, x) => n + x.p * v(x.s.hash), 0) + total * .5 + (ens ? 25 : 0), total, ens, vues: (pr.length ? pr.map(x => x.s) : [...stats].sort((a, b) => v(b.hash) - v(a.hash)).slice(0, 2)).map(s => ({nom: s.name, v: v(s.hash)}))};

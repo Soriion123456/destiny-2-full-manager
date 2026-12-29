@@ -362,4 +362,4 @@ window.D2Compte = (() => {
   return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=18a353e9', document.currentScript.src).href}));
+document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=964d7c1e', document.currentScript.src).href}));
