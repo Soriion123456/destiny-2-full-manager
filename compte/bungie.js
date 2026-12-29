@@ -60,7 +60,7 @@ window.D2Compte = (() => {
   const jeton = () => { const j = lireLS(K.jeton); return j && j.expire > Date.now() + 30000 ? j : null; };
   const prolongeable = () => { const j = lireLS(K.jeton); return relais && j?.suite && j.suiteExpire > Date.now() + 60000 ? j : null; };
   const connecte = () => !!(jeton() || prolongeable());
-  const garderJeton = (d, avant) => ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000,
+  const garderJeton = (d, avant) => ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000, ...(d.synchro && {synchro: d.synchro}),
     ...(d.refresh_token ? {suite: d.refresh_token, suiteExpire: Date.now() + (d.refresh_expires_in || 0) * 1000} : avant && {suite: avant.suite, suiteExpire: avant.suiteExpire})});
   const demander = corps => fetch(relais, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(corps)});
   let renouvellement = null;
@@ -482,7 +482,16 @@ window.D2Compte = (() => {
   /** Hash à donner à evaluer() de app/rolls/verdict.js : attributs actifs et options, versions améliorées ramenées à la version normale. */
   const attributsPourVerdict = arme => [...new Set([...arme.plugs, ...arme.options].filter(p => p.kind === 'perk').flatMap(p => [p.hash, p.base]))];
   suivre().catch(() => {});
-  return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, deplacer, lirePublic, lireActivites, lireMarchands, identites, chasses, Erreur};
+  /** Pour synchro.js : adresse du serveur et clé d'accès au casier du compte, prolongée si besoin. null sans connexion durable. */
+  let cleDemandee = false;
+  async function accesSynchro() {
+    await pret; if (!relais || !prolongeable()) return null;
+    const bonne = j => j?.synchro && +j.synchro.split('.')[1] > Date.now() + 30000 ? {adresse: relais.replace(/\/$/, '') + '/synchro', cle: j.synchro, id: j.synchro.split('.')[0]} : null;
+    const j = lireLS(K.jeton); if (bonne(j)) return bonne(j);
+    if (jeton() && cleDemandee) return null; cleDemandee = true; // connexion d'avant la synchronisation : une seule prolongation anticipée par page
+    return bonne(await jetonFrais(j.valeur));
+  }
+  return {accesSynchro, pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, deplacer, lirePublic, lireActivites, lireMarchands, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=caf1299d', document.currentScript.src).href}));
+for (const f of ['suivi.js?v=caf1299d', 'synchro.js?v=59329e5e']) document.head.append(Object.assign(document.createElement('script'), {src: new URL(f, document.currentScript.src).href}));
