@@ -45,8 +45,8 @@ footer{padding-block:56px 40px;color:var(--mut);font-size:15px}
 <script>
 (async()=>{
 try{history.scrollRestoration='manual'}catch{}
-const VERSION='5.3',$=i=>document.getElementById(i),{esc}=D2;let D;
-try{const r=await fetch('builds.json?v=ed269541'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
+const VERSION='5.4',$=i=>document.getElementById(i),{esc}=D2;let D;
+try{const r=await fetch('builds.json?v=e2e67f4f'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
 await D2.pret;
 const O=D.objets,CLE='d2fm.builds.classe',PAS=24;
 let classe=null,mission=null,genre='armure',miens=false,cpt=null,poss=null,coll=null,bloc=null,ARM=null,rolls=null,vus=PAS,exo=null,ici=null,haut=0;
