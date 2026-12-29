@@ -10,7 +10,14 @@ export default {
       'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin',
       ...(permis && {'Access-Control-Allow-Origin': env.ORIGINE, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type'})}});
     if (req.method === 'OPTIONS') return rendre(null, 204);
-    if (req.method === 'GET') return rendre({relais: 'catalyst', pret: !!regle});
+    if (req.method === 'GET') { // état du serveur ; ?verif demande à Bungie si le code secret est bon, avec un faux code de connexion
+      if (!regle || !new URL(req.url).searchParams.has('verif')) return rendre({relais: 'catalyst', pret: !!regle});
+      try {
+        const r = await fetch(BUNGIE, {method: 'POST', body: new URLSearchParams({grant_type: 'authorization_code', code: 'verif', client_id: env.CLIENT_ID, client_secret: env.CLIENT_SECRET.trim()}), headers: {Origin: env.ORIGINE}});
+        const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
+        return rendre({relais: 'catalyst', pret: true, statut: r.status, reponse: j ? {error: j.error, error_description: j.error_description} : 'illisible', type: r.headers.get('content-type'), longueur: env.CLIENT_SECRET.trim().length});
+      } catch (e) { return rendre({relais: 'catalyst', pret: true, panne: String(e)}); }
+    }
     if (req.method !== 'POST') return rendre({error: 'methode'}, 405);
     if (!permis) return rendre({error: 'origine'}, 403);
     if (!regle) return rendre({error: 'relais_non_regle'}, 500);
