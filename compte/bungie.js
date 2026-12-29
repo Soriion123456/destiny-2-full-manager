@@ -238,13 +238,59 @@ window.D2Compte = (() => {
       return ids.map(id => { const c = m.get(String(id)); return {instanceId: id, ok: c === 1, message: c === 1 ? '' : c === undefined ? 'Cet objet n’est pas sur ce personnage.' : erreurBungie(c, 'code ' + c, true).message}; });
     },
     /** Verrouille (etat = true) ou déverrouille. characterId : le porteur, ou n'importe quel personnage si l'objet est au coffre. */
-    verrouiller: ({instanceId, characterId, etat}) => action('Items/SetLockState', {state: !!etat, itemId: instanceId, characterId: characterId || connu?.persos?.[0]?.id}, 120),
+    verrouiller: async ({instanceId, characterId, etat}) => {
+      const r = await action('Items/SetLockState', {state: !!etat, itemId: instanceId, characterId: characterId || connu?.persos?.[0]?.id}, 120);
+      await corriger(instanceId, i => { i.s = etat ? (i.s | 1) : (i.s & ~1); }); return r;
+    },
     insererPlug: ({instanceId, characterId, socketIndex, plugHash}) => action('Items/InsertSocketPlugFree', {plug: {socketIndex, socketArrayType: 0, plugItemHash: plugHash}, itemId: instanceId, characterId}, 520),
     equiperLoadout: (characterId, index) => action('Loadouts/EquipLoadout', {loadoutIndex: index, characterId}, 1030),
     enregistrerLoadout: async (characterId, index, i) => action('Loadouts/SnapshotLoadout', {...identite(i), loadoutIndex: index, characterId}, 1030),
     renommerLoadout: async (characterId, index, i) => action('Loadouts/UpdateLoadoutIdentifiers', {...identite(i), loadoutIndex: index, characterId}, 1030),
     viderLoadout: (characterId, index) => action('Loadouts/ClearLoadout', {loadoutIndex: index, characterId}, 1030),
   };
+  /** Reporte dans la copie une modification acceptée par Bungie, sans attendre la prochaine lecture. Les pages reçoivent d2compte:maj. */
+  async function corriger(id, f) {
+    const avant = connu || lireLS(K.eq); if (!avant?.items.some(i => i.id === id)) return;
+    const b = {...avant, majA: avant.majA + 1, items: avant.items.map(i => { if (i.id !== id) return i; const x = {...i}; f(x); return x; })};
+    b.garde = ecrire(K.eq, b); annoncer(avant, b, await objets());
+  }
+  const PLACES = 9; // objets rangés par emplacement et par personnage, en plus de celui porté
+  let deplacements = Promise.resolve();
+  /** Déplace une arme ou une armure. vers : id d'un personnage, ou 'coffre'. equiper : la porter à l'arrivée. Un déplacement à la fois, étapes choisies ici. */
+  function deplacer(instanceId, vers, {equiper = false} = {}) {
+    const suite = deplacements.then(async () => {
+      if (!connu) connu = lireLS(K.eq);
+      const o = await objets(), def = h => o.gear[h] || connu.definitions[h], slot = i => def(i.h)?.[3], lu = () => connu?.items.find(i => i.id === instanceId);
+      let i = lu(); if (!i) throw new Erreur('absent', MSG[1623][1]);
+      const s = slot(i), coffre = vers === 'coffre', perso = connu.persos.find(p => p.id === vers);
+      if (![...ARMES, ...ARMURE].includes(s)) throw new Erreur('fixe', MSG[1660][1]);
+      if (!coffre && !perso) throw new Erreur('absent', 'Ce personnage est introuvable. Actualise, puis réessaie.');
+      if (equiper && (coffre || (ARMURE.includes(s) && def(i.h)[4] !== 3 && def(i.h)[4] !== perso.classType))) throw new Erreur('interdit', MSG[1639][1]);
+      const ranges = c => connu.items.filter(x => x.c === c && x.l === 'inventory' && slot(x) === s).length;
+      const place = c => { if (ranges(c) >= PLACES) throw new Erreur('plein', MSG[1637][1]); };
+      const porter = async (c, id) => {
+        const r = (await ecriture.equiper(c, [id]))[0]; if (!r.ok) throw new Erreur('refus', r.message);
+        const ancien = connu.items.find(x => x.c === c && x.l === 'equipped' && slot(x) === s);
+        if (ancien && ancien.id !== id) await corriger(ancien.id, x => { x.l = 'inventory'; });
+        await corriger(id, x => { x.l = 'equipped'; });
+      };
+      const ici = !coffre && i.c === vers;
+      if (!coffre && (!ici || i.l === 'postmaster')) place(vers); // vérifié avant de commencer, pour ne pas laisser l'objet en route
+      if (i.l === 'postmaster') {
+        if (!ici) place(i.c);
+        await ecriture.recupererCourrier({instanceId, hash: i.h, characterId: i.c}); await corriger(instanceId, x => { x.l = 'inventory'; }); i = lu();
+      }
+      if (i.l === 'equipped' && !ici) { // Bungie refuse de déplacer un objet porté : un autre, non exotique et déjà sur le personnage, prend sa place
+        const cl = connu.persos.find(p => p.id === i.c)?.classType, autre = connu.items.filter(x => x.c === i.c && x.l === 'inventory' && slot(x) === s && def(x.h)[5] !== 6 && (ARMES.includes(s) || def(x.h)[4] === 3 || def(x.h)[4] === cl)).sort((a, b) => (b.p || 0) - (a.p || 0))[0];
+        if (!autre) throw new Erreur('equipe', MSG[1656][1]);
+        await porter(i.c, autre.id); i = lu();
+      }
+      if (!ici && i.l !== 'vault') { await ecriture.transferer({instanceId, hash: i.h, characterId: i.c, versCoffre: true}); await corriger(instanceId, x => { x.l = 'vault'; delete x.c; }); }
+      if (!coffre && !ici) { await ecriture.transferer({instanceId, hash: i.h, characterId: vers, versCoffre: false}); await corriger(instanceId, x => { x.l = 'inventory'; x.c = vers; }); }
+      if (equiper && lu().l !== 'equipped') await porter(vers, instanceId);
+    });
+    deplacements = suite.catch(() => {}); return suite;
+  }
   function identite({nameHash, iconHash, colorHash} = {}) {
     if (![nameHash, iconHash, colorHash].every(Number.isInteger)) throw new Erreur('identite', 'Choisis un nom, une icône et une couleur pour ce loadout.');
     return {nameHash, iconHash, colorHash};
@@ -370,7 +416,7 @@ window.D2Compte = (() => {
   /** Hash à donner à evaluer() de app/rolls/verdict.js : attributs actifs et options, versions améliorées ramenées à la version normale. */
   const attributsPourVerdict = arme => [...new Set([...arme.plugs, ...arme.options].filter(p => p.kind === 'perk').flatMap(p => [p.hash, p.base]))];
   suivre().catch(() => {});
-  return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, identites, chasses, Erreur};
+  return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, deplacer, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
 document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=964d7c1e', document.currentScript.src).href}));
