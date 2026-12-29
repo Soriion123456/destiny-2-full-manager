@@ -23,23 +23,35 @@ window.D2Suggerer = (() => {
   }
   /* `voulu` : arme déjà choisie, pour ne montrer que mieux qu'elle. `remplace` : l'exotique du build manque. */
   function choisir(l, k, {compte, perso, armes, scores, build, muniDe, voulu, remplace}) {
-    const {b, i} = besoin(l, k, build, muniDe); let liste = remplace ? D2Remplacer.exotiques(b, i, armes) : D2Remplacer.classer(b, i, armes);
-    const items = prenables(compte, perso).filter(x => x.slot === k); let r = D2Remplacer.pourMoi(liste, items, scores, 40);
-    if (voulu && !remplace) {
-      let a = liste.find(x => x.arme.h.includes(voulu.hash)), fiche = null;
-      if (!a) { // l'arme choisie n'a pas les munitions prévues : on compare avec les siennes
-        const m = muniDe(voulu); if (!m) return {miennes: [], mieux: [], actuelle: null};
-        const c = {...b, armes: [{choix: [], besoin: {...b.armes[i].besoin, muni: m, empl: k, types: [], perks: [], oblige: false, pivot: false}}]};
-        liste = D2Remplacer.classer(c, 0, armes); r = D2Remplacer.pourMoi(liste, items, scores, 40); a = liste.find(x => x.arme.h.includes(voulu.hash));
-      }
-      if (!a) return {miennes: [], mieux: [], actuelle: null};
-      fiche = r.miennes.find(x => x.arme === a.arme); const porte = voulu.instanceId && items.find(i => i.instanceId === voulu.instanceId), moi = porte && D2Remplacer.pourMoi([a], [porte], scores, 1).miennes[0];
+    const items = prenables(compte, perso).filter(x => x.slot === k), rien = {miennes: [], mieux: [], actuelle: null};
+    if (voulu && !remplace) { // une arme est déjà choisie : on ne la compare qu'au même type d'arme et au même élément
+      const w = armes.armes.find(x => x.h.includes(voulu.hash)); if (!w) return rien;
+      const liste = noter({mission: build?.mission || mission(l), empl: k, muni: w.muni, el: w.el, type: w.g}, armes, [w]), a = liste.find(x => x.arme === w); if (!a) return rien;
+      const r = D2Remplacer.pourMoi(liste, items, scores, 40), fiche = r.miennes.find(x => x.arme === w), porte = voulu.instanceId && items.find(i => i.instanceId === voulu.instanceId), moi = porte && D2Remplacer.pourMoi([a], [porte], scores, 1).miennes[0];
       const s = moi ? moi.roll : fiche?.roll ?? null, total = moi?.total ?? fiche?.total ?? a.points;
       if (fiche) fiche.meme = true; // un autre exemplaire de la même arme, mieux noté
-      const mieuxQue = x => x.total > total && (x.arme !== a.arme || (porte && s !== null && x.roll > s && x.item.instanceId !== voulu.instanceId));
+      const mieuxQue = x => x.total > total && (x.arme !== w || (porte && s !== null && x.roll > s && x.item.instanceId !== voulu.instanceId));
       return {miennes: r.miennes.filter(mieuxQue).slice(0, 2), mieux: liste.filter(x => x.points > a.points && !r.miennes.some(y => y.arme === x.arme)), actuelle: {...a, roll: s, total}};
     }
+    const {b, i} = besoin(l, k, build, muniDe), n = b.armes[i].besoin;
+    const liste = b === build ? D2Remplacer.classer(b, i, armes) : noter({mission: b.mission, empl: k, muni: n.muni, el: n.el}, armes);
+    const r = D2Remplacer.pourMoi(liste, items, scores, 40), libre = b !== build || !n.types?.length;
+    if (libre) { const t = b === build ? D2Remplacer.pourMoi(noter({mission: b.mission, empl: k, muni: n.muni, el: n.el}, armes), items, scores, 40) : r; return {miennes: t.miennes.slice(0, 3), mieux: [], actuelle: null, libre: true}; }
     return {miennes: r.miennes.slice(0, 3), mieux: r.mieux, actuelle: null};
+  }
+  /* Armes notées S, A ou B par Aegis, dans l'ordre : force dans la méta, élément de la doctrine et usage. Ce n'est pas un conseil de build. Avec `type`, l'élément et le type sont imposés */
+  const PTS = {S: 5, A: 4, B: 3, C: 2, D: 1, E: .5, F: 0}, USAGE = {vagues: ['G', 'forte en add clear'], boss: ['B', 'forte en DPS boss'], survie: ['SC', 'forte en survie ou contre les champions']};
+  function noter({mission: m, empl, muni, el, type}, armes, garde = []) {
+    const par = new Map(), [U, dit] = USAGE[m] || USAGE.vagues;
+    for (const w of armes.armes) {
+      if (w.exo || w.empl !== empl || w.muni !== muni || (!'SAB'.includes(w.meta || '-') && !garde.includes(w)) || (type && (w.g !== type || w.el !== el))) continue;
+      const r = []; let p = 10 * (PTS[w.meta] ?? Math.max(0, (PTS[w.cat] ?? 1) - 1));
+      if (type) r.push('même type d’arme, même élément'); else if (el && w.el === el) { r.push('bon élément pour ta doctrine'); p += 20; }
+      if ([...U].some(x => w.top.includes(x))) { r.push(dit); p += 12; } else if ([...U].some(x => w.autre.includes(x))) p += 5;
+      if ('SAB'.includes(w.meta || '-')) r.push(w.meta === 'S' ? 'excellente dans la méta' : 'bonne dans la méta');
+      const x = {arme: w, points: Math.min(100, Math.round(p)), brut: p, raisons: r, cherches: []}, a = par.get(w.n.en); if (!a || a.brut < p) par.set(w.n.en, x);
+    }
+    return [...par.values()].sort((x, y) => y.brut - x.brut || x.arme.n.fr.localeCompare(y.arme.n.fr, 'fr'));
   }
 
   /** Stats à favoriser, avec leur poids : celles du build, sinon les objectifs du loadout, sinon celles que son armure monte déjà. */

@@ -68,6 +68,8 @@ window.D2Appliquer = (() => {
     return {poses, reste};
   }
 
+  /* Vitesse : les lectures partent dès le début, et la doctrine ou les armures déjà portées se règlent pendant les transferts
+     (Bungie compte séparément les transferts, les mods et les loadouts). L'enregistrement attend toujours la fin de tout. */
   async function executer(plan, ctx, {etape = () => {}, emplacement = null, identite = {}} = {}) {
     const E = D2Compte.ecriture, {characterId, l} = plan, faits = [], echecs = [], T = [];
     let arret = null, total = 0, fait = 0;
@@ -80,8 +82,12 @@ window.D2Appliquer = (() => {
     const aPrendre = plan.pieces.filter(p => p.item.characterId !== characterId || p.item.location === 'postmaster');
     total = plan.place.length + aPrendre.length + 2 + (plan.doctrine ? 6 : 0) + ARMURE.filter(k => plan.mods[k].length).length * 3 + (emplacement !== null ? 1 : 0);
     const vers = (i, c, versCoffre) => E.transferer({instanceId: i.instanceId, hash: i.hash, characterId: c, versCoffre});
-    for (const x of plan.place) await tenter(`Ranger ${x.name.fr} au coffre`, () => vers(x, characterId, true));
+    const cibles = ARMURE.filter(k => plan.mods[k].length || l.vider?.includes(k)).map(k => { const p = plan.pieces.find(x => x.slot === k), i = p?.item || ctx.porte(k, characterId); return {k, p, id: i?.instanceId, porte: !p || (i.location === 'equipped' && i.characterId === characterId)}; }).filter(x => x.id);
+    const lireTot = ids => { const p = D2Compte.chasses(ids); p.catch(() => {}); return p; };
+    const luDoc = plan.doctrine ? lireTot([plan.doctrine.instanceId]) : null, luMods = cibles.length ? lireTot(cibles.map(x => x.id)) : null;
     const rates = new Set();
+    async function deplacer() {
+    for (const x of plan.place) await tenter(`Ranger ${x.name.fr} au coffre`, () => vers(x, characterId, true));
     for (const p of aPrendre) {
       const i = p.item, ok = await tenter(`Prendre ${i.name.fr}`, async () => {
         if (i.location === 'postmaster') return E.recupererCourrier({instanceId: i.instanceId, hash: i.hash, characterId});
@@ -91,8 +97,7 @@ window.D2Appliquer = (() => {
       if (!ok) rates.add(p);
     }
     const aMettre = plan.pieces.filter(p => !rates.has(p) && !(p.item.location === 'equipped' && p.item.characterId === characterId));
-    const doc = plan.doctrine && plan.doctrine.location !== 'equipped' ? [{item: plan.doctrine}] : [];
-    for (const lot of [[...doc, ...aMettre.filter(p => !p.item.exotic)], aMettre.filter(p => p.item.exotic)]) {
+    for (const lot of [aMettre.filter(p => !p.item.exotic), aMettre.filter(p => p.item.exotic)]) {
       if (!lot.length || arret) continue;
       const quoi = lot.some(p => p.item.exotic) ? 'Équiper l’exotique' : 'Équiper les objets'; etape({quoi, fait: fait++, total});
       try {
@@ -102,35 +107,39 @@ window.D2Appliquer = (() => {
         }
       } catch (e) { echecs.push({quoi, raison: e.message || 'refusé par Bungie'}); if (BLOQUE.includes(e.code)) arret = e; }
     }
+    }
     const poser = (id, p, quoi) => tenter(quoi, () => E.insererPlug({instanceId: id, characterId, socketIndex: p.index, plugHash: p.h}));
+    async function regleDoctrine() {
     /* Doctrine : capacités, puis aspects, puis fragments (les aspects ouvrent leurs emplacements) */
     const docPrete = plan.doctrine && !echecs.some(x => x.quoi === `Équiper ${plan.doctrine.name.fr}`);
     if (docPrete && !arret) {
-      const id = plan.doctrine.instanceId, d = plan.d, s = l.subclass, lire = async () => (await D2Compte.chasses([id]))[id] || [];
+      const id = plan.doctrine.instanceId, d = plan.d, s = l.subclass, lire = async () => (await D2Compte.chasses([id]))[id] || []; let ouvert = false;
       const de = (cs, liste, vides) => cs.filter(c => liste.includes(c.plugHash) || vides.includes(c.plugHash) || (c.choix || []).some(h => liste.includes(h)));
       try {
-        let cs = await lire();
+        let cs = (await luDoc)[id] || [];
         for (const [k, li] of [['super', 'supers'], ['classAbility', 'classAbilities'], ['jump', 'jumps'], ['melee', 'melees'], ['grenade', 'grenades']]) {
           const h = s[k]?.hash; if (!h) continue; const c = de(cs, d[li], [])[0];
           if (!c) echecs.push({quoi: `Mettre ${nom(h)}`, raison: 'emplacement introuvable'}); else if (c.plugHash !== h) await poser(id, {index: c.index, h}, `Mettre ${nom(h)}`);
         }
         for (const k of ['aspects', 'fragments']) {
           const veut = s[k].map(o => o.hash); if (!veut.length && !l.vider?.includes(k)) continue;
-          if (k === 'fragments') cs = await lire();
+          if (k === 'fragments' && ouvert) cs = await lire(); // les aspects viennent de changer : les emplacements aussi
           const S = de(cs, d[k], VIDE[k]).filter(c => k === 'aspects' || c.actif !== false), v = S.map(c => c.plugHash).find(h => VIDE[k].includes(h)) || S.flatMap(c => c.choix || []).find(h => VIDE[k].includes(h));
           /* Un fragment voulu peut dormir dans une châsse fermée : on la vide d'abord. Un refus ici n'est pas grave, la pose dira la suite */
           if (k === 'fragments') for (const c of cs.filter(c => c.actif === false && veut.includes(c.plugHash))) if (c.vide || v || VIDE.fragments[0]) try { await E.insererPlug({instanceId: id, characterId, socketIndex: c.index, plugHash: c.vide || v || VIDE.fragments[0]}); } catch (e) { if (BLOQUE.includes(e.code)) throw e; }
           const r = affecter(S, veut, v);
+          if (k === 'aspects' && r.poses.length) ouvert = true;
           for (const p of r.poses) await poser(id, p, p.v ? `Libérer un emplacement de ${k === 'aspects' ? 'l’aspect' : 'fragment'}` : `Mettre ${nom(p.h)}`);
           for (const h of r.reste) echecs.push({quoi: `Mettre ${nom(h)}`, raison: 'pas assez d’emplacements'});
         }
       } catch (e) { echecs.push({quoi: 'Lire la doctrine', raison: e.message}); if (BLOQUE.includes(e.code)) arret = e; }
     }
-    /* Mods : sur les pièces portées à la fin. On retire d'abord ce qui coûte le plus, pour ne jamais dépasser l'énergie */
-    const cibles = ARMURE.filter(k => plan.mods[k].length || l.vider?.includes(k)).map(k => { const p = plan.pieces.find(x => x.slot === k && !rates.has(x)); return {k, id: (p?.item || plan.porte?.(k) || ctx.porte(k, characterId))?.instanceId}; }).filter(x => x.id);
-    if (cibles.length && !arret) try {
-      const lu = await D2Compte.chasses(cibles.map(x => x.id)), M = ctx.jeu.mods, cout = h => ctx.cout(h);
-      for (const {k, id} of cibles) {
+    }
+    /* Mods : on retire d'abord ce qui coûte le plus, pour ne jamais dépasser l'énergie */
+    async function regleMods(lot) {
+    if (lot.length && !arret) try {
+      const lu = await luMods, M = ctx.jeu.mods, cout = h => ctx.cout(h);
+      for (const {k, id} of lot) {
         const cs = (lu[id] || []).filter(c => c.visible !== false), pris = new Set(), poses = [], veut = plan.mods[k].map(o => o.hash);
         for (const [liste, vides] of [[M.general, VIDE.general], [ctx.jeu.ajustements, VIDE.ajustement], [M[k], VIDE[k]]]) {
           const w = veut.filter(h => liste.includes(h)), S = cs.filter(c => !pris.has(c.index) && (liste.includes(c.plugHash) || vides.includes(c.plugHash) || (c.choix || []).some(h => liste.includes(h)))); S.forEach(c => pris.add(c.index));
@@ -140,10 +149,33 @@ window.D2Appliquer = (() => {
         for (const p of poses.sort((a, b) => a.delta - b.delta)) { await poser(id, p, p.v ? `${NOMS[k]} : retirer un ancien mod` : `${NOMS[k]} : ${nom(p.h)}`); }
       }
     } catch (e) { echecs.push({quoi: 'Lire les mods', raison: e.message}); if (BLOQUE.includes(e.code)) arret = e; }
+    }
+    /* La doctrine passe devant : ses réglages se font pendant que les pièces arrivent du coffre */
+    async function equiperDoctrine() {
+      const n = plan.doctrine.name.fr; etape({quoi: `Équiper ${n}`, fait: fait++, total});
+      try { const [x] = await E.equiper(characterId, [plan.doctrine.instanceId]); x?.ok ? faits.push(`Équiper ${n}`) : echecs.push({quoi: `Équiper ${n}`, raison: x?.message || 'refusé par Bungie'}); }
+      catch (e) { echecs.push({quoi: `Équiper ${n}`, raison: e.message || 'refusé par Bungie'}); if (BLOQUE.includes(e.code)) arret = e; }
+    }
+    const objets = deplacer(), docPortee = plan.doctrine?.location === 'equipped';
+    await Promise.all([objets, !plan.doctrine ? null : docPortee ? regleDoctrine() : equiperDoctrine().then(regleDoctrine), regleMods(cibles.filter(x => x.porte)), objets.then(() => regleMods(cibles.filter(x => !x.porte && !rates.has(x.p))))]);
     let enregistre = false;
     /* Rien n'est écrasé si une étape a échoué : la page propose alors d'enregistrer quand même */
     if (emplacement !== null && !arret && !echecs.length) enregistre = await tenter(`Enregistrer dans l’emplacement ${emplacement + 1}`, () => E.enregistrerLoadout(characterId, emplacement, identite));
     return {faits, echecs, enregistre, arret};
   }
-  return {planifier, executer, affecter, NOMS};
+  /** L'emplacement du jeu déjà identique au loadout, ou null : il s'équipe alors en un seul appel.
+      Pour l'emplacement où ce loadout a été enregistré (`lie`), une case laissée libre dans le loadout prend ce que l'emplacement contient. */
+  function dejaEnJeu(l, loadouts, characterId, lie = null) {
+    if (l.vider?.length) return null;
+    const s = l.subclass;
+    return loadouts.find(x => {
+      if (x.characterId !== characterId || x.subclass.element !== s.element) return false;
+      const souple = lie !== null && x.index === lie, un = (a, b) => (souple && !a) || (a?.hash || 0) === (b?.hash || 0);
+      const liste = (a, b) => { const reste = (b || []).map(o => o.hash); return (a || []).every(o => { const i = reste.indexOf(o.hash); if (i < 0) return false; reste.splice(i, 1); return true; }) && (souple || !reste.length); };
+      return ['super', 'classAbility', 'jump', 'melee', 'grenade'].every(k => un(s[k], x.subclass[k])) && ['aspects', 'fragments'].every(k => liste(s[k], x.subclass[k]))
+        && TOUS.every(k => { const g = ARMES.includes(k) ? 'weapons' : 'armor', a = l[g][k], b = x[g][k]; return un(a, b) && (!a?.instanceId || a.instanceId === b?.instanceId) && (souple || !a || !!a.instanceId); })
+        && ARMURE.every(k => liste(l.mods[k], x.mods[k]));
+    }) || null;
+  }
+  return {planifier, executer, dejaEnJeu, affecter, NOMS};
 })();
