@@ -1,0 +1,11 @@
+/* Lu par Cloudflare seulement : à chaque mise en ligne du dépôt, il installe le serveur de connexion (serveur/worker.js), pas le site. */
+{
+  "name": "destiny-2-full-manager",
+  "main": "serveur/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "vars": {
+    "ORIGINE": "https://soriion123456.github.io",
+    "CLIENT_ID": "58078"
+  }
+}
