@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Mon compte Bungie</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=a94db866">
+<link rel="stylesheet" href="../common/base.css?v=b9c7e2e8">
 <style>
 main{padding-block:8px 80px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .d-tete{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
@@ -16,7 +16,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 .persos button[aria-pressed=true]{outline:3px solid var(--act);outline-offset:2px}
 .persos b{font-size:22px}.persos .lum{font-size:26px;font-weight:700;color:var(--exo)}
 #contenu{display:grid;gap:24px;margin-top:24px}.mut{color:var(--mut)}
-</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=00502f6f"></script>
+</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=263e6610"></script>
 <header class="large d-tete"><div><h1>Mon compte Bungie</h1><p id="etat" role="status">Ouverture…</p></div>
 <div class="barre"><button id="maj" class="d-btn go" hidden>Actualiser</button><button class="d-btn" id="reglages" hidden>Réglages</button><button class="d-btn" id="sortir" hidden>Déconnecter</button></div></header>
 <main class="large">
@@ -34,7 +34,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 <div id="compte" hidden><div id="persos" class="persos" role="group" aria-label="Personnage"></div><div id="contenu"></div></div>
 </main>
 <footer class="large mut" style="padding-block:20px;font-size:14px">Images et noms du jeu © Bungie. Site de fan, sans lien avec Bungie.</footer>
-<script src="bungie.js?v=e7231c85"></script>
+<script src="bungie.js?v=876fccd7"></script>
 <script>{
 const C=D2Compte,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CL=['Titan','Chasseur','Arcaniste'],EL={arc:'Cryo-électrique',solar:'Solaire',void:'Abyssal',stasis:'Stase',strand:'Filobscur',prismatic:'Prismatique',kinetic:'Cinétique'};

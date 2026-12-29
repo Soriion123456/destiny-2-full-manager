@@ -48,6 +48,14 @@ const D2=(()=>{
  const note=(l,titre)=>{const n=String(l||'').toUpperCase(),ok='SABCDEF'.includes(n)&&n.length===1;return `<b class="d-nt${ok?' nt-'+n.toLowerCase():''}" role="img" aria-label="${esc((titre?titre+' : ':'')+(ok?n:'pas de note'))}">${ok?n:'?'}</b>`};
  const verdict=n=>n>=75?['haut','À garder']:n>=40?['milieu','Correct']:['bas','À démanteler'];
  const score=n=>`<span class="d-score ${verdict(n)[0]}"><b>${Math.round(n)}</b><small>/100</small></span>`;
+ /* Notation unique : 4 niveaux en mots, pour armes, exotiques, builds et rolls. Jamais sur un perk */
+ const NIVEAUX=['','Faible','Situationnel','Bon','Excellent'],DE_LETTRE={S:4,A:3,B:3,C:2,D:1,E:1,F:1},DE_LETTRE_EXO={S:4,A:4,B:3,C:3,D:2,E:2,F:1};
+ const rangNiveau=(x,exo)=>typeof x==='number'?(x>=1&&x<=4?Math.round(x):0):(exo?DE_LETTRE_EXO:DE_LETTRE)[x]||0;
+ const niveau=(x,{petit,sous,exo}={})=>{const n=rangNiveau(x,exo);return `<span class="d-niv n${n}${petit?' petit':''}"><b>${NIVEAUX[n]||'Pas de note'}</b>${n?`<span class="b" aria-hidden="true">${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`:''}${sous?`<small>${esc(sous)}</small>`:''}</span>`};
+ /* Panneau de détail : D2.panneau(html, titre) rend le <dialog> ; Échap, le fond ou le bouton le ferment */
+ let pan;
+ function panneau(html,titre=''){if(!pan){pan=document.createElement('dialog');pan.className='d-pan';document.body.append(pan);pan.addEventListener('click',e=>{if(e.target===pan||e.target.closest('[data-ferme]'))pan.close()});pan.addEventListener('close',()=>ferme())}
+  pan.setAttribute('aria-label',titre);pan.innerHTML=`<header><h2>${esc(titre)}</h2><button type="button" class="d-btn" data-ferme>Fermer</button></header>${html}`;if(!pan.open)pan.showModal();pan.scrollTop=0;return pan}
  /* Mots expliqués au survol ou au toucher : D2.mot('perk','perks') ; D2.mots(texte) souligne les mots connus d'un texte */
  let lexique={},formes=new Map(),motif=null;
  const mot=(cle,affiche)=>`<span class="d-mot" role="button" tabindex="0" data-bulle data-mot="${esc(cle)}">${esc(affiche??cle)}</span>`;
@@ -89,5 +97,5 @@ const D2=(()=>{
   if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
   n.onclick=e=>{const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
  nav();
- return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
+ return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,niveau,rangNiveau,NIVEAUX,panneau,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
 })();

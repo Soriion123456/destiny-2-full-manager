@@ -54,7 +54,9 @@ function evaluer(w, owned, perks) {
   const cat = w.notes.categorie, faible = cat === 'D' || cat === 'F';
   let verdict = 'SA'.includes(note) ? 'garder' : 'BC'.includes(note) ? 'correct' : 'demanteler';
   if (verdict === 'garder' && faible) verdict = 'correct';
-  return {verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche};
+  /* Niveau affiché, de 4 (Excellent) à 1 (Faible). Il juge le roll seul : la force de l'arme a sa propre note */
+  const niveau = p >= 4.5 || l.some(c => c.n) ? 4 : p >= 4 ? 3 : p >= 2 ? 2 : 1;
+  return {niveau, verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche};
 }
 
 /** Lecture d'un CSV (guillemets, virgules et retours à la ligne compris). */

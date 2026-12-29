@@ -137,7 +137,12 @@ window.D2Compte = (() => {
   }
   const lireProfil = async composants => { const p = await monProfil(); return appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/?components=${composants}`); };
   /** Lit le compte et garde une copie dans ce navigateur. Renvoie le même résultat que lire(), et prévient les pages (événement d2compte:maj). */
-  const actualiser = () => enCours ??= lectureComplete().finally(() => { enCours = null; });
+  const actualiser = () => {
+    if (enCours && debutLecture < derniereEcriture) return enCours.catch(() => {}).then(actualiser); // lecture partie avant la dernière modification : on relit
+    if (!enCours) { debutLecture = Date.now(); enCours = lectureComplete().finally(() => { enCours = null; }); }
+    return enCours;
+  };
+  let debutLecture = 0;
   async function lectureComplete() {
     await pret;
     const o = await objets(), p = await monProfil(), r = await lireProfil('100,102,200,201,205,206,300,304,305,310,800');
