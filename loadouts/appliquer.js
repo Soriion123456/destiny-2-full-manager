@@ -17,15 +17,18 @@ window.D2Appliquer = (() => {
   function planifier(l, compte, characterId, ctx, choix = {}) {
     const perso = compte.characters.find(c => c.id === characterId), items = compte.items, classe = perso?.classType ?? l.classType;
     const porte = s => items.find(i => i.slot === s && i.location === 'equipped' && i.characterId === characterId);
+    /* Objet porté par un autre personnage : une pièce non exotique rangée sur lui prend sa place, puis l'objet voyage */
+    const porteAilleurs = i => i.location === 'equipped' && i.characterId !== characterId;
+    const relais = i => { const cl = compte.characters.find(c => c.id === i.characterId)?.classType; return items.filter(x => x.characterId === i.characterId && x.location === 'inventory' && x !== i && !x.exotic && portable(x, i.slot, cl)).sort((a, b) => valeur(b) - valeur(a))[0]; };
     const pieces = [], manque = [];
     for (const s of TOUS) {
       const o = (ARMES.includes(s) ? l.weapons : l.armor)[s]; if (!o) continue;
       const h = new Set([o.hash, ...ctx.memes(o.hash)].filter(Boolean)), tous = items.filter(i => h.has(i.hash) && portable(i, s, classe));
-      const libres = tous.filter(i => !(i.characterId && i.characterId !== characterId && (i.location === 'equipped' || i.location === 'postmaster')));
-      const note = i => (i.instanceId === choix[s] ? 1e8 : 0) + (i.instanceId === o.instanceId ? 1e7 : 0) + (ARMES.includes(s) ? (ctx.roll?.(i.instanceId) || 0) * 1e4 : 0) + valeur(i) + (i.location === 'equipped' ? 1 : 0);
+      const libres = tous.filter(i => !porteAilleurs(i) || relais(i));
+      const note = i => (porteAilleurs(i) ? -5e6 : 0) + (i.instanceId === choix[s] ? 1e8 : 0) + (i.instanceId === o.instanceId ? 1e7 : 0) + (ARMES.includes(s) ? (ctx.roll?.(i.instanceId) || 0) * 1e4 : 0) + valeur(i) + (i.location === 'equipped' ? 1 : 0);
       libres.sort((a, b) => note(b) - note(a));
-      if (libres.length) pieces.push({slot: s, nom: NOMS[s], voulu: o, item: libres[0], autres: libres});
-      else { const raison = tous.length ? 'porté ou au courrier d’un autre personnage' : ctx.collection?.(o.hash) || 'pas trouvé sur ton compte'; manque.push({slot: s, nom: NOMS[s], voulu: o, raison}); }
+      if (libres.length) pieces.push({slot: s, nom: NOMS[s], voulu: o, item: libres[0], autres: libres, relais: porteAilleurs(libres[0]) ? relais(libres[0]) : null});
+      else { const raison = tous.length ? 'porté par un autre personnage, qui n’a rien d’autre à mettre à la place' : ctx.collection?.(o.hash) || 'pas trouvé sur ton compte'; manque.push({slot: s, nom: NOMS[s], voulu: o, raison}); }
     }
     /* Un seul exotique par groupe : si l'ancien est ailleurs, une pièce non exotique prend sa place */
     for (const g of [ARMES, ARMURE]) {
@@ -46,7 +49,7 @@ window.D2Appliquer = (() => {
     /* Énergie : 11 sur une armure de palier 5, 10 sinon. Le dernier mod qui ne rentre pas est sauté et annoncé */
     plan.mods = {};
     for (const k of ARMURE) {
-      const i = pieces.find(p => p.slot === k)?.item || porte(k), max = i?.gearTier >= 5 ? 11 : 10, m = [...(l.mods[k] || [])];
+      const i = pieces.find(p => p.slot === k)?.item || porte(k), max = i?.energie || (i?.gearTier >= 5 ? 11 : 10), m = [...(l.mods[k] || [])];
       while (m.reduce((n, o) => n + ctx.cout(o.hash), 0) > max) { const x = m.splice(m.findLastIndex(o => ctx.cout(o.hash) > 0), 1)[0]; manque.push({slot: k, nom: NOMS[k], voulu: x, mod: true, raison: `${NOMS[k].toLowerCase()} trop chargé en énergie, ${max} au maximum`}); }
       plan.mods[k] = m;
     }
@@ -56,6 +59,8 @@ window.D2Appliquer = (() => {
       const la = items.filter(i => !pieces.some(x => x.item === i) && i.slot === p.slot && i.characterId === characterId && i.location === 'inventory');
       const n = items.filter(i => i.slot === p.slot && i.characterId === characterId && i.location === 'inventory').length; if (n >= 9 && la.length) { const x = la.sort((a, b) => valeur(a) - valeur(b))[0]; plan.place.push(x); }
     }
+    /* Passer d'un personnage à l'autre, ou ranger une pièce, demande une place au coffre */
+    plan.coffrePlein = !!compte.coffre && compte.coffre.occupe >= compte.coffre.max && (plan.place.length > 0 || pieces.some(p => p.item.characterId && p.item.characterId !== characterId));
     return plan;
   }
 
@@ -77,8 +82,11 @@ window.D2Appliquer = (() => {
     async function tenter(quoi, f) {
       if (arret) return false; etape({quoi, fait: fait++, total: Math.max(total, fait)});
       try { await f(); faits.push(quoi); return true; }
-      catch (e) { echecs.push({quoi, raison: e.message || 'refusé par Bungie'}); if (BLOQUE.includes(e.code)) arret = e; return false; }
+      catch (e) { if (e.code === 'deja') { faits.push(quoi); return true; } rate(quoi, e); return false; }
     }
+    function rate(quoi, e) { echecs.push({quoi, raison: e.message || 'refusé par Bungie', code: e.code || 'bungie'}); if (BLOQUE.includes(e.code)) arret ??= e; }
+    /* Bungie répond objet par objet. « Va en orbite » arrête tout de suite : le reste serait refusé aussi, un par un */
+    const refuse = (quoi, m) => rate(quoi, {message: m, code: /^Va en orbite/.test(m || '') ? 'lieu' : 'refus'});
     const aPrendre = plan.pieces.filter(p => p.item.characterId !== characterId || p.item.location === 'postmaster');
     total = plan.place.length + aPrendre.length + 2 + (plan.doctrine ? 6 : 0) + ARMURE.filter(k => plan.mods[k].length).length * 3 + (emplacement !== null ? 1 : 0);
     const vers = (i, c, versCoffre) => E.transferer({instanceId: i.instanceId, hash: i.hash, characterId: c, versCoffre});
@@ -90,7 +98,8 @@ window.D2Appliquer = (() => {
     for (const x of plan.place) await tenter(`Ranger ${x.name.fr} au coffre`, () => vers(x, characterId, true));
     for (const p of aPrendre) {
       const i = p.item, ok = await tenter(`Prendre ${i.name.fr}`, async () => {
-        if (i.location === 'postmaster') return E.recupererCourrier({instanceId: i.instanceId, hash: i.hash, characterId});
+        if (i.location === 'postmaster') { await E.recupererCourrier({instanceId: i.instanceId, hash: i.hash, characterId: i.characterId || characterId}); if (!i.characterId || i.characterId === characterId) return; }
+        if (p.relais) { const [x] = await E.equiper(i.characterId, [p.relais.instanceId]); if (!x?.ok) throw Object.assign(new Error(x?.message || 'ton autre personnage ne peut pas le lâcher'), {code: /^Va en orbite/.test(x?.message || '') ? 'lieu' : 'refus'}); }
         if (i.location !== 'vault') await vers(i, i.characterId, true);
         await vers(i, characterId, false);
       });
@@ -103,9 +112,9 @@ window.D2Appliquer = (() => {
       try {
         for (const r of await E.equiper(characterId, lot.map(p => p.item.instanceId))) {
           const i = lot.find(p => p.item.instanceId === r.instanceId)?.item, n = i ? i.name.fr : 'un objet';
-          r.ok ? faits.push(`Équiper ${n}`) : echecs.push({quoi: `Équiper ${n}`, raison: r.message || 'refusé par Bungie'});
+          r.ok ? faits.push(`Équiper ${n}`) : refuse(`Équiper ${n}`, r.message);
         }
-      } catch (e) { echecs.push({quoi, raison: e.message || 'refusé par Bungie'}); if (BLOQUE.includes(e.code)) arret = e; }
+      } catch (e) { rate(quoi, e); }
     }
     }
     const poser = (id, p, quoi) => tenter(quoi, () => E.insererPlug({instanceId: id, characterId, socketIndex: p.index, plugHash: p.h}));
@@ -132,7 +141,7 @@ window.D2Appliquer = (() => {
           for (const p of r.poses) await poser(id, p, p.v ? `Libérer un emplacement de ${k === 'aspects' ? 'l’aspect' : 'fragment'}` : `Mettre ${nom(p.h)}`);
           for (const h of r.reste) echecs.push({quoi: `Mettre ${nom(h)}`, raison: 'pas assez d’emplacements'});
         }
-      } catch (e) { echecs.push({quoi: 'Lire la doctrine', raison: e.message}); if (BLOQUE.includes(e.code)) arret = e; }
+      } catch (e) { rate('Lire la doctrine', e); }
     }
     }
     /* Mods : on retire d'abord ce qui coûte le plus, pour ne jamais dépasser l'énergie */
@@ -148,13 +157,13 @@ window.D2Appliquer = (() => {
         }
         for (const p of poses.sort((a, b) => a.delta - b.delta)) { await poser(id, p, p.v ? `${NOMS[k]} : retirer un ancien mod` : `${NOMS[k]} : ${nom(p.h)}`); }
       }
-    } catch (e) { echecs.push({quoi: 'Lire les mods', raison: e.message}); if (BLOQUE.includes(e.code)) arret = e; }
+    } catch (e) { rate('Lire les mods', e); }
     }
     /* La doctrine passe devant : ses réglages se font pendant que les pièces arrivent du coffre */
     async function equiperDoctrine() {
       const n = plan.doctrine.name.fr; etape({quoi: `Équiper ${n}`, fait: fait++, total});
-      try { const [x] = await E.equiper(characterId, [plan.doctrine.instanceId]); x?.ok ? faits.push(`Équiper ${n}`) : echecs.push({quoi: `Équiper ${n}`, raison: x?.message || 'refusé par Bungie'}); }
-      catch (e) { echecs.push({quoi: `Équiper ${n}`, raison: e.message || 'refusé par Bungie'}); if (BLOQUE.includes(e.code)) arret = e; }
+      try { const [x] = await E.equiper(characterId, [plan.doctrine.instanceId]); x?.ok ? faits.push(`Équiper ${n}`) : refuse(`Équiper ${n}`, x?.message); }
+      catch (e) { rate(`Équiper ${n}`, e); }
     }
     const objets = deplacer(), docPortee = plan.doctrine?.location === 'equipped';
     await Promise.all([objets, !plan.doctrine ? null : docPortee ? regleDoctrine() : equiperDoctrine().then(regleDoctrine), regleMods(cibles.filter(x => x.porte)), objets.then(() => regleMods(cibles.filter(x => !x.porte && !rates.has(x.p))))]);
@@ -177,5 +186,7 @@ window.D2Appliquer = (() => {
         && ARMURE.every(k => liste(l.mods[k], x.mods[k]));
     }) || null;
   }
-  return {planifier, executer, dejaEnJeu, affecter, NOMS};
+  /** Pièces du plan que le compte n'affiche pas encore comme portées */
+  const pasPortees = (plan, compte) => plan.pieces.filter(p => !compte.items.some(i => i.instanceId === p.item.instanceId && i.location === 'equipped' && i.characterId === plan.characterId));
+  return {planifier, executer, pasPortees, dejaEnJeu, affecter, NOMS};
 })();

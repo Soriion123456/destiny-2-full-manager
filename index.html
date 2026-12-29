@@ -1,54 +1,122 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Catalyst</title>
-<meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français. Trois grandes entrées égales : créer un build autour d'un exotique, gérer ses loadouts, savoir si une arme et son roll valent le coup. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
+<meta name="description" content="App de fan pour Destiny 2 en français : builds, loadouts, god rolls, inventaire et rotations de la semaine, en PvE.">
+<meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français : quoi farmer cette semaine, armes et exotiques à aller chercher, builds, loadouts, inventaire, notes d'armes. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="common/base.css?v=7cfc3311">
+<link rel="stylesheet" href="common/base.css?v=4a95e099">
 <style>
 body{--voy-x:200px;--voy-y:-250px}
-.marque{display:flex;align-items:center;gap:26px;padding-block:clamp(44px,8vw,96px) clamp(40px,6vw,72px)}
-.marque svg{width:clamp(72px,9vw,104px);height:auto;flex:none}.marque .coeur{fill:var(--act)}
-.marque h1{font-size:clamp(42px,6.4vw,64px);line-height:1.1}.marque p{margin:10px 0 0;font-size:clamp(18px,2vw,21px);color:var(--mut)}
-.parties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
-.parties a{--accent:var(--c);display:grid;grid-template-rows:220px 1fr;color:var(--ink);text-decoration:none;background:var(--panel);transition:box-shadow .15s}
-.parties:has(a:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}.parties:has(a:nth-child(5)) a{grid-column:span 2}.parties:has(a:nth-child(5)) a:nth-child(-n+2){grid-column:span 3}
-.scene.photo{background:linear-gradient(#0d151b4d,#0d151b99),var(--i) center/cover}.photo b{font-size:19px;text-shadow:0 1px 8px #000}.coffre{display:grid!important;grid-template-columns:repeat(4,auto)}
-.parties a:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
-.scene{display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 58%,#0d151b),color-mix(in srgb,var(--c) 14%,#0d151b) 85%)}
-.scene>span{display:flex;gap:10px;align-items:center}.scene .d-slot{cursor:inherit}
-.scene .colonnes{gap:26px}.colonnes>span{display:grid;gap:8px}
-.verdict{background:#1d5a3b;padding:6px 18px;font-weight:700}
-.texte{padding:28px 28px 32px;display:grid;align-content:start;gap:12px}.texte h2{display:flex;align-items:center;gap:12px;font-size:28px}.texte p{margin:0;color:var(--mut)}
-.compte{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between;background:var(--panel);padding:30px 32px}.compte p{margin:8px 0 0;color:var(--mut);max-width:56ch}
-.persos{display:flex;flex-wrap:wrap;gap:14px 36px;list-style:none;margin:16px 0 0;padding:0}.persos li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px}.persos .cl{width:30px;height:30px}
+.marque{display:flex;align-items:center;gap:24px;padding-block:clamp(32px,6vw,72px) 0}
+.marque svg{width:clamp(60px,8vw,92px);height:auto;flex:none}.marque .coeur{fill:var(--act)}
+.marque h1{font-size:clamp(38px,5.6vw,58px);line-height:1.1}.marque p{margin:8px 0 0;font-size:clamp(17px,2vw,20px);color:var(--mut)}
+.trouver{display:flex;align-items:center;gap:14px;width:100%;margin-top:32px;min-height:60px;text-align:left;color:var(--mut);cursor:text}.trouver .nv{width:22px;height:22px;color:var(--ink)}.trouver kbd{margin-left:auto;border:1px solid var(--line);padding:0 9px;font:inherit;font-size:14px}
+.gardiens{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;list-style:none;margin:28px 0 0;padding:0}
+.gardiens a{display:flex;align-items:center;gap:14px;min-height:72px;padding:0 20px 0 94px;background:#22313b center left/auto 100%;color:#fff;text-decoration:none;font-size:18px;font-weight:700;text-shadow:0 1px 4px #000}.gardiens .n{margin-left:auto;font-size:22px}.gardiens a:not([style]){padding-left:20px}
+.tete{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-bottom:18px}.tete p{margin:0;color:var(--mut)}
+.jour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.jour a{display:grid;align-content:end;gap:2px;min-height:230px;padding:18px;color:#fff;text-decoration:none;background:linear-gradient(#0d151b26,#0d151bd9 75%),var(--i) center/cover #22313b}
+.jour small{font-size:15px;font-weight:600;color:var(--act)}.jour b{font-size:20px;line-height:1.25}.jour span{font-size:15px;color:#dbe4e8;margin-top:4px}
+.jour a:hover,.parties a:hover,.gardiens a:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+.faire{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px}.faire a{height:100%;display:flex;align-items:center;gap:18px;padding:16px 20px;background:var(--panel);color:var(--ink);text-decoration:none}.faire a:hover{background:var(--panel2)}
+.faire .q{flex:none;min-width:52px;font-size:26px;font-weight:700;color:var(--act);text-align:center}.faire small{display:block;color:var(--mut);font-size:16px}
+.chasse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}.chasse h3{margin:0 0 10px}.chasse ul{list-style:none;margin:0;padding:0}
+.chasse li a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.35}.chasse li a:hover b{text-decoration:underline}
+.chasse li b,.chasse li small{display:block}.chasse li small{color:var(--mut);font-size:15px}.chasse .exo b{color:var(--exo)}.chasse .ext{color:var(--moyen)}.chasse p{color:var(--mut);margin:0}
+.compte{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between;background:var(--panel);padding:30px 32px}.compte p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
+.parties a{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;padding:22px 24px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 26%,#16212a),#16212a 70%);color:var(--ink);text-decoration:none}
+.parties .nv{grid-row:span 2;width:36px;height:36px;align-self:center}.parties b{font-size:20px}.parties span{color:var(--mut);font-size:16px;line-height:1.45}
 footer{padding-block:var(--espace) 48px;color:var(--mut);font-size:15px}
-@media(max-width:900px){.parties,.parties:has(a:nth-child(5)){grid-template-columns:minmax(0,1fr)}.parties:has(a:nth-child(5)) a:nth-child(n){grid-column:auto}.parties a{grid-template-rows:200px auto}.marque{gap:18px}.compte{padding:24px 20px}.texte{padding:24px 20px 28px}}
+@media(max-width:980px){.jour{grid-template-columns:repeat(2,minmax(0,1fr))}.chasse{grid-template-columns:minmax(0,1fr);gap:36px}}
+@media(max-width:680px){.trouver kbd{display:none}.marque{gap:16px}.compte{padding:24px 20px}.gardiens{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.gardiens a,.gardiens a:not([style]){display:grid;justify-items:center;align-content:center;gap:2px;min-height:78px;padding:8px 4px;font-size:15px;background-position:left;background-size:cover;box-shadow:inset 0 0 0 99px #0d151b80}.gardiens .cl{display:none}.gardiens .n{margin:0;font-size:19px}.jour{gap:10px}.jour a{min-height:190px;padding:14px}.jour b{font-size:18px}.faire a{padding:14px;gap:12px}}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=c0a5fb08"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=e5614a8a"></script>
 <main class="large">
-<header class="marque"><span id="logo" style="display:contents"></span><div><h1 id="nom">Catalyst</h1><p id="phrase">Tes builds, tes loadouts et tes rolls au même endroit.</p></div></header>
-<div class="parties" id="parties"></div>
-<section class="d-section compte" id="compte" hidden><div><h2 id="titre-compte">Relie ton compte Bungie</h2><p id="texte-compte">Tes personnages, tes armes et tes loadouts du jeu s’affichent alors tout seuls dans l’app.</p><ul class="persos" id="persos" hidden></ul></div><a class="d-btn go" id="lien-compte">Relier mon compte</a></section>
+<header class="marque"><span id="logo" style="display:contents"></span><div><h1 id="nom">Catalyst</h1><p>Quoi farmer, quoi garder, quoi jouer. En PvE.</p></div></header>
+<button type="button" class="d-champ trouver" id="trouver" hidden><i class="nv nv-loupe"></i>Arme, exotique ou build<kbd>/</kbd></button>
+<ul class="gardiens" id="gardiens" hidden></ul>
+<section class="d-section" id="s-jour" hidden><div class="tete"><h2>Cette semaine</h2><p id="reste"></p></div><div class="jour" id="jour"></div></section>
+<section class="d-section" id="s-chasse" hidden><h2>À aller chercher</h2><p>Ce que tu peux farmer en ce moment et qui te manque, ou dont ton roll est décevant.</p><div class="chasse" id="chasse"></div></section>
+<section class="d-section" id="s-faire" hidden><h2>À ranger</h2><p>D’après ton compte, là maintenant.</p><ul class="faire" id="faire"></ul></section>
+<section class="d-section compte" id="compte" hidden><div><h2>Relie ton compte Bungie</h2><p>L’accueil te dira alors quelles armes aller chercher cette semaine, lesquelles garder et lesquelles démanteler.</p></div><a class="d-btn go" id="lien-compte">Relier mon compte</a></section>
+<section class="d-section" id="s-parties"><h2>Tout ce que tu peux faire</h2><div class="parties" id="parties"></div></section>
 <div data-installer></div>
 </main>
 <footer class="large">Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes&nbsp;: © Bungie. Symboles&nbsp;: justrealmilk/destiny-icons (CC0).</footer>
 <script>{
-const $=i=>document.getElementById(i),s=(h,t,c='')=>`<span class="d-slot ${c}" style="--t:${t}px">${D2.icone(h)}</span>`,site=D2.lien('compte');
-$('logo').innerHTML=D2.logo;$('nom').textContent=D2.NOM;if(D2.lien('inventaire'))$('phrase').textContent='Ton inventaire, tes builds, tes loadouts et tes rolls au même endroit.';
-const P=[
- ['inventaire','Inventaire','strand','Tes persos et ton coffre côte à côte. Un clic sur une arme montre son roll et sa note.',
-  `<span class="coffre">${[2452936816,3293207827,17096506,437854391,1203306856,2558925366,2965080304,3580904581].map(h=>s(h,58,[17096506,1203306856,3580904581].includes(h)?'exo':'')).join('')}</span>`],
- ['builds','Builds','solar','Des builds PvE tirés de guides, autour d’un exotique.',
-  `<span>${s(1203306856,104,'exo')}</span><span>${[2747500761].map(h=>s(h,44,'nu')).join('')}${[2984351204,2984351205,362132288,362132300].map(h=>s(h,44)).join('')}</span>`],
- ['loadouts','Loadouts','arc',site?'Tes loadouts du jeu, et autant d’autres que tu veux.':'Autant de loadouts que tu veux.',
-  `<span class="colonnes"><span>${s(437854391,50)}${s(3293207827,50)}${s(3580904581,50,'exo')}</span>${D2.doctrine('arc',1,104)}<span>${[3938489430,2447449706,4188291233].map(h=>s(h,50)).join('')}</span></span>`],
- ['rolls','Armes','void','Le roll à viser, et ce que vaut ton drop.',
-  `<span>${s(3293207827,104)}</span><span>${s(3523296417,44,'nu')}${s(2890807135,44,'nu')}${D2.niveau(4,{petit:1})}</span>`],
- ['rotations','Rotations','arc','Raids, donjons, secteurs oubliés et Xûr&nbsp;: quoi farmer, et jusqu’à quand.','<b>Raids à la une, donjons, Xûr</b>','rotations/img/raid-kings-fall.webp']];
-$('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,t,c,x,art,img])=>`<a href="${D2.esc(D2.lien(id))}" style="--c:var(--${c})"><div class="scene${img?' photo':''}"${img?` style="--i:url(${img})"`:''} aria-hidden="true">${art}</div><div class="texte"><h2><i class="nv nv-${id}"></i>${t}</h2><p>${x}</p></div></a>`).join('');
-/* Compte Bungie : seulement sur le site, la version Claude ne peut pas s'y connecter */
-if(site){$('compte').hidden=false;$('lien-compte').href=site;
- const montre=c=>{if(!c?.characters?.length)return;$('titre-compte').textContent='Tes Gardiens';$('texte-compte').hidden=true;$('lien-compte').textContent='Mon compte';$('lien-compte').classList.remove('go');$('persos').hidden=false;
-  $('persos').innerHTML=c.characters.map(p=>`<li><i class="cl cl${+p.classType}"></i>${D2.esc(D2.CLASSES[p.classType])} · ${+p.light||'?'}</li>`).join('')};
- const j=document.createElement('script');j.src='compte/bungie.js?v=dc521046';j.onload=()=>D2Compte.lire().then(montre).catch(()=>{});document.head.append(j);
- addEventListener('d2compte:maj',e=>montre(e.detail.compte))}
+const $=i=>document.getElementById(i),esc=D2.esc,site=D2.lien('compte'),va=(id,a='')=>esc((D2.lien(id)||'#')+a);
+$('logo').innerHTML=D2.logo;$('nom').textContent=D2.NOM;
+if(D2.cherche){$('trouver').hidden=false;$('trouver').onclick=()=>D2.cherche()}
+const P=[['inventaire','strand','Tes persos et ton coffre. Déplace une arme, vois son roll et sa note.'],
+ ['builds','solar','Des builds tirés de guides et de vidéos, autour d’un exotique.'],
+ ['loadouts','arc',site?'Tes loadouts du jeu, et autant d’autres que tu veux.':'Autant de loadouts que tu veux.'],
+ ['armures','prismatic','Les meilleures pièces de ton coffre pour les stats que tu vises.'],
+ ['rolls','void','Le roll à viser sur chaque arme, et ce que vaut ton drop.'],
+ ['rotations','stasis','Raids, donjons, secteurs oubliés et marchands&nbsp;: quoi farmer, et jusqu’à quand.']],NOMS={inventaire:'Inventaire',builds:'Builds',loadouts:'Loadouts',armures:'Armures',rolls:'Armes',rotations:'Rotations'};
+$('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,c,x])=>`<a href="${va(id)}" style="--c:var(--${c})"><i class="nv nv-${id}"></i><b>${NOMS[id]}</b><span>${x}</span></a>`).join('');
+
+/* Le reste vit seulement sur le site : la version Claude n'a ni le compte ni les rotations */
+if(site){
+ $('lien-compte').href=site;
+ let D,CPT,DIR=null,XUR=null,ROLL=null,OBT=null,EXO=null,cpt='attente';
+ const script=u=>new Promise((ok,ko)=>document.head.append(Object.assign(document.createElement('script'),{src:u,onload:ok,onerror:ko})));
+ const lit=u=>u.then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+ const F=o=>new Intl.DateTimeFormat('fr-FR',o),memeJour=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
+ const heure=t=>{const d=new Date(t),m=d.getMinutes();return `${d.getHours()} h${m?' '+String(m).padStart(2,'0'):''}`};
+ const quand=t=>memeJour(t,Date.now())?`aujourd’hui, ${heure(t)}`:memeJour(t,Date.now()+864e5)?`demain, ${heure(t)}`:`${F({weekday:'long'}).format(t)}, ${heure(t)}`;
+ const semaine=()=>{const s=D2Rotations.semaine(D,D2Rotations.numero(D,Date.now())),v=DIR&&D2Rotations.verifier(D,s,DIR),d=v&&v.fin>Date.now()?v:null;
+  return{...s,raids:d?d.raids:s.raids,donjons:d&&!d.accord?[]:s.donjons,alerte:d&&!d.accord?null:s.alerte}};
+
+ function dessineJour(){if(!D)return;const s=semaine(),t=Date.now(),x=D2Rotations.xur(D,t),h=D2Rotations.heures(D,t,0)[0],et=l=>l.map(r=>esc(r.nom)).join('<br>');
+  const c=(a,img,g,b,z)=>`<a href="${va('rotations',a)}" style="--i:url(rotations/img/${esc(img)}.webp)"><small>${g}</small><b>${b}</b>${z?`<span>${z}</span>`:''}</a>`;
+  $('reste').textContent=`Change ${quand(s.fin)}`;
+  $('jour').innerHTML=c('#semaine',s.raids[0].img,'Raids à la une',et(s.raids))+(s.donjons.length?c('#semaine',s.donjons[0].img,'Donjons à la une',et(s.donjons)):'')
+   +(x.la?c('#marchands','xur','Xûr','Il est à la Tour',`Jusqu’à ${quand(x.depart)}`):s.alerte?c('#semaine',s.alerte.img,'Alerte Grand-maître',esc(s.alerte.nom)):'')
+   +c('#jour',h.img,'Distorsion en cours',esc(h.nom),`Jusqu’à ${heure(h.fin)}`);
+  $('s-jour').hidden=false}
+
+ /* Armes des raids et donjons à la une : pas dans le compte, ou avec un roll Faible ou Situationnel */
+ function armesAFarmer(){const s=semaine(),n=ROLL.n,W=Object.values(ROLL.R.data.weapons),l=[],vues=new Set();
+  for(const [genre,liste] of [['Raid',s.raids],['Donjon',s.donjons]])for(const a of liste)for(const h of a.armes){const f=D.armes[h],w=W.find(w=>w.hashes.includes(h));if(!f||f.exo||!w||f.niveau<3||vues.has(w))continue;vues.add(w);
+   const mes=CPT.items.filter(i=>w.hashes.includes(i.hash)),m=Math.max(0,...mes.map(i=>n.niveau(i)));if(m>2||mes.length&&!m)continue;
+   l.push({h,nom:f.nom,sous:`${D2.element(f.element)} ${esc(f.type)}`,niv:f.niveau,ou:`${genre}&nbsp;: ${esc(a.nom)}`,ext:a.ext,etat:mes.length?`Ton meilleur roll est ${D2.NIVEAUX[m].toLowerCase()}.`:'',a:mes.length?1:0})}
+  return l.sort((a,b)=>b.niv-a.niv||a.a-b.a||a.ext.length-b.ext.length)}
+ /* Exotiques pas encore débloqués : ceux que Xûr vend, puis les armes notées Excellent */
+ function exosAPrendre(){const c=CPT.collections?.exotiques;if(!c)return null;const a=new Set([...c,...CPT.items.filter(i=>i.exotic).map(i=>i.hash)]),noms=new Set(CPT.items.filter(i=>i.exotic).map(i=>i.name?.fr)),l=[],mis=new Set();
+  for(const e of XUR||[]){if(a.has(+e.hash)||noms.has(e.nom)||mis.has(e.nom))continue;mis.add(e.nom);l.push({h:e.hash,nom:e.nom,sous:`${e.classe!=null&&e.type==='armure'?D2.classe(e.classe)+' '+D2.CLASSES[e.classe]:'Arme exotique'}`,niv:e.niveau,ou:'Chez Xûr en ce moment',ext:[],lien:e.type==='armure'?va('builds','#'+e.id):0,x:1})}
+  l.sort((p,q)=>q.niv-p.niv);
+  const r=[];for(const e of EXO.armes){const o=OBT.armes[e.hashes[0]],nom=e.name.fr||e.name.en;if(e.niveau!==4||mis.has(nom)||noms.has(nom)||e.hashes.some(h=>a.has(h))||o?.etat!=='oui'||!o.ou?.length)continue;
+   r.push({h:e.hashes[0],nom,sous:`${D2.element(e.element)} ${esc(e.type)}`,niv:4,ou:esc(o.ou[0]),ext:(o.voies?.[0]?.ext||o.ext||[]).map(k=>OBT.extensions[k]?.nom).filter(Boolean),x:1})}
+  return[...l.filter(e=>e.niv>2),...r]}
+ const ligne=e=>`<li><a class="${e.x?'exo':''}" href="${e.lien||va('rolls','#w='+e.h)}">${D2.icone(e.h,52)}<span><b>${esc(e.nom)}</b><small>${e.sous}</small><small>${e.ou}</small>${e.ext.length?`<small class="ext">Il faut&nbsp;: ${esc(e.ext.join(' et '))}</small>`:''}${e.etat?`<small>${e.etat}</small>`:''}</span>${D2.niveau(e.niv,{petit:true})}</a></li>`;
+ function dessineChasse(){if(!D||!CPT||!ROLL)return;const a=armesAFarmer(),x=EXO&&OBT?exosAPrendre():null;
+  $('chasse').innerHTML=`<section><h3>Dans les raids et donjons à la une</h3>${a.length?`<ul>${a.slice(0,4).map(ligne).join('')}</ul>`:'<p>Tu as déjà un bon roll sur toutes les armes bien notées de la semaine.</p>'}</section>`+(x?`<section><h3>Exotiques à débloquer</h3>${x.length?`<ul>${x.slice(0,4).map(ligne).join('')}</ul>`:'<p>Tu as déjà toutes les armes exotiques notées Excellent.</p>'}</section>`:'');
+  $('s-chasse').hidden=false}
+
+ function dessineFaire(){if(!CPT)return;const l=[],s=n=>n>1?'s':'',met=(q,t,x,u)=>l.push(`<li><a href="${u}"><span class="q">${q}</span><span><b>${t}</b><small>${x}</small></span></a></li>`);
+  for(const p of CPT.characters){const c=p.courrier;if(c?.max&&c.occupe/c.max>=.7)met(`${c.occupe}/${c.max}`,`Vide le Commis des postes de ton ${D2.CLASSES[p.classType]}`,'Quand il est plein, des objets sont perdus.',va('inventaire'))}
+  const k=CPT.coffre;if(k?.max&&k.occupe/k.max>=.95)met(k.max-k.occupe,`Place${s(k.max-k.occupe)} libre${s(k.max-k.occupe)} au coffre`,`${k.occupe} sur ${k.max}. Le tri t’aide à en gagner.`,va('rolls','#tri'));
+  if(ROLL){let L;try{L=Object.values(JSON.parse(localStorage.getItem('d2fm.loadouts')||'{}').items||{})}catch{}
+   const t=trier([...ROLL.n.par.values()],CPT.items,ROLL.R.data.perks,armesDesLoadouts([...CPT.loadouts,...(L||[])]),w=>D2Roll.nivArme(w)===1),d=L&&CPT.coffreLu?t.demanteler.length:0,g=t.lock.length;
+   if(d)met(d,`Arme${s(d)} à démanteler`,'Doublons et mauvais rolls. Tu vérifies chacune avant.',va('rolls','#tri'));
+   if(g)met(g,`Arme${s(g)} à lock`,'De bons rolls pas encore protégés.',va('rolls','#tri'))}
+  $('faire').innerHTML=l.join('');$('s-faire').hidden=!l.length}
+
+ function compte(c){if(!c?.characters?.length){if(cpt!=='ok'){cpt='non';$('compte').hidden=false}return}
+  cpt='ok';CPT=c;$('compte').hidden=$('s-parties').hidden=true;$('gardiens').hidden=false;
+  $('gardiens').innerHTML=c.characters.map(p=>`<li><a href="${va('inventaire')}"${p.embleme?` style="background-image:url('${esc(encodeURI(p.embleme))}')"`:''}>${D2.classe(p.classType)}${D2.CLASSES[p.classType]}<span class="n">${+p.light||''}</span></a></li>`).join('');
+  if(ROLL)ROLL.n=ROLL.R.noter(c);dessineFaire();dessineChasse()}
+ async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=88d9bc98');await script('rolls/fiche-roll.js?v=d4699615');await script('rolls/tri.js?v=0699ea4c');
+  const [R,e,o]=await Promise.all([D2Roll.charger('rolls/'),lit(fetch('rolls/data/exotiques.json?v=20ebcdd5',{cache:'no-cache'})).catch(()=>null),lit(fetch('rolls/data/obtention.json?v=9faa1f32',{cache:'no-cache'})).catch(()=>null)]);EXO=e;OBT=o;ROLL={R,n:R.noter(CPT)};dessineFaire();dessineChasse()}
+ async function direct(){const [m,v]=await Promise.allSettled([D2Compte.lirePublic('/Destiny2/Milestones/'),D2Compte.lirePublic('/Destiny2/Vendors/?components=400,401,402')]);
+  if(m.status==='fulfilled')DIR=m.value;
+  if(v.status==='fulfilled')XUR=Object.values(v.value?.sales?.data?.['2190858386']?.saleItems||{}).map(i=>{const h=D.exotiques[i.itemHash]?i.itemHash:D.copies[i.itemHash],e=h&&D.exotiques[h];return e&&{...e,hash:h}}).filter(Boolean);
+  dessineJour();dessineChasse()}
+ const rot=Promise.all([lit(fetch('rotations/data/rotations.json?v=7346df42',{cache:'no-cache'})),script('rotations/calcul.js?v=c5068bfe')]).then(([d])=>{D=d;dessineJour();dessineChasse()});
+ script('compte/bungie.js?v=dc521046').then(async()=>{try{compte(await D2Compte.lire())}catch{compte(null)}
+  rot.then(direct).catch(()=>{});await notes()}).catch(()=>{if(cpt==='attente')$('compte').hidden=false});
+ addEventListener('d2compte:maj',e=>{compte(e.detail.compte);notes().catch(()=>{})});
+ /* La page peut rester ouverte longtemps dans l'appli installée */
+ let vu=Date.now();setInterval(()=>{if(!document.hidden&&D){dessineJour();if(Date.now()-vu>18e5&&window.D2Compte){vu=Date.now();direct().catch(()=>{})}}},60000);
+}
 }</script></body></html>

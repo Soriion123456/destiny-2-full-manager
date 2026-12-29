@@ -12,15 +12,17 @@ const D2=(()=>{
  const TRACE='<path fill="#f3f6f7" fill-rule="evenodd" d="M14.6 2.4 2.4 14.6 5.2 17.4 16 6.6 20.4 11 23.2 8.2 17.4 2.4Q16 1 14.6 2.4ZM17.4 29.6 29.6 17.4 26.8 14.6 16 25.4 11.6 21 8.8 23.8 14.6 29.6Q16 31 17.4 29.6Z"/><path class="coeur" fill="#7fe0d2" d="M16 9.5Q16.9 15.1 22.5 16 16.9 16.9 16 22.5 15.1 16.9 9.5 16 15.1 15.1 16 9.5Z"/>';
  const logo=`<svg viewBox="0 0 32 32" aria-hidden="true">${TRACE}</svg>`;
  /* Page pas encore en ligne : visible en local et sur elle-même seulement. La retirer de cette liste le jour de la mise en ligne */
- const BIENTOT=[];
+ const BIENTOT=['armures'];
  const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
  const PAGES=[
   ['inventaire','Inventaire','../inventaire/index.html',null],
   ['builds','Builds','../builds/index.html','https://claude.ai/artifact/Jxd1TVjtvdsNVTWu1ZEUgo'],
   ['loadouts','Loadouts','../loadouts/index.html','https://claude.ai/artifact/6VEkgAABDmXX7XqWz6beUX'],
+  ['armures','Armures','../armures/index.html',null],
   ['rolls','Armes','../rolls/index.html','https://claude.ai/artifact/RoVDjsLQXPgRcBSg9zWGsx'],
   ['rotations','Rotations','../rotations/index.html',null],
   ['compte','Compte','../compte/index.html',null]];
+ const SOUS_PLUS=['armures','rotations','compte'];/* rangés derrière « Plus » sur téléphone */
  const ACCUEIL=['accueil','Accueil','../index.html','https://claude.ai/artifact/SbCMfXs3e1Eg5jT9wdiY6a'];
  const lien=id=>{const p=[ACCUEIL,...PAGES].find(p=>p[0]===id);return!p||(BIENTOT.includes(id)&&!local)?null:surClaude?p[3]:new URL(p[2],base).href};
  const surClaude=!!window.claude||/claudeusercontent\.com$|(^|\.)claude\.ai$/.test(location.hostname);
@@ -59,8 +61,8 @@ const D2=(()=>{
  const niveau=(x,{petit,sous,exo}={})=>{const n=rangNiveau(x,exo);return `<span class="d-niv n${n}${petit?' petit':''}"><b>${NIVEAUX[n]||'Pas de note'}</b>${n?`<span class="b" aria-hidden="true">${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`:''}${sous?`<small>${esc(sous)}</small>`:''}</span>`};
  /* Panneau de détail : D2.panneau(html, titre) rend le <dialog> ; Échap, le fond ou le bouton le ferment */
  let pan;
- function panneau(html,titre=''){if(!pan){pan=document.createElement('dialog');pan.className='d-pan';document.body.append(pan);pan.addEventListener('click',e=>{if(e.target===pan||e.target.closest('[data-ferme]'))pan.close()});pan.addEventListener('close',()=>ferme())}
-  pan.setAttribute('aria-label',titre);pan.innerHTML=`<header><h2>${esc(titre)}</h2><button type="button" class="d-btn" data-ferme>Fermer</button></header>${html}`;if(!pan.open)pan.showModal();pan.scrollTop=0;return pan}
+ function panneau(html,titre=''){if(!pan){pan=document.createElement('dialog');pan.className='d-pan';document.body.append(pan);pan.addEventListener('click',e=>{if(e.target===pan&&e.detail||e.target.closest('[data-ferme]'))pan.close()});pan.addEventListener('close',()=>ferme())}
+  pan.className='d-pan';pan.setAttribute('aria-label',titre);pan.innerHTML=`<header><h2>${esc(titre)}</h2><button type="button" class="d-btn" data-ferme>Fermer</button></header>${html}`;if(!pan.open)pan.showModal();pan.scrollTop=0;return pan}
  /* Mots expliqués au survol ou au toucher : D2.mot('perk','perks') ; D2.mots(texte) souligne les mots connus d'un texte */
  let lexique={},formes=new Map(),motif=null;
  const mot=(cle,affiche)=>`<span class="d-mot" role="button" tabindex="0" data-bulle data-mot="${esc(cle)}">${esc(affiche??cle)}</span>`;
@@ -94,16 +96,43 @@ const D2=(()=>{
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&source){ferme();e.preventDefault()}});
  addEventListener('scroll',e=>{if(source&&e.target!==bulle)ferme()},{passive:true,capture:true});
 
- /* Navigation : <nav class="d-nav" data-page="builds"></nav> placé avant ce script */
+ /* Recherche de tout le site : armes, exotiques, builds et mots du jeu. Liste faite par common/outils/recherche.py, lue à la première ouverture */
+ const plat=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
+ const RECENTS='d2fm.recherche',GENRES={a:'rolls',x:'rolls',r:'builds',b:'builds'};let liste=null;
+ const cle=r=>r[0]+(r[6]||r[1]);
+ const recents=()=>{try{return JSON.parse(localStorage.getItem(RECENTS))||[]}catch{return[]}};
+ const lienDe=r=>lien(GENRES[r[0]])+(r[0]==='b'?'#build='+encodeURIComponent(r[6]):r[0]==='r'?'#'+encodeURIComponent(r[6]):'#w='+r[1]);
+ const resultat=r=>`<li><a class="${r[0]==='x'||r[0]==='r'?'exo':''}" data-ferme data-cle="${esc(cle(r))}" href="${esc(lienDe(r))}">${icone(r[1],48)}<span><b>${esc(r[2])}</b><small>${r[0]==='b'?'Build ':typeof r[7]==='number'?classe(r[7])+' ':element(r[7])+' '}${esc(r[4])}</small></span>${r[5]?niveau(r[5],{petit:true}):''}</a></li>`;
+ function trouve(q){const m=plat(q).split(' ').filter(Boolean);if(!m.length)return[];const e=m.join(' '),l=[];
+  for(const r of liste){const t=r.t??=[plat(r[2]),plat(r[3]),' '+plat([r[0]==='b'?'build':'',r[2],r[3],r[4],ELEMENTS[r[7]]].join(' '))];if(!m.every(x=>t[2].includes(' '+x)))continue;
+   const p=t[0]===e||t[1]===e?0:t[0].startsWith(e)||t[1].startsWith(e)?1:m.every(x=>(' '+t[0]+' '+t[1]).includes(' '+x))?2:3;l.push([p*10+(r[0]==='b'?5:0)-(r[5]||0),r])}
+  return l.sort((a,b)=>a[0]-b[0]||a[1][2].localeCompare(b[1][2],'fr')).map(x=>x[1])}
+ function cherche(q=''){const d=panneau(`<input class="d-champ" type="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="Arme, exotique, build ou mot du jeu" aria-label="Rechercher" value="${esc(q)}"><div aria-live="polite"></div>`,'Rechercher');d.classList.add('cherche');
+  const c=d.querySelector('input'),z=c.nextElementSibling;let max=20;
+  const dessine=()=>{const q=c.value.trim();if(!liste){z.innerHTML='<p class="vide">Chargement…</p>';return}
+   if(!plat(q)){const v=recents(),l=v.map(k=>liste.find(r=>cle(r)===k)).filter(Boolean);z.innerHTML=l.length?`<h3>Vus récemment</h3><ul>${l.map(resultat).join('')}</ul>`:'<p class="vide">Le nom français ou anglais marche. Tu peux aussi écrire un type, un élément ou une classe : « revolver solaire », « build chasseur abyssal ».</p>';return}
+   const p=plat(q),l=trouve(q),dit=p.length>2?[...formes].filter(([f])=>plat(f).startsWith(p)).map(x=>x[1]):[],def=[...new Set(dit)].slice(0,1).map(k=>`<div class="def"><b>${esc(k[0].toUpperCase()+k.slice(1))}</b><p>${esc(lexique[k].texte)}</p></div>`).join('');
+   z.innerHTML=def+(l.length?`<ul>${l.slice(0,max).map(resultat).join('')}</ul>${l.length>max?`<button type="button" class="d-btn" data-suite>Voir la suite (${l.length-max})</button>`:''}`:def?'':'<p class="vide">Rien trouvé. Essaie avec moins de lettres, ou le nom anglais.</p>')};
+  c.oninput=()=>{max=20;dessine();d.scrollTop=0};
+  z.onclick=e=>{if(e.target.closest('[data-suite]')){max+=40;dessine();return}const a=e.target.closest('a[data-cle]');if(a)try{localStorage.setItem(RECENTS,JSON.stringify([a.dataset.cle,...recents().filter(k=>k!==a.dataset.cle)].slice(0,6)))}catch{}};
+  c.parentNode.onkeydown=e=>{const l=[c,...z.querySelectorAll('a')],i=l.indexOf(document.activeElement);if(e.key==='Enter'&&i===0&&l[1]){e.preventDefault();l[1].click()}const p={ArrowDown:1,ArrowUp:-1}[e.key];if(p&&i>=0){e.preventDefault();l[Math.max(0,Math.min(l.length-1,i+p))].focus()}};
+  dessine();c.focus();c.setSelectionRange(q.length,q.length);
+  if(!liste)fetch(base+'recherche.json?v=d0207dfb',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{liste=j;dessine()}).catch(()=>{z.innerHTML='<p class="vide">La recherche n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.</p>'})}
+ const peutChercher=!surClaude;
+ if(peutChercher)document.addEventListener('keydown',e=>{if(e.isComposing||document.querySelector('dialog[open]'))return;const t=e.target,saisie=t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);if(e.key==='/'&&!saisie&&!e.ctrlKey&&!e.metaKey&&!e.altKey||e.key?.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();cherche()}});
+
+ /* Navigation : <nav class="d-nav" data-page="builds"></nav> placé avant ce script. Téléphone : Accueil, quatre pages, puis « Plus » */
  function nav(n=document.querySelector('.d-nav')){if(!n)return;n.setAttribute('aria-label','Parties de l’app');
-  const ici=PAGES.find(p=>p[0]===n.dataset.page);
-  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(n.dataset.page==='accueil'?'#':lien('accueil')||lien('builds'))}">${logo}${NOM}</a><ul>`+PAGES.filter(p=>local||!BIENTOT.includes(p[0])||p[0]===n.dataset.page).map(([id,t,rel,url])=>{const u=surClaude?url:new URL(rel,base).href;return u||id===n.dataset.page?`<li><a href="${esc(id===n.dataset.page?'#':u)}"${id===n.dataset.page?' aria-current="page"':''}><i class="nv nv-${id}"></i>${t}</a></li>`:''}).join('')+'</ul></div>';
+  const page=n.dataset.page,ici=PAGES.find(p=>p[0]===page),acc=lien('accueil');
+  const onglet=([id,t],c='')=>{const u=lien(id);return u||id===page?`<li class="${c}"><a href="${esc(id===page?'#':u)}"${id===page?' aria-current="page"':''}><i class="nv nv-${id}"></i>${t}</a></li>`:''};
+  const suite=PAGES.filter(p=>SOUS_PLUS.includes(p[0])).map(p=>onglet(p,'suite')).join('');
+  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(page==='accueil'?'#':acc||lien('builds'))}">${logo}${NOM}</a><ul>${acc?onglet(ACCUEIL,'tel'):''}${PAGES.map(p=>onglet(p,SOUS_PLUS.includes(p[0])?'suite':'')).join('')}${suite?`<li class="tel"><button type="button" data-plus aria-haspopup="dialog"${SOUS_PLUS.includes(page)?' class="ici"':''}><i class="nv nv-plus"></i>Plus</button></li>`:''}</ul>${peutChercher?'<button type="button" class="d-loupe" data-cherche aria-label="Rechercher" title="Rechercher ( / )"><i class="nv nv-loupe"></i></button>':''}</div>`;
   if(ici&&!document.title.includes(NOM))document.title=`${ici[1]}, ${NOM}`;
   if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
-  n.onclick=e=>{const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
+  n.onclick=e=>{if(e.target.closest('[data-cherche]'))return cherche();if(e.target.closest('[data-plus]'))return panneau(`<ul class="d-suite">${peutChercher?'<li><button type="button" data-cherche><i class="nv nv-loupe"></i>Rechercher</button></li>':''}${suite.replace(/<a /g,'<a data-ferme ')}</ul>`,'Plus').querySelector('[data-cherche]')?.addEventListener('click',()=>cherche());const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
  nav();
  /* Appli installable (dossier appli/) : seulement sur le site */
  if(!surClaude&&location.protocol.startsWith('http')){const t=(n,a)=>document.head.append(Object.assign(document.createElement(n),a));
   t('link',{rel:'manifest',href:base+'../manifest.webmanifest'});t('link',{rel:'apple-touch-icon',href:base+'../appli/icones/icone-180.png'});t('meta',{name:'theme-color',content:'#0b1217'});t('script',{src:base+'../appli/appli.js?v=9f812d49'})}
- return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,niveau,rangNiveau,NIVEAUX,panneau,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
+ return{NOM,logo,cherche:peutChercher?cherche:null,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,niveau,rangNiveau,NIVEAUX,panneau,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
 })();
