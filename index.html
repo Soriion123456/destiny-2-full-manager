@@ -107,7 +107,7 @@ if(site){
   if(v.status==='fulfilled')XUR=Object.values(v.value?.sales?.data?.['2190858386']?.saleItems||{}).map(i=>{const h=D.exotiques[i.itemHash]?i.itemHash:D.copies[i.itemHash],e=h&&D.exotiques[h];return e&&{...e,hash:h}}).filter(Boolean);
   dessineJour();dessineChasse()}
  const rot=Promise.all([lit(fetch('rotations/data/rotations.json?v=1c13d436',{cache:'no-cache'})),script('rotations/calcul.js?v=c5068bfe')]).then(([d])=>{D=d;dessineJour();dessineChasse()});
- script('compte/bungie.js?v=5f874013').then(async()=>{try{compte(await D2Compte.lire())}catch{compte(null)}
+ script('compte/bungie.js?v=f2cb00b6').then(async()=>{try{compte(await D2Compte.lire())}catch{compte(null)}
   rot.then(direct).catch(()=>{});await notes()}).catch(()=>{if(cpt==='attente')$('compte').hidden=false});
  addEventListener('d2compte:maj',e=>{compte(e.detail.compte);notes().catch(()=>{})});
  /* La page peut rester ouverte longtemps dans l'appli installée */

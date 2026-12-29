@@ -22,7 +22,7 @@ window.D2Compte = (() => {
     1634: ['lieu', 'Va en orbite ou à la Tour, ou quitte le jeu, puis réessaie.'],
     1637: ['plein', 'Il n’y a plus de place dans l’inventaire de ce personnage.'],
     1639: ['interdit', 'Ce personnage ne peut pas équiper cet objet.'],
-    1640: ['interdit', 'Cet objet ne peut pas être équipé.'],
+    1640: ['interdit', 'Cet objet ne peut pas être équipé. Si ta dernière activité verrouillait ton équipement, reconnecte-toi avec ce personnage dans le jeu, puis réessaie.'],
     1641: ['exotique', 'Un autre exotique est déjà équipé. Il faut le retirer d’abord.'],
     1642: ['plein', 'Il n’y a plus de place à destination.'],
     1656: ['equipe', 'Cet objet est équipé sur un personnage. Équipe autre chose à sa place d’abord.'],
