@@ -47,6 +47,17 @@ window.D2Compte = (() => {
     sessionStorage.setItem(K.etat, etat);
     location.assign(`${BASE}/fr/OAuth/Authorize?client_id=${encodeURIComponent(c.clientId)}&response_type=code&state=${etat}`);
   }
+  /** Traduit la raison donnée par Bungie, et la garde à la fin du message pour pouvoir dépanner. */
+  function refusJeton(d) {
+    const brut = String(d?.error_description || d?.error || 'aucune raison donnée'), code = String(d?.error || '');
+    let t = 'Bungie a refusé la connexion.';
+    if (/OriginHeader/i.test(brut)) t = `La case « Origin Header » de ton application Bungie doit contenir exactement ${adresses().origine}, sans barre à la fin.`;
+    else if (/NotFound/i.test(brut)) t = 'Bungie ne connaît pas ce client_id. Vérifie-le dans les réglages.';
+    else if (/not configured|client type/i.test(brut)) t = 'Ton application Bungie n’accepte pas encore les connexions. Choisis « Public » dans « OAuth Client Type », puis enregistre.';
+    else if (code === 'invalid_client' || code === 'unauthorized_client' || /secret|credential/i.test(brut)) t = 'Ton application Bungie est sans doute de type « Confidential ». Choisis « Public » dans « OAuth Client Type », puis enregistre.';
+    else if (/AuthorizationCode|invalid_grant/i.test(brut + code)) t = 'Le code de connexion a expiré. Clique à nouveau sur le bouton de connexion.';
+    return new Erreur('jeton', `${t} (Réponse de Bungie : ${brut})`);
+  }
   /** À appeler à l'ouverture de la page compte. Renvoie true si l'on revient de Bungie avec succès. */
   async function retour() {
     await pret;
@@ -61,7 +72,7 @@ window.D2Compte = (() => {
       r = await fetch(API + '/App/OAuth/Token/', {method: 'POST', body: new URLSearchParams({grant_type: 'authorization_code', code, client_id: config()?.clientId || ''})});
       d = await r.json();
     } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
-    if (!r.ok || !d.access_token) throw new Erreur('jeton', 'Bungie a refusé la connexion. Vérifie que ton application est de type « Public » et que le client_id est le bon.');
+    if (!r.ok || !d.access_token) throw refusJeton(d);
     ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000});
     return true;
   }
