@@ -122,7 +122,7 @@ window.D2Compte = (() => {
   }
 
   let refs;
-  const objets = () => refs ??= fetch(racine + 'data/objets.json').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { refs = null; throw new Erreur('donnees', 'Le fichier des objets n’a pas pu être chargé.'); });
+  const objets = () => refs ??= fetch(racine + 'data/objets.json?v=0204cc9e').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { refs = null; throw new Erreur('donnees', 'Le fichier des objets n’a pas pu être chargé.'); });
 
   function choisirProfil(m) {
     const l = m.destinyMemberships || [];
@@ -340,4 +340,4 @@ window.D2Compte = (() => {
   return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js', document.currentScript.src).href}));
+document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=c1b9d355', document.currentScript.src).href}));

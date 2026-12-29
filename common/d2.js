@@ -22,7 +22,7 @@ const D2=(()=>{
 
  /* Icônes : planches locales, position trouvée par le hash Bungie */
  let table=null;
- const pret=fetch(base+'icones/index.json').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
+ const pret=fetch(base+'icones/index.json?v=ee362bb9').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
   const t=new Map();for(const n in j.index){const [c,r]=j.planches[n];for(const x of j.index[n].split(' ')){const [h,i]=x.split(':');t.set(h,[n,i%c/(c-1)*100,r>1?Math.floor(i/c)/(r-1)*100:0,c,r])}}table=t}).catch(()=>{table=new Map()});
  class Ico extends HTMLElement{
   static observedAttributes=['h'];

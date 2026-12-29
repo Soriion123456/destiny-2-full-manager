@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Rolls d'armes Destiny 2</title>
 <meta name="claude:search" content="Notes et rolls des armes légendaires de Destiny 2 en PvE. Pour chaque arme : note dans sa catégorie, note dans la méta, attributs conseillés en colonnes et meilleurs combos. On touche les attributs de son exemplaire et la page dit s'il est à garder. Page sombre façon menu de Destiny, icônes du jeu, en français. God roll checker, light.gg.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css">
+<link rel="stylesheet" href="../common/base.css?v=f6aaa6e1">
 <style>
 main{padding-bottom:20px}
 /* Note : la lettre porte le sens, la couleur aide */
@@ -66,7 +66,7 @@ footer{padding-top:52px;padding-bottom:90px;color:var(--mut);font-size:15px}foot
 @media(max-width:1000px){.fiche{grid-template-columns:minmax(0,1fr)}aside{display:contents}.res{order:-1}.tete{grid-template-columns:auto minmax(0,1fr)}.notes{grid-column:1/-1}.notes>div{flex:1;width:auto}.mini:not([hidden]){display:flex}}
 @media(max-width:760px){.filtres{grid-template-columns:1fr 1fr}.filtres label:first-child{grid-column:1/-1}.fins .cols{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.combos ul{grid-template-columns:minmax(0,1fr)}.combos:not(.ouvert) li:nth-child(n+4){display:none}.combos:not(.ouvert) .d-btn{display:block}.exb,.mes li{width:100%}.barre{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw);scrollbar-width:none}.barre button{flex:none}.tete{padding:14px;gap:14px}.tete d-ico.g{--t:68px!important}.notes>div{padding:10px;gap:0 10px}.notes .nt{--n:40px}.cols{gap:8px}.pk{grid-template:auto 1fr/36px minmax(0,1fr);padding:8px;gap:4px 8px;font-size:15px}.pk d-ico{--t:36px!important}.pk>span:nth-child(2){grid-row:span 2;align-self:center}.pk .pp{grid-area:2/1;justify-self:center;align-self:start;gap:4px;margin-top:4px}.pk .pp i{width:7px;height:7px}.pk .ef{font-size:14px}.dit{padding:14px 16px}}
-</style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js"></script>
+</style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js?v=18b70745"></script>
 <header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Toutes les armes légendaires, notées pour le PvE. Tes exemplaires apparaissent directement sous chaque arme, avec l'avis.</p></header>
 <main class="large">
 <div id="vueListe"><div id="neuf" aria-live="polite"></div>
@@ -81,8 +81,8 @@ footer{padding-top:52px;padding-bottom:90px;color:var(--mut);font-size:15px}foot
 <li><b>Combos :</b> ils viennent des attributs conseillés par Aegis, des listes de 48klocs et des vidéos citées. La situation et l'explication sont écrites par nous, à partir de l'effet officiel de chaque attribut.</li></ul></details>
 <p>Un « bon roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, les vidéos de <span id="srcv"></span>, manifeste de Bungie pour les noms, les textes et la liste des attributs possibles. Données lues le 29 décembre 2026.</p>
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
-<script src="../compte/bungie.js"></script><!-- compte -->
-<script src="verdict.js?v=3"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
+<script src="../compte/bungie.js?v=4c2edfab"></script><!-- compte -->
+<script src="verdict.js?v=af331c10"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
 <script>
 {
 const $=i=>document.getElementById(i),esc=x=>D2.esc(x).replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1'),USE={adds:'nettoyer les groupes',coriaces:'ennemis coriaces',boss:'dégâts sur les boss',utilitaire:'soutien et contrôle'};
@@ -220,7 +220,7 @@ document.addEventListener('change',e=>{if(e.target.id=='csv')load(e.target.files
 for(const t of['dragover','dragleave','drop'])document.addEventListener(t,e=>{const z=e.target.closest?.('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&W&&!document.querySelector('#d-bulle:not([hidden])'))fermer()});
 /* no-cache : le navigateur redemande toujours si le fichier a changé, sinon la page neuve peut recevoir d'anciennes données */
-const lireDonnees=async()=>{const d=await(await fetch('data/rolls.json',{cache:'no-cache'})).json();if(!d.weapons?.[0]?.combos)throw Error('données anciennes');for(const k of['videos','situations','quand'])d[k]??={};return d};
+const lireDonnees=async()=>{const d=await(await fetch('data/rolls.json?v=6ed729b8',{cache:'no-cache'})).json();if(!d.weapons?.[0]?.combos)throw Error('données anciennes');for(const k of['videos','situations','quand'])d[k]??={};return d};
 const panne=e=>{console.error(e);$('contenu').innerHTML='<p class="err">Les armes n\'ont pas pu s\'afficher.</p><p>Recharge la page avec Ctrl + F5. Si ça continue, attends dix minutes : le navigateur garde parfois une ancienne version.</p>'};
 const boot=async st=>{$('contenu').innerHTML='<p class="info">Chargement des armes…</p>';try{D=await lireDonnees();C=chercheur(D);if(st?.F)Object.assign(F,st.F);$('srcv').innerHTML=et(Object.entries(D.videos).map(([k,v])=>`<a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${esc(v.auteur)}</a>`));
  await compte();indexe();if(st?.filt)filt=st.filt;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()}catch(e){panne(e)}};

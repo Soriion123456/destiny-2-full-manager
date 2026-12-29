@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Builds par exotique</title>
-<link rel="stylesheet" href="../common/base.css">
+<link rel="stylesheet" href="../common/base.css?v=f6aaa6e1">
 <style>
 .filtres{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 6px}.filtres .d-champ{flex:1 1 260px;width:auto}
 .choix h2{margin:20px 0 10px;font-size:18px;display:flex;align-items:center;gap:10px}.choix h2 .cl{width:24px;height:24px}
@@ -50,8 +50,8 @@ footer{padding-block:0 40px;color:var(--mut);font-size:14px}
 @media(max-width:860px){main.fiche{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:680px){.missions{grid-template-columns:minmax(0,1fr)}.miss{min-height:52px}.tuiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tuile .d-slot{--t:56px}}
 </style></head>
-<body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js"></script>
-<script src="../compte/bungie.js"></script>
+<body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js?v=18b70745"></script>
+<script src="../compte/bungie.js?v=4c2edfab"></script>
 <header class="large d-tete"><h1>Choisis ton exotique</h1><p>Prends ta classe, clique sur un exotique : tu obtiens un build PvE complet pour chaque type de mission où il est utile.</p></header>
 <section class="large choix" aria-label="Choix de l’exotique">
 <div id="classes"></div>
@@ -65,7 +65,7 @@ footer{padding-block:0 40px;color:var(--mut);font-size:14px}
 <script>
 (async()=>{
 const $=i=>document.getElementById(i),{esc}=D2;let D;
-try{const r=await fetch('builds.json');if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
+try{const r=await fetch('builds.json?v=8029bd0c');if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
 const O=D.objets,CLE='d2fm.builds.classe',slug=k=>O[k].name.en.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-');
 let classe=null,exo=null,num=0;try{const v=localStorage.getItem(CLE);if(v==='0'||v==='1'||v==='2')classe=+v}catch{}
 const NS=Object.fromEntries(Object.entries(D.statistiques).map(([k,v])=>[k,v.nom]));
