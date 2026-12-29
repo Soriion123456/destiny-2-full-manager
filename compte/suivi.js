@@ -26,13 +26,22 @@
   });
   const vue = () => { try { return !!sessionStorage.getItem('d2fm.compte.pauseVue'); } catch { return false; } };
   function expire(oui) {
-    z.querySelector('.expire')?.remove(); if (!oui) { try { sessionStorage.removeItem('d2fm.compte.pauseVue'); } catch {} return; }
+    z.querySelector('.expire:not(.panne)')?.remove(); if (!oui) { try { sessionStorage.removeItem('d2fm.compte.pauseVue'); } catch {} return; }
     if (surCompte() || vue()) return;
     const n = document.createElement('div'); n.className = 'expire'; n.innerHTML = '<span><b>Actualisation en pause</b><small>Reconnecte-toi à Bungie pour continuer.</small></span><button type="button" class="reprendre">Reprendre</button><button type="button" class="fermer" aria-label="Fermer">×</button>';
     n.querySelector('.fermer').onclick = () => { try { sessionStorage.setItem('d2fm.compte.pauseVue', '1'); } catch {} n.remove(); };
     n.querySelector('.reprendre').onclick = () => { try { C.connexion(); } catch { location.href = racine + 'compte/index.html'; } };
     z.prepend(n);
   }
+  /* Bungie en panne ou en maintenance : une seule pastille, retirée dès que la lecture remarche */
+  let rates = 0;
+  addEventListener('d2compte:etat', e => {
+    const x = e.detail; let n = z.querySelector('.panne'); if (x.etat !== 'erreur') { rates = 0; n?.remove(); return; }
+    if (surCompte() || n || (++rates < 2 && x.code !== 'maintenance')) return;
+    const quand = C.statut().majA, h = quand && new Date(quand).toLocaleString('fr-FR', {weekday: 'long', hour: '2-digit', minute: '2-digit'});
+    n = document.createElement('div'); n.className = 'panne expire'; n.innerHTML = `<span><b>${x.code === 'maintenance' ? 'Bungie est en maintenance' : 'Bungie ne répond pas'}</b><small>${h ? `Tes infos datent de ${esc(h)}. ` : ''}Le site réessaie tout seul.</small></span><button type="button" class="fermer" aria-label="Fermer">×</button>`;
+    n.querySelector('.fermer').onclick = () => { n.hidden = true; n.style.display = 'none'; }; z.prepend(n);
+  });
   addEventListener('d2compte:etat', e => { if (e.detail.etat !== 'erreur') expire(e.detail.etat === 'expire'); });
   C.pret.then(() => { const s = C.statut(); if (s.enLigne && s.configure && s.majA && !s.connecte) expire(true); });
 })();

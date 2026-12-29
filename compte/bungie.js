@@ -156,7 +156,7 @@ window.D2Compte = (() => {
   }
 
   let refs;
-  const objets = () => refs ??= fetch(racine + 'data/objets.json?v=368c754b').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { refs = null; throw new Erreur('donnees', 'Le fichier des objets n’a pas pu être chargé.'); });
+  const objets = () => refs ??= fetch(racine + 'data/objets.json?v=4a0ed6cf').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { refs = null; throw new Erreur('donnees', 'Le fichier des objets n’a pas pu être chargé.'); });
 
   function choisirProfil(m) {
     const l = m.destinyMemberships || [];
@@ -183,7 +183,7 @@ window.D2Compte = (() => {
   let debutLecture = 0;
   async function lectureComplete() {
     await pret;
-    const o = await objets(), p = await monProfil(), r = await lireProfil('100,102,200,201,205,206,300,304,305,310,800');
+    const o = await objets(), p = await monProfil(), r = await lireProfil('100,102,103,200,201,205,206,300,304,305,310,800');
     const avant = lireLS(K.eq), emis = Date.parse(r.responseMintedTimestamp) || 0;
     if (avant?.emis && emis && emis < avant.emis && avant.compte === p.membershipId) return habiller(avant, o); // réponse plus ancienne que la copie
     const brut = compacter(r, o);
@@ -217,7 +217,7 @@ window.D2Compte = (() => {
     window.dispatchEvent(new CustomEvent('d2compte:maj', {detail: {compte: c, changements: d}}));
     return c;
   }
-  const etatSuivi = (etat, message) => window.dispatchEvent(new CustomEvent('d2compte:etat', {detail: {etat, message: message || ''}}));
+  const etatSuivi = (etat, message, code) => window.dispatchEvent(new CustomEvent('d2compte:etat', {detail: {etat, message: message || '', code: code || ''}}));
   async function passage() {
     clearTimeout(minuterie); if (!suivi) return;
     let delai = RYTHME;
@@ -240,7 +240,7 @@ window.D2Compte = (() => {
       pause = 0; dernierPassage = Date.now(); etatSuivi('ok');
     };
     try { await (navigator.locks ? navigator.locks.request('d2fm.suivi', {ifAvailable: true}, tour) : tour(true)); }
-    catch (e) { if (e.code === 'expire') { suivi = false; return etatSuivi('expire', e.message); } pause = Math.min(Math.max(pause * 2, 60000), 600000); delai = pause; etatSuivi('erreur', e.message); }
+    catch (e) { if (e.code === 'expire') { suivi = false; return etatSuivi('expire', e.message); } pause = Math.min(Math.max(pause * 2, 60000), 600000); delai = pause; etatSuivi('erreur', e.message, e.code); }
     minuterie = setTimeout(passage, delai);
   }
   let connaitPlug = () => true;
@@ -388,6 +388,13 @@ window.D2Compte = (() => {
       if (ARMURE.includes(empl) && soc[id]?.sockets) { // stats sans mod, pour comparer deux pièces
         const b = {}; for (const k of [i.itemHash, ...soc[id].sockets.map(k => k.plugHash)]) for (const [h, v] of Object.entries(o.baseStats?.[k] || {})) b[h] = (b[h] || 0) + v;
         if (Object.keys(b).length) x.b = b;
+        const vus = soc[id].sockets.map((k, n) => ({n, h: k.plugHash, vu: k.isVisible !== false})).filter(k => k.h && k.vu), aj = o.ajustements || [], ch = vus.find(k => aj.includes(k.h));
+        if (ch && reu[id]?.plugs) { // mods d'ajustement acceptés : rang dans o.ajustements, ou 1 s'ils le sont tous (exotiques T5)
+          const l = (reu[id].plugs[ch.n] || []).filter(k => k.canInsert).map(k => aj.indexOf(k.plugItemHash)).filter(n => n > 0);
+          x.j = l.length >= aj.length - 1 ? 1 : l;
+        }
+        if (vus.some(k => o.artifice?.includes(k.h))) x.f = 1;
+        if (n?.energy?.energyCapacity) x.e = n.energy.energyCapacity;
       }
       items.push(x);
     });
@@ -395,9 +402,14 @@ window.D2Compte = (() => {
     for (const [c, v] of Object.entries(r.characterInventories?.data || {})) add(v.items, 'inventory', c);
     add(r.profileInventory?.data?.items, 'vault');
     const persos = Object.values(r.characters.data).sort((a, b) => String(b.dateLastPlayed).localeCompare(String(a.dateLastPlayed)))
-      .map(c => ({id: c.characterId, classType: c.classType, light: c.light, embleme: c.emblemBackgroundPath || '', stats: Object.fromEntries(Object.entries(c.stats || {}).filter(([h]) => o.armorStats[h]))}));
+      .map(c => ({id: c.characterId, classType: c.classType, light: c.light, courrier: r.characterInventories?.data?.[c.characterId]?.items?.filter(i => i.bucketHash === 215593132).length ?? null, embleme: c.emblemBackgroundPath || '', stats: Object.fromEntries(Object.entries(c.stats || {}).filter(([h]) => o.armorStats[h]))}));
     const loadouts = Object.entries(r.characterLoadouts?.data || {}).flatMap(([c, v]) => (v.loadouts || []).map((l, i) => ({c, i, n: l.nameHash, it: (l.items || []).filter(k => k.itemInstanceId && k.itemInstanceId !== '0').map(k => [k.itemInstanceId, (k.plugItemHashes || []).filter(h => h && h !== VIDE)]), ...(l.iconHash && {ic: l.iconHash, co: l.colorHash})})));
-    return {items, persos, loadouts, coffreLu: !!r.profileInventory?.data, definitions: {}, exo: collection(r, o), occupe: r.profileInventory?.data?.items?.filter(i => i.bucketHash === 138197802).length ?? null};
+    let mat = null; // [hash, quantité] ; null si Bungie n'a pas donné les monnaies ou les matériaux
+    if (r.profileCurrencies?.data && r.profileInventory?.data) {
+      const n = {}; for (const i of [...(r.profileCurrencies.data.items || []), ...(r.profileInventory.data.items || [])]) n[i.itemHash] = (n[i.itemHash] || 0) + (i.quantity || 0);
+      mat = (o.materiaux || []).map(([h]) => [h, n[h] || 0]);
+    }
+    return {items, persos, loadouts, mat, coffreLu: !!r.profileInventory?.data, definitions: {}, exo: collection(r, o), occupe: r.profileInventory?.data?.items?.filter(i => i.bucketHash === 138197802).length ?? null};
   }
   /** Exotiques débloqués : [hash du collectible, 1 si le jeu bloque sa récupération]. null si Bungie n'a pas donné les Collections. */
   function collection(r, o) {
@@ -427,6 +439,16 @@ window.D2Compte = (() => {
     const compte = (hs, tout, ar, pr) => { const v = [...new Map(hs.map(h => [o.collections[h].join(), o.gear[o.collections[h][0]][3]])).values()], n = v.filter(e => ARMES.includes(e)).length; return {[tout]: v.length, [ar]: n, [pr]: v.length - n}; };
     return {exotiques: l(() => true), bloques: l(x => x[1]).filter(h => !ok.includes(h)), ...compte(Object.keys(o.collections).filter(h => b.exo.some(x => x[0] === +h)), 'nombre', 'armes', 'armures'), ...compte(Object.keys(o.collections), 'total', 'totalArmes', 'totalArmures')};
   }
+  /** Un seul élément par nom : deux versions d'un même matériau s'additionnent. `max` est la limite donnée par le jeu. */
+  function materiaux(b, o) {
+    if (!b.mat || !o.materiaux) return null;
+    const n = new Map(b.mat), par = new Map();
+    for (const [h, nom, ic, max, en] of o.materiaux) {
+      const q = n.get(h) || 0, x = par.get(nom);
+      if (!x) par.set(nom, {hash: h, name: {fr: nom, en}, icon: ICONES + ic, quantite: q, max}); else { if (q > x.quantite) x.max = max; x.quantite += q; }
+    }
+    return [...par.values()];
+  }
   function habiller(b, o) {
     const nom = d => ({fr: d[0], en: d[1] || d[0]});
     const plug = h => { const d = o.plugs[h]; return d && {hash: h, name: nom(d), icon: d[2] ? ICONES + d[2] : null, kind: d[3], base: d[4] || h}; };
@@ -436,7 +458,7 @@ window.D2Compte = (() => {
       const d = o.gear[i.h] || b.definitions[i.h];
       return {instanceId: i.id, hash: i.h, name: nom(d), icon: d[2] ? ICONES + d[2] : null, watermark: d[8] ? ICONES + d[8] : null, slot: d[3], classType: d[4], exotic: d[5] === 6, tier: d[5],
         type: typeof d[6] === 'number' ? o.types[d[6]] : d[6], element: d[7] || (ARMES.includes(d[3]) ? DEGATS[i.d] || null : null), location: i.l, characterId: i.c || null, power: i.p ?? null, gearTier: i.t || null,
-        locked: !!(i.s & 1), masterwork: !!(i.s & 4), crafted: !!(i.s & 8), set: o.sets[i.h] || null, stats: i.v || null, statsBase: i.b || null, plugs: plugs(i.a), options: plugs(i.o)};
+        locked: !!(i.s & 1), masterwork: !!(i.s & 4), crafted: !!(i.s & 8), set: o.sets[i.h] || null, stats: i.v || null, statsBase: i.b || null, ajustements: i.j === 1 ? 'tous' : i.j ? i.j.map(n => o.ajustements[n]).filter(Boolean) : null, artifice: !!i.f, energie: i.e ?? null, plugs: plugs(i.a), options: plugs(i.o)};
     });
     const par = new Map(items.map(i => [i.instanceId, i]));
     const ref = x => x && {hash: x.hash, name: x.name};
@@ -454,8 +476,8 @@ window.D2Compte = (() => {
       }
       return r;
     });
-    return {pseudo: b.pseudo, majA: b.majA, gardeEnMemoire: b.garde !== false, coffreLu: b.coffreLu, inconnus: b.inconnus || 0, collections: exotiques(b, o), coffre: Number.isInteger(b.occupe) ? {occupe: b.occupe, max: o.coffreMax} : null, armorStats: o.armorStats, loadouts, items,
-      characters: b.persos.map(p => ({...p, embleme: p.embleme ? BASE + p.embleme : null}))};
+    return {materiaux: materiaux(b, o), pseudo: b.pseudo, majA: b.majA, gardeEnMemoire: b.garde !== false, coffreLu: b.coffreLu, inconnus: b.inconnus || 0, collections: exotiques(b, o), coffre: Number.isInteger(b.occupe) ? {occupe: b.occupe, max: o.coffreMax} : null, armorStats: o.armorStats, loadouts, items,
+      characters: b.persos.map(p => ({...p, courrier: Number.isInteger(p.courrier) ? {occupe: p.courrier, max: o.courrierMax} : null, embleme: p.embleme ? BASE + p.embleme : null}))};
   }
   /** Hash à donner à evaluer() de app/rolls/verdict.js : attributs actifs et options, versions améliorées ramenées à la version normale. */
   const attributsPourVerdict = arme => [...new Set([...arme.plugs, ...arme.options].filter(p => p.kind === 'perk').flatMap(p => [p.hash, p.base]))];
@@ -463,4 +485,4 @@ window.D2Compte = (() => {
   return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, deplacer, lirePublic, lireActivites, lireMarchands, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=d3cf670d', document.currentScript.src).href}));
+document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=8b4dba95', document.currentScript.src).href}));
