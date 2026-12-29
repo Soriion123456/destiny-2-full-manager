@@ -1,8 +1,8 @@
 /* Compte Bungie : connexion et lecture de l'équipement. Sans interface, réutilisable par toutes les pages.
-   Mode d'emploi : README.md. Lecture seule : aucun appel ne modifie le compte. */
+   Mode d'emploi : README.md. Rien n'est modifié dans le jeu en dehors des fonctions de `ecriture`, appelées sur demande de la personne. */
 window.D2Compte = (() => {
   const BASE = 'https://www.bungie.net', API = BASE + '/Platform', ICONES = BASE + '/common/destiny2_content/icons/';
-  const K = {conf: 'd2fm.compte.config', jeton: 'd2fm.compte.jeton', eq: 'd2fm.compte.equipement', etat: 'd2fm.compte.etat'};
+  const K = {conf: 'd2fm.compte.config', jeton: 'd2fm.compte.jeton', eq: 'd2fm.compte.equipement', etat: 'd2fm.compte.etat', suite: 'd2fm.compte.suite', lecture: 'd2fm.compte.lectureSeule'};
   const racine = new URL('.', document.currentScript.src).href;
   const EMPL = {1498876634: 'kinetic', 2465295065: 'energy', 953998645: 'power', 3448274439: 'helmet', 3551918588: 'arms', 14239492: 'chest', 20886954: 'legs', 1585787867: 'classItem', 3284755031: 'subclass'};
   const ARMES = ['kinetic', 'energy', 'power'], ARMURE = ['helmet', 'arms', 'chest', 'legs', 'classItem'];
@@ -12,15 +12,34 @@ window.D2Compte = (() => {
   const ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const oter = k => { try { localStorage.removeItem(k); } catch {} };
   class Erreur extends Error { constructor(code, message) { super(message); this.code = code; } }
+  const DROITS = 'Ton application Bungie n’a pas encore le droit de modifier l’équipement. Ajoute cette autorisation sur le portail Bungie, puis reconnecte-toi.';
   const MSG = {
     5: ['maintenance', 'Les serveurs de Bungie sont en maintenance. Réessaie plus tard.'],
     1601: ['sans-destiny', 'Aucun profil Destiny 2 n’a été trouvé sur ce compte.'],
     1665: ['prive', 'Bungie refuse la lecture de ce profil à cause de ses réglages de confidentialité.'],
     1672: ['attente', 'Bungie demande de patienter un peu. Réessaie dans une minute.'],
+    1623: ['absent', 'Objet introuvable. Actualise, il a peut-être été déplacé ou démantelé.'],
+    1634: ['lieu', 'Va en orbite ou dans un espace social, ou quitte le jeu, puis réessaie.'],
+    1637: ['plein', 'Il n’y a plus de place dans l’inventaire de ce personnage.'],
+    1639: ['interdit', 'Ce personnage ne peut pas équiper cet objet.'],
+    1640: ['interdit', 'Cet objet ne peut pas être équipé.'],
+    1641: ['exotique', 'Un autre exotique est déjà équipé. Il faut le retirer d’abord.'],
+    1642: ['plein', 'Il n’y a plus de place à destination.'],
+    1656: ['equipe', 'Cet objet est équipé sur un personnage. Équipe autre chose à sa place d’abord.'],
+    1660: ['fixe', 'Cet objet ne peut pas être déplacé.'],
+    1663: ['interdit', 'Bungie n’autorise pas cette action sur cet objet.'],
+    1666: ['droits', DROITS],
+    1671: ['lieu', 'Va en orbite ou dans un espace social, ou quitte le jeu, puis réessaie.'],
+    1675: ['cout', 'Ce changement coûte des matériaux : il se fait seulement dans le jeu.'],
+    1676: ['regle', 'Le jeu refuse ce choix ici, par exemple par manque d’énergie ou parce qu’il est déjà utilisé.'],
+    1677: ['absent', 'Cet emplacement n’existe pas sur cet objet.'],
+    1678: ['interdit', 'Ce changement se fait seulement dans le jeu.'],
+    1679: ['deja', 'C’est déjà en place.'],
+    1680: ['verrou', 'Tu n’as pas encore débloqué cet élément.'],
     2101: ['cle', 'La clé d’API n’est pas reconnue par Bungie. Vérifie-la dans les réglages.'],
     2102: ['cle', 'La clé d’API manque. Ajoute-la dans les réglages.'],
     2107: ['origine', 'L’« Origin Header » de ton application Bungie ne correspond pas à l’adresse de ce site.'],
-    2108: ['droits', 'Ton application Bungie n’a pas le droit de lire l’inventaire. Coche cette autorisation sur le portail Bungie, puis reconnecte-toi.'],
+    2108: ['droits', 'Il manque une autorisation à ton application Bungie. Ajoute-la sur le portail Bungie, puis reconnecte-toi.'],
   };
   const enLigne = () => location.protocol === 'https:' && !/(^|\.)claude(usercontent)?\.(ai|com)$/.test(location.hostname);
   const adresses = () => ({retour: racine, origine: new URL(racine).origin});
@@ -41,10 +60,12 @@ window.D2Compte = (() => {
     const e = lireLS(K.eq), j = jeton();
     return {enLigne: enLigne(), configure: !!config(), siteRegle: !!site, connecte: !!j, expireA: j?.expire || null, pseudo: e?.pseudo || null, majA: e?.majA || null};
   }
+  /** Envoie sur Bungie. Au retour, la page compte ramène ici si l'on venait d'une autre page du site. */
   function connexion() {
     const c = config(); if (!c) throw new Erreur('config', 'Renseigne d’abord la clé d’API et le client_id.');
     const etat = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
     sessionStorage.setItem(K.etat, etat);
+    if (location.href.startsWith(racine)) sessionStorage.removeItem(K.suite); else sessionStorage.setItem(K.suite, location.href);
     location.assign(`${BASE}/fr/OAuth/Authorize?client_id=${encodeURIComponent(c.clientId)}&response_type=code&state=${etat}`);
   }
   /** Traduit la raison donnée par Bungie, et la garde à la fin du message pour pouvoir dépanner. */
@@ -73,21 +94,31 @@ window.D2Compte = (() => {
       d = await r.json();
     } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
     if (!r.ok || !d.access_token) throw refusJeton(d);
-    ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000});
+    ecrire(K.jeton, {valeur: d.access_token, expire: Date.now() + d.expires_in * 1000}); oter(K.lecture); suivre();
+    const suite = sessionStorage.getItem(K.suite); sessionStorage.removeItem(K.suite);
+    if (suite && suite.startsWith(new URL('..', racine).href)) { location.replace(suite); return new Promise(() => {}); }
     return true;
   }
-  const deconnexion = () => { oter(K.jeton); oter(K.eq); };
+  const deconnexion = () => { oter(K.jeton); oter(K.eq); oter(K.lecture); suivi = false; clearTimeout(minuterie); profil = connu = null; };
   const toutEffacer = () => { deconnexion(); oter(K.conf); };
 
-  async function appel(chemin) {
+  const attendre = ms => new Promise(f => setTimeout(f, ms));
+  async function appel(chemin, corps, essai = 0) {
     const j = jeton(), c = config(); if (!j || !c) throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.');
     let r, d;
-    try { r = await fetch(API + chemin, {headers: {'X-API-Key': c.cle, Authorization: 'Bearer ' + j.valeur}}); }
-    catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
-    if (r.status === 401) { oter(K.jeton); throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.'); }
-    try { d = await r.json(); } catch { throw new Erreur('reponse', 'La réponse de Bungie est illisible (code ' + r.status + ').'); }
-    if (d.ErrorCode !== 1) { const m = MSG[d.ErrorCode]; throw new Erreur(m?.[0] || 'bungie', m?.[1] || `Bungie a renvoyé une erreur (${d.ErrorStatus || d.ErrorCode}).`); }
+    try {
+      r = await fetch(API + chemin, {method: corps ? 'POST' : 'GET', cache: 'no-store', headers: {'X-API-Key': c.cle, Authorization: 'Bearer ' + j.valeur, ...(corps && {'Content-Type': 'application/json'})}, body: corps && JSON.stringify(corps)});
+    } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
+    try { d = await r.json(); } catch {}
+    if (r.status === 401 && d?.ErrorCode !== 2108) { oter(K.jeton); throw new Erreur('expire', 'Ta connexion a expiré. Reconnecte-toi pour actualiser.'); }
+    if (!d) throw new Erreur('reponse', 'La réponse de Bungie est illisible (code ' + r.status + ').');
+    if ([31, 35, 36, 37, 51, 54, 56, 57, 1672].includes(d.ErrorCode) && essai < 2 && (d.ThrottleSeconds || 0) <= 15) { await attendre(1000 * Math.max(d.ThrottleSeconds || 0, 1 + essai)); return appel(chemin, corps, essai + 1); }
+    if (d.ErrorCode !== 1) throw erreurBungie(d.ErrorCode, d.ErrorStatus, corps);
     return d.Response;
+  }
+  function erreurBungie(code, statut, ecriture) {
+    if (ecriture && (code === 2108 || code === 1666)) { ecrire(K.lecture, 1); return new Erreur('droits', DROITS); }
+    const m = MSG[code]; return new Erreur(m?.[0] || 'bungie', m?.[1] || `Bungie a renvoyé une erreur (${statut || code}).`);
   }
 
   let refs;
@@ -97,21 +128,140 @@ window.D2Compte = (() => {
     const l = m.destinyMemberships || [];
     return l.find(x => x.membershipId === m.primaryMembershipId) || l.find(x => x.crossSaveOverride && x.crossSaveOverride === x.membershipType) || l[0];
   }
-  /** Lit le compte et garde une copie dans ce navigateur. Renvoie le même résultat que lire(). */
-  async function actualiser() {
-    await pret;
-    const o = await objets(), m = await appel('/User/GetMembershipsForCurrentUser/'), p = choisirProfil(m);
+  let profil = null, enCours = null;
+  async function monProfil() {
+    if (profil?.jeton === jeton()?.valeur && profil) return profil.p;
+    const p = choisirProfil(await appel('/User/GetMembershipsForCurrentUser/'));
     if (!p) throw new Erreur('sans-destiny', MSG[1601][1]);
-    const r = await appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/?components=100,102,200,201,205,206,300,304,305,310`);
-    const brut = compacter(r, o);
-    brut.pseudo = p.bungieGlobalDisplayName ? `${p.bungieGlobalDisplayName}#${String(p.bungieGlobalDisplayNameCode ?? '').padStart(4, '0')}` : p.displayName;
-    brut.majA = Date.now();
-    brut.inconnus = await completer(brut, o);
-    oter(K.eq); brut.garde = ecrire(K.eq, brut);
-    return habiller(brut, o);
+    profil = {jeton: jeton()?.valeur, p}; return p;
   }
+  const lireProfil = async composants => { const p = await monProfil(); return appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/?components=${composants}`); };
+  /** Lit le compte et garde une copie dans ce navigateur. Renvoie le même résultat que lire(), et prévient les pages (événement d2compte:maj). */
+  const actualiser = () => enCours ??= lectureComplete().finally(() => { enCours = null; });
+  async function lectureComplete() {
+    await pret;
+    const o = await objets(), p = await monProfil(), r = await lireProfil('100,102,200,201,205,206,300,304,305,310');
+    const avant = lireLS(K.eq), emis = Date.parse(r.responseMintedTimestamp) || 0;
+    if (avant?.emis && emis && emis < avant.emis && avant.compte === p.membershipId) return habiller(avant, o); // réponse plus ancienne que la copie
+    const brut = compacter(r, o);
+    brut.compte = p.membershipId; brut.emis = emis;
+    brut.pseudo = p.bungieGlobalDisplayName ? `${p.bungieGlobalDisplayName}#${String(p.bungieGlobalDisplayNameCode ?? '').padStart(4, '0')}` : p.displayName;
+    brut.majA = Date.now(); brut.empreinte = signature(r);
+    brut.inconnus = await completer(brut, o);
+    brut.garde = ecrire(K.eq, brut); if (!brut.garde) oter(K.eq);
+    return annoncer(avant, brut, o);
+  }
+
+  /* ---- Actualisation automatique ---- */
+  const RYTHME = 30000;
+  let minuterie = null, suivi = false, dernierPassage = 0, pause = 0, ecritures = 0, connu = null;
+  const signature = r => resume(JSON.stringify([
+    [...Object.entries(r.characterEquipment?.data || {}).map(([c, v]) => [c, 'e', v.items]), ...Object.entries(r.characterInventories?.data || {}).map(([c, v]) => [c, 'i', v.items]), ['coffre', 'c', r.profileInventory?.data?.items]]
+      .map(([c, l, it]) => [c, l, (it || []).filter(i => i.itemInstanceId).map(i => i.itemInstanceId + ':' + (i.state || 0)).sort()]).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1])),
+    Object.entries(r.characterLoadouts?.data || {}).sort()]));
+  function resume(t) { let a = 0x811c9dc5, b = 5381; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) + c | 0; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
+  function comparer(a, b) {
+    if (!a || a.compte !== b.compte) return null;
+    const vus = new Set(a.items.map(i => i.id)), porte = x => JSON.stringify(x.items.filter(i => i.l === 'equipped').map(i => [i.id, i.a]).sort());
+    const doc = x => JSON.stringify(x.items.filter(i => i.l === 'equipped' && doctrine(i.h)).map(i => [i.id, i.a]).sort());
+    return {nouveaux: b.items.filter(i => !vus.has(i.id)).map(i => i.id), loadouts: JSON.stringify(a.loadouts) !== JSON.stringify(b.loadouts), doctrine: doc(a) !== doc(b), equipement: porte(a) !== porte(b)};
+  }
+  let doctrine = () => false;
+  function annoncer(avant, brut, o) {
+    doctrine = h => o.gear[h]?.[3] === 'subclass';
+    const c = habiller(brut, o), d = comparer(avant, brut); connu = brut;
+    if (d) d.nouveaux = c.items.filter(i => d.nouveaux.includes(i.instanceId));
+    window.dispatchEvent(new CustomEvent('d2compte:maj', {detail: {compte: c, changements: d}}));
+    return c;
+  }
+  const etatSuivi = (etat, message) => window.dispatchEvent(new CustomEvent('d2compte:etat', {detail: {etat, message: message || ''}}));
+  async function passage() {
+    clearTimeout(minuterie); if (!suivi) return;
+    let delai = RYTHME;
+    if (!jeton()) { suivi = false; return etatSuivi('expire'); }
+    if (document.hidden || ecritures || enCours) { minuterie = setTimeout(passage, 5000); return; }
+    const tour = async verrou => { if (!verrou) return;
+      const commun = lireLS(K.eq);
+      if (!commun?.empreinte || Date.now() - commun.majA > 180000) await actualiser();
+      else {
+        const r = await lireProfil('102,201,205,206');
+        let change = signature(r) !== commun.empreinte;
+        if (!change) { // les fragments et aspects ne se voient que sur la doctrine portée
+          const p = await monProfil(), portes = commun.items.filter(i => i.l === 'equipped' && doctrine(i.h)).slice(0, 3);
+          const l = await Promise.all(portes.map(i => appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/Item/${i.id}/?components=305`).then(x => {
+            const h = x.sockets?.data?.sockets?.filter(k => k.plugHash && k.isVisible !== false && connaitPlug(k.plugHash)).map(k => k.plugHash); return h && JSON.stringify(h) !== JSON.stringify(i.a || []); })));
+          change = l.some(Boolean);
+        }
+        if (change && !ecritures) await actualiser();
+      }
+      pause = 0; dernierPassage = Date.now(); etatSuivi('ok');
+    };
+    try { await (navigator.locks ? navigator.locks.request('d2fm.suivi', {ifAvailable: true}, tour) : tour(true)); }
+    catch (e) { if (e.code === 'expire') { suivi = false; return etatSuivi('expire', e.message); } pause = Math.min(Math.max(pause * 2, 60000), 600000); delai = pause; etatSuivi('erreur', e.message); }
+    minuterie = setTimeout(passage, delai);
+  }
+  let connaitPlug = () => true;
+  /** Démarre seul sur chaque page dès qu'une connexion est active. */
+  async function suivre() { await pret; if (suivi || !jeton() || !enLigne()) return; const o = await objets(); connaitPlug = h => !!o.plugs[h]; doctrine = h => o.gear[h]?.[3] === 'subclass'; suivi = true; passage(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && suivi && Date.now() - dernierPassage > RYTHME && !pause) passage(); });
+  window.addEventListener('storage', async e => { // un autre onglet vient d'actualiser, de se connecter ou de se déconnecter
+    if (e.key === K.eq && e.newValue) { const b = lireLS(K.eq); if (b && b.majA !== connu?.majA) annoncer(connu, b, await objets()); }
+    if (e.key === K.jeton && e.newValue) suivre();
+  });
+
+  /* ---- Écriture : seulement sur demande de la personne ---- */
+  let file = Promise.resolve();
+  /** Une action à la fois, avec l'écart minimal demandé par Bungie. */
+  function action(chemin, corps, ecart) {
+    const suite = file.then(async () => {
+      ecritures++;
+      try { const p = await monProfil(); return await appel('/Destiny2/Actions/' + chemin + '/', {...corps, membershipType: p.membershipType}); }
+      finally { await attendre(ecart); ecritures--; }
+    });
+    file = suite.catch(() => {}); return suite;
+  }
+  const peutEcrire = () => !!jeton() && !lireLS(K.lecture);
+  const ecriture = {
+    transferer: ({instanceId, hash, characterId, versCoffre}) => action('Items/TransferItem', {itemReferenceHash: hash, stackSize: 1, transferToVault: !!versCoffre, itemId: instanceId, characterId}, 150),
+    recupererCourrier: ({instanceId, hash, characterId}) => action('Items/PullFromPostmaster', {itemReferenceHash: hash, stackSize: 1, itemId: instanceId, characterId}, 150),
+    async equiper(characterId, ids) {
+      const r = await action('Items/EquipItems', {itemIds: ids, characterId}, 150), m = new Map((r?.equipResults || []).map(x => [String(x.itemInstanceId), x.equipStatus]));
+      return ids.map(id => { const c = m.get(String(id)); return {instanceId: id, ok: c === 1, message: c === 1 ? '' : c === undefined ? 'Cet objet n’est pas sur ce personnage.' : erreurBungie(c, 'code ' + c, true).message}; });
+    },
+    insererPlug: ({instanceId, characterId, socketIndex, plugHash}) => action('Items/InsertSocketPlugFree', {plug: {socketIndex, socketArrayType: 0, plugItemHash: plugHash}, itemId: instanceId, characterId}, 550),
+    equiperLoadout: (characterId, index) => action('Loadouts/EquipLoadout', {loadoutIndex: index, characterId}, 1050),
+    enregistrerLoadout: async (characterId, index, i) => action('Loadouts/SnapshotLoadout', {...identite(i), loadoutIndex: index, characterId}, 1050),
+    renommerLoadout: async (characterId, index, i) => action('Loadouts/UpdateLoadoutIdentifiers', {...identite(i), loadoutIndex: index, characterId}, 1050),
+    viderLoadout: (characterId, index) => action('Loadouts/ClearLoadout', {loadoutIndex: index, characterId}, 1050),
+  };
+  function identite({nameHash, iconHash, colorHash} = {}) {
+    if (![nameHash, iconHash, colorHash].every(Number.isInteger)) throw new Erreur('identite', 'Choisis un nom, une icône et une couleur pour ce loadout.');
+    return {nameHash, iconHash, colorHash};
+  }
+  /** Noms, icônes et couleurs que le jeu propose pour un loadout. */
+  async function identites() { const o = await objets(), l = m => Object.entries(m); return {
+    noms: l(o.loadoutNames).map(([h, nom]) => ({hash: +h, nom})), icones: l(o.loadoutIcons).map(([h, i]) => ({hash: +h, icon: ICONES + i})), couleurs: l(o.loadoutColors).map(([h, i]) => ({hash: +h, icon: ICONES + i}))}; }
+
+  const fiches = new Map();
+  const fiche = h => { if (!fiches.has(h)) fiches.set(h, appel(`/Destiny2/Manifest/DestinyInventoryItemDefinition/${h}/`).catch(e => { fiches.delete(h); throw e; })); return fiches.get(h); };
+  /** Lecture fraîche des chasses : {instanceId: [{index, plugHash, visible, actif, vide, choix:[hash]}]}. choix = ce qui est débloqué et connu de l'app ; vide = hash qui vide la chasse. */
+  async function chasses(ids) {
+    const o = await objets(), p = await monProfil(), base = await lireProfil('205,305'), res = {};
+    const perso = base.characterPlugSets?.data || {}, commun = base.profilePlugSets?.data?.plugs || {};
+    await Promise.all(ids.map(async id => {
+      const r = await appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/Item/${id}/?components=305,307,310`), h = r.item?.data?.itemHash; if (!h) throw new Erreur('absent', MSG[1623][1]);
+      const def = (await fiche(h)).sockets?.socketEntries || [], propre = r.reusablePlugs?.data?.plugs || {}, c = r.characterId && r.characterId !== '0' ? [perso[r.characterId]] : Object.values(perso);
+      res[id] = (r.sockets?.data?.sockets || []).map((k, i) => {
+        const e = def[i] || {}, vide = o.plugs[e.singleInitialItemHash]?.[3] === 'vide' ? e.singleInitialItemHash : null;
+        const l = [...(propre[i] || []), ...(e.reusablePlugSetHash ? [...(commun[e.reusablePlugSetHash] || []), ...c.flatMap(x => x?.plugs?.[e.reusablePlugSetHash] || [])] : [])];
+        return {index: i, plugHash: k.plugHash || null, visible: k.isVisible !== false, actif: k.isEnabled !== false, vide, choix: [...new Set(l.filter(x => x.canInsert && o.plugs[x.plugItemHash] && o.plugs[x.plugItemHash][3] !== 'vide').map(x => x.plugItemHash))]};
+      });
+    }));
+    return res;
+  }
+
   /** Dernière copie enregistrée, même sans connexion active. null si le compte n'a jamais été lu. */
-  async function lire() { const b = lireLS(K.eq); return b ? habiller(b, await objets()) : null; }
+  async function lire() { const b = lireLS(K.eq); connu = b; return b ? habiller(b, await objets()) : null; }
 
   function compacter(r, o) {
     const ic = r.itemComponents || {}, inst = ic.instances?.data || {}, soc = ic.sockets?.data || {}, reu = ic.reusablePlugs?.data || {}, sta = ic.stats?.data || {};
@@ -127,6 +277,7 @@ window.D2Compte = (() => {
       if (i.state) x.s = i.state;
       const s = (soc[id]?.sockets || []).filter(k => k.plugHash && k.isVisible !== false).map(k => k.plugHash);
       if (s.length) x.a = s.filter(h => o.plugs[h]);
+      if (s.length && empl !== 'subclass') x.a = x.a.filter(h => o.plugs[h][3] !== 'vide');
       if (ARMES.includes(empl) && reu[id]?.plugs) {
         const opt = [...new Set(Object.values(reu[id].plugs).flat().map(k => k.plugItemHash))].filter(h => o.plugs[h]?.[3] === 'perk' && !x.a?.includes(h));
         if (opt.length) x.o = opt;
@@ -139,7 +290,7 @@ window.D2Compte = (() => {
     add(r.profileInventory?.data?.items, 'vault');
     const persos = Object.values(r.characters.data).sort((a, b) => String(b.dateLastPlayed).localeCompare(String(a.dateLastPlayed)))
       .map(c => ({id: c.characterId, classType: c.classType, light: c.light, embleme: c.emblemBackgroundPath || '', stats: Object.fromEntries(Object.entries(c.stats || {}).filter(([h]) => o.armorStats[h]))}));
-    const loadouts = Object.entries(r.characterLoadouts?.data || {}).flatMap(([c, v]) => (v.loadouts || []).map((l, i) => ({c, i, n: l.nameHash, it: (l.items || []).filter(k => k.itemInstanceId && k.itemInstanceId !== '0').map(k => [k.itemInstanceId, (k.plugItemHashes || []).filter(h => h && h !== VIDE)])})).filter(l => l.it.length));
+    const loadouts = Object.entries(r.characterLoadouts?.data || {}).flatMap(([c, v]) => (v.loadouts || []).map((l, i) => ({c, i, n: l.nameHash, it: (l.items || []).filter(k => k.itemInstanceId && k.itemInstanceId !== '0').map(k => [k.itemInstanceId, (k.plugItemHashes || []).filter(h => h && h !== VIDE)]), ...(l.iconHash && {ic: l.iconHash, co: l.colorHash})})));
     return {items, persos, loadouts, coffreLu: !!r.profileInventory?.data, definitions: {}};
   }
   /** Objets plus récents que data/objets.json : leur fiche est demandée à Bungie, 40 au plus. */
@@ -155,7 +306,7 @@ window.D2Compte = (() => {
   function habiller(b, o) {
     const nom = d => ({fr: d[0], en: d[1] || d[0]});
     const plug = h => { const d = o.plugs[h]; return d && {hash: h, name: nom(d), icon: d[2] ? ICONES + d[2] : null, kind: d[3], base: d[4] || h}; };
-    const plugs = l => (l || []).map(plug).filter(Boolean);
+    const plugs = l => (l || []).map(plug).filter(p => p && p.kind !== 'vide');
     const classe = Object.fromEntries(b.persos.map(p => [p.id, p.classType]));
     const items = b.items.map(i => {
       const d = o.gear[i.h] || b.definitions[i.h];
@@ -166,7 +317,7 @@ window.D2Compte = (() => {
     const par = new Map(items.map(i => [i.instanceId, i]));
     const ref = x => x && {hash: x.hash, name: x.name};
     const loadouts = b.loadouts.map(l => {
-      const r = {id: `jeu-${l.c}-${l.i}`, source: 'jeu', index: l.i, characterId: l.c, classType: classe[l.c], name: o.loadoutNames[l.n] || `Emplacement ${l.i + 1}`, activity: 'Toutes activités', mode: 'pve', notes: '', manquants: 0,
+      const r = {id: `jeu-${l.c}-${l.i}`, source: 'jeu', index: l.i, characterId: l.c, classType: classe[l.c], name: (l.it.length && o.loadoutNames[l.n]) || `Emplacement ${l.i + 1}`, vide: !l.it.length, nameHash: o.loadoutNames[l.n] ? l.n : null, iconHash: o.loadoutIcons[l.ic] ? l.ic : null, colorHash: o.loadoutColors[l.co] ? l.co : null, icon: o.loadoutIcons[l.ic] ? ICONES + o.loadoutIcons[l.ic] : null, color: o.loadoutColors[l.co] ? ICONES + o.loadoutColors[l.co] : null, activity: 'Toutes activités', mode: 'pve', notes: '', manquants: 0,
         subclass: {element: null, super: null, aspects: [], fragments: []}, weapons: {kinetic: null, energy: null, power: null}, armor: {}, mods: {}};
       for (const k of ARMURE) { r.armor[k] = null; r.mods[k] = []; }
       for (const [id, hs] of l.it) {
@@ -184,5 +335,8 @@ window.D2Compte = (() => {
   }
   /** Hash à donner à evaluer() de app/rolls/verdict.js : attributs actifs et options, versions améliorées ramenées à la version normale. */
   const attributsPourVerdict = arme => [...new Set([...arme.plugs, ...arme.options].filter(p => p.kind === 'perk').flatMap(p => [p.hash, p.base]))];
-  return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, Erreur};
+  suivre().catch(() => {});
+  return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, identites, chasses, Erreur};
 })();
+/* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
+document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js', document.currentScript.src).href}));
