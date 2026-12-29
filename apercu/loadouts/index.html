@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Loadouts Destiny 2</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="Gestionnaire de loadouts pour Destiny 2, en français. On y voit les loadouts du jeu, les siens et des builds recommandés, par classe ; on les modifie par icônes et on les envoie dans le jeu. Interface sombre inspirée de l'écran de personnage du jeu. Aussi appelé : build manager, équipements, loadout manager.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../common/base.css?v=be132169">
+<link rel="stylesheet" href="data/icones.css?v=920caf43">
+<link rel="stylesheet" href="data/armures.css?v=b443680e">
+<style>
+button{border-radius:0;cursor:pointer}input,select,textarea{width:100%;background-color:#0a1116;border:1px solid var(--line);border-radius:0;padding:8px 10px}
+textarea{min-height:80px;resize:vertical}::placeholder{color:var(--mut);opacity:1}
+.top,.barre,.sect{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.top,.sect{justify-content:space-between}
+#etat{font-size:15px;margin:12px 0 0;color:var(--mut)}#etat:empty{display:none}.gris{color:var(--mut);margin:0}.nb{margin:0 0 14px;color:var(--mut)}
+main{padding-block:30px 100px;display:grid;gap:56px;grid-template-columns:minmax(0,1fr)}
+.sect{margin-bottom:18px}.sect h2{font-size:28px}.sect p{margin:0;color:var(--mut);flex-basis:100%}
+.tuiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));list-style:none;margin:0;padding:0}
+.tuiles li{display:flex;min-width:0}.tuile{flex:1;min-width:0;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:16px;align-items:center;text-align:left;padding:14px 16px;min-height:92px;--t:52px;background:linear-gradient(90deg,color-mix(in srgb,var(--el,#567) 24%,var(--panel)),var(--panel) 75%);border:1px solid transparent;color:inherit;font-weight:400}
+.tuile:hover{border-color:#fff}.eqv{flex:none;background:var(--panel);border:1px solid transparent;border-left-color:var(--line);color:inherit;font-size:16px;font-weight:600;padding:0 16px}.eqv:hover{border-color:#fff}.eqv:disabled{opacity:.6}.somme{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 16px;margin:0;--t:28px}.somme div{display:flex;gap:8px;align-items:center}.somme dt{line-height:0}.somme dd{margin:0;font-weight:600;font-size:18px}.somme dd small{display:block;font-size:15px;font-weight:400;color:var(--mut)}.aide{padding:14px 16px;background:#ffffff14}.tuile b:not(.d-nt){display:block;font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.tuile small{color:var(--mut);font-size:16px;line-height:1.35;display:block;margin-top:3px}.tuile .d-nt{margin-right:6px;font-size:17px}.tuile .exs{display:flex;gap:6px;align-items:center;--t:44px}
+.tuile.vide{background:none;border:1px dashed #ffffff59;grid-template-columns:52px minmax(0,1fr);font-size:18px}.num{width:52px;height:52px;display:grid;place-items:center;font-size:20px;font-weight:700;border:1px dashed var(--line)}
+.tuile .num-s{position:absolute}.ordre{display:grid}.ordre button{border:1px solid var(--line);background:var(--panel);padding:0 12px;min-height:36px;color:inherit}
+.note{border:1px solid var(--line);background:var(--panel);padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.note p{margin:0;max-width:70ch}
+.pas{opacity:.35;line-height:0}.filtre{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}.intro{display:grid;gap:14px;max-width:75ch}.intro p{margin:0}.idee{font-size:20px;line-height:1.45}.puces{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0}.puces li{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 16px 6px 7px;background:var(--panel2);font-weight:600}.puces li:not(:has(.d-nt)){padding-left:14px}
+.vise{list-style:none;margin:0;padding:0;display:grid;gap:10px;--t:32px}.vise li{display:flex;gap:12px;align-items:center;font-weight:600}.tuile .im{line-height:0;border:2px solid var(--exo-fond);--t:48px}.tuile .d-niv{text-align:right}
+
+#e-name{font-size:clamp(20px,3vw,30px);font-weight:700;background:#0a1116aa;max-width:560px}
+.choix{display:flex;flex-wrap:wrap;gap:8px}.choix select{width:auto;min-width:170px}
+.fiche{display:grid;gap:20px}.ret{min-height:44px}.lien{justify-self:start;background:none;border:0;padding:0;color:var(--act);font-weight:600}.lien:hover{text-decoration:underline}
+.fiche .d-haut>:first-child{--t:88px}.fiche .d-haut h1{overflow-wrap:anywhere}.actions{display:grid;gap:12px}.actions p{margin:0}
+.menu{position:relative}.menu>summary{list-style:none;cursor:pointer}.menu>summary::-webkit-details-marker{display:none}.menu>div{position:absolute;z-index:98;right:0;top:calc(100% + 6px);min-width:240px;display:grid;background:#22303a;border:1px solid var(--line);box-shadow:0 8px 28px #000a}.menu button{background:none;border:0;color:inherit;text-align:left;padding:10px 16px;min-height:46px;font-weight:600}.menu button:hover{background:#ffffff1f}.menu .no{color:var(--bad)}
+.trois{display:grid;gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.trois>*{height:100%}.trois h2{font-size:22px;margin:0 0 18px}.trois h3{color:var(--mut)}.trois h3 small{font-weight:400;font-size:15px}.hs{margin-top:26px!important}
+.trois .d-icones{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cel{hyphens:auto;background:none;border:0;padding:0;color:inherit;font-weight:400;min-height:0;font-size:15px;line-height:1.25}.cel>span:last-child{overflow-wrap:anywhere}
+.cel .q{display:block;line-height:0;border:2px solid #ffffff80;background:#0a1116}.cel .q d-ico{--t:52px}.cel.nu .q{border-color:transparent;background:none}.cel.exo .q{border-color:var(--exo-fond)}
+.cel.libre .q,.mi.libre,.lig-o.libre .q{border:1px dashed #ffffff80;background:none;display:grid;place-items:center;color:var(--mut);font-size:22px;line-height:1}.cel.libre .q{width:56px;height:56px}.cel.libre{color:var(--mut)}
+button.cel:hover .q,button.mi:hover,button.lig-o:hover .q{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}.cel:not([data-s]){cursor:default}
+.lig-o{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;text-align:left;background:none;border:0;padding:0;color:inherit;font-weight:400;min-height:56px;width:100%}.d-bloc>.lig-o+.lig-o{margin-top:16px}
+.lig-o .q{line-height:0;border:2px solid #ffffff80;background:#0a1116;width:56px;height:56px}.lig-o .q d-ico{--t:52px}.lig-o.exo .q{border-color:var(--exo-fond)}.lig-o.exo b{color:var(--exo)}
+.lig-o b{font-size:17px;font-weight:600;line-height:1.3;display:block;overflow-wrap:anywhere}.lig-o small{color:var(--mut);font-size:15px;display:block;line-height:1.35}.lig-o small.mq{color:var(--act)}.lig-o .el{width:16px;height:16px;margin-right:5px;vertical-align:-2px}.d-coin{z-index:1}
+.piece+.piece{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.mis{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 70px;align-items:center}.mis:empty{display:none}.mi{width:44px;height:44px;min-height:44px;padding:0;border:1px solid #ffffff59;background:#0a1116;line-height:0;color:inherit}.mi d-ico{--t:42px}
+.en{color:var(--mut);font-size:15px}.en.trop{color:var(--bad);font-weight:600}.ens{margin:18px 0 0}.nu-b{background:none;border:0;padding:0;color:inherit;font-weight:600;min-height:0;text-align:left;text-decoration:underline dotted #ffffff80;text-underline-offset:4px}
+.plis{display:grid;gap:8px}.plis:not(:has(details)){display:none}.d-icones.art{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.d-pan>*:not(header){margin-top:0}.d-pan h3{margin:26px 0 10px;font-size:18px}.d-pan .sug{margin-bottom:8px}.d-pan .d-plus{margin-top:16px}.d-pan .lien{margin-top:14px;display:block;min-height:44px}.tetep{--t:60px;grid-template-columns:60px minmax(0,1fr)!important;border:0!important}
+@media(max-width:1000px){.trois{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.menu{position:static}.barre:has(>.menu){position:relative}.menu>div{left:0;right:auto;min-width:min(280px,100%)}.trois .d-icones{gap:12px 4px}.choix{display:grid;grid-template-columns:1fr 1fr}.choix select{min-width:0}.choix #e-act{grid-column:1/-1;width:100%!important}.tuile{gap:12px;padding:12px}}
+.sts{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}.st{display:grid;grid-template-columns:32px minmax(0,1fr) 74px;gap:4px 12px;align-items:center;background:var(--panel2);padding:12px 16px;--t:32px}.st button{background:none;border:0;padding:0;color:inherit;text-align:left;font-size:18px;font-weight:600;min-height:44px}.st .v{font-size:22px;font-weight:700;text-align:right}.st input{padding:6px;text-align:right;font-weight:700}.st small{grid-column:1/-1;color:var(--mut);font-size:15px}
+details.d-plus{background:var(--panel2)}details.d-plus>ul{margin:0;padding:4px 24px 24px 44px;max-width:80ch;display:grid;gap:8px}.expl{display:grid;gap:20px;max-width:85ch}.expl div{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;--t:40px}.expl p{margin:2px 0 0;white-space:pre-line;color:var(--mut)}
+.alertes{margin:0;padding:12px 14px 12px 32px;border:1px solid var(--exo);color:var(--exo)}.err{color:var(--bad);margin:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#14242c;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100vw - 32px);z-index:99}#toast[hidden]{display:none}#toast button{background:#14242c;color:var(--ink)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);width:min(760px,calc(100vw - 24px));padding:24px;max-height:calc(100dvh - 32px)}dialog::backdrop{background:#000c}dialog h2{overflow-wrap:anywhere}
+#io textarea{min-height:200px;margin:12px 0;font-size:14px}.ptop{display:flex;gap:10px;align-items:start;justify-content:space-between}
+#pick[open]{display:flex;flex-direction:column;gap:12px}#pick-l{overflow-y:auto;display:grid;gap:10px;flex:1;min-height:120px;align-content:start;grid-auto-rows:max-content}
+.slot{--t:48px;border:1px solid var(--line);color:inherit;display:grid;grid-template-columns:var(--t) minmax(0,1fr);gap:10px 14px;align-items:start;text-align:left;padding:14px;background:var(--panel2);width:100%;font-weight:400}.slot:hover{border-color:#fff}.slot .txt{align-self:center}.slot small{display:block;color:var(--mut);font-size:15px;line-height:1.3}.slot b{font-size:18px;font-weight:600;line-height:1.25;display:block}.slot.exo b{color:var(--exo)}.slot d-ico{--t:inherit}.slot p{grid-column:1/-1;margin:0;line-height:1.5;white-space:pre-line}.slot[aria-pressed=true]{border-color:var(--act)}
+.fav{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.fav[hidden]{display:none}.fav input{flex:none;width:20px;min-height:20px;height:20px;accent-color:var(--act)}
+.vide-t{color:var(--mut);margin:0}
+.libres{margin-top:12px;padding:16px;border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;justify-content:space-between}.libres b{font-size:18px;font-weight:600}.libres small{display:block;font-size:16px;color:var(--mut)}.libres .barre button{width:48px;min-height:48px;padding:0;background:var(--panel2);border:1px solid var(--line);color:inherit;font-size:18px;font-weight:600}.libres .barre button:hover{border-color:#fff}
+.elts{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.elts button{display:grid;justify-items:center;gap:8px;padding:12px 6px;background:var(--panel2);border:1px solid var(--line);color:inherit;--t:56px}.elts button:hover{border-color:#fff}
+.emps{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}.emps .seul{grid-column:1/-1;min-height:48px}.emps button{text-align:left;padding:8px 12px;background:var(--panel2);border:1px solid var(--line);color:inherit;font-weight:400;min-height:62px;line-height:1.3;overflow-wrap:anywhere}.emps button b{display:block}.emps button small{color:var(--mut);font-size:15px}.emps button[aria-pressed=true]{border-color:#fff;background:#ffffff2e;box-shadow:inset 0 0 0 1px #fff}
+.plan{list-style:none;margin:0;padding:0;display:grid}.plan li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-weight:600;--t:48px}.plan small{display:block;color:var(--mut);font-size:15px;font-weight:400}.plan select{width:auto;max-width:230px;font-size:15px}.plan .non small{color:var(--exo)}
+@media(max-width:560px){.plan select{grid-column:2/-1;max-width:none;width:100%}}
+#app-c{display:grid;gap:26px;margin-top:20px}#app-c h3,#new-c h3{font-size:19px;margin:0 0 12px}#app-c p{margin:0}.bas{display:grid;gap:12px}.prog{height:10px;background:#0a1116}.prog i{display:block;height:100%;background:var(--ink);transition:width .2s}
+.bas{position:sticky;bottom:-24px;background:#17222a;padding:14px 0 24px;margin-bottom:-24px;border-top:1px solid var(--line)}
+.sug,.mx{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;text-align:left;width:100%;padding:10px;font-weight:400;line-height:1.35;--t:44px}.sug{border:0;background:#ffffff14;color:inherit}.sug:hover{background:#ffffff2b}.sug b,.mx b{display:block;font-weight:600;font-size:17px}.sug small,.mx small{display:block;font-size:15px;color:var(--mut)}
+.mx{padding:10px 0;border-top:1px solid var(--line)}.mx .oui{color:var(--moyen)}.mx .non{color:var(--ok)}
+.idt{display:grid;gap:18px}.idt label{max-width:340px}.idt fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.idt legend{padding:0;margin-bottom:8px}.idt fieldset button{width:48px;height:48px;padding:4px;background:#0a1116;border:2px solid transparent;color:inherit}.idt img{width:100%;height:100%;display:block}.idt [aria-pressed=true]{border-color:#fff}
+.drop .d-plus>ul{margin:0;padding:0 14px;display:block;max-width:none}.drop{background:#22303a;padding:14px;margin-top:12px}.drop .mx{grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding:0;border:0}.drop ul{list-style:none;margin:12px 0 0;padding:0}.drop li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}.drop li>span{flex:1 1 260px;min-width:0}.drop li small{display:block;font-size:15px;color:var(--mut)}.drop li b{font-size:17px;font-weight:600}
+</style></head><body>
+<nav class="d-nav" data-page="loadouts"></nav><script src="../common/d2.js?v=14e43446"></script><script src="../compte/bungie.js?v=4480cf0b"></script><script src="appliquer.js?v=debb17a0"></script><script src="partage.js?v=db5385e2"></script><script src="../builds/remplacer.js?v=60b41937"></script><script src="../rolls/verdict.js?v=be57ec0c"></script><script src="suggerer.js?v=8bf71ee7"></script>
+<main id="main" class="large"></main>
+<div id="toast" role="status" hidden><span id="toast-t"></span><button id="toast-b">Annuler</button></div>
+<dialog id="new" aria-labelledby="new-h"><div class="ptop"><h2 id="new-h">Nouveau loadout</h2><button class="d-btn" data-ferme>Fermer</button></div><div id="new-c" style="display:grid;gap:28px;margin-top:20px"></div></dialog>
+<dialog id="app" aria-labelledby="app-h"><div class="ptop"><h2 id="app-h"></h2><button class="d-btn" id="app-x">Fermer</button></div><div id="app-c"></div></dialog>
+<dialog id="io"><h2>Importer / exporter</h2><p>Copie ce texte pour garder une sauvegarde, ou colle ici un loadout ou un build puis choisis Importer. L’import ajoute, il ne remplace rien.</p>
+<textarea id="io-t" aria-label="Loadouts au format JSON" spellcheck="false"></textarea><p id="io-e" class="err" role="alert"></p>
+<div class="barre"><button id="io-in" class="d-btn go">Importer</button><button class="d-btn" id="io-copy">Copier</button><button class="d-btn" id="io-x">Fermer</button></div></dialog>
+<dialog id="pick" aria-labelledby="pick-h"><div class="ptop"><h2 id="pick-h"></h2><button class="d-btn" id="pick-x">Fermer</button></div><p id="pick-n" style="margin:0;color:var(--mut)"></p>
+<input id="pick-q" type="search" placeholder="Chercher un nom ou un effet" aria-label="Chercher dans la liste"><label class="fav" id="pick-ml" hidden><input type="checkbox" id="pick-m">Seulement ce que je possède</label><div id="pick-l"></div></dialog>
+
+<footer class="large" style="color:var(--mut);font-size:15px;padding-bottom:40px"><p>Noms, icônes et explications : base officielle de Bungie.net, <span id="ver"></span>. Bonus de stats au-delà de 100 : <a href="https://www.pcgamer.com/games/fps/destiny-2-armour-3-0-stats-archetypes">PC Gamer</a> et <a href="https://shatteredvault.com/kb/armour-buildcrafting/">Shattered Vault</a>.</p><p data-credits>Projet de fan, sans lien avec Bungie. Images © Bungie.</p></footer>
+<datalist id="dl-act"></datalist>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CL=['Titan','Chasseur','Arcaniste'];
+const EL={arc:'Cryo-électrique',solar:'Solaire',void:'Abyssal',stasis:'Stase',strand:'Filobscur',prismatic:'Prismatique'},EA={...EL,kinetic:'Cinétique'};
+const W={kinetic:'Arme cinétique',energy:'Arme énergétique',power:'Arme lourde'};
+const A={helmet:'Casque',arms:'Gantelets',chest:'Torse',legs:'Jambes',classItem:'Objet de classe'};
+const AB={classAbility:['classAbilities','Compétence de classe'],jump:['jumps','Saut'],melee:['melees','Mêlée'],grenade:['grenades','Grenade']};
+const ACT=['Raid','Donjon','Nuit noire','GM','Panthéon','Portail','Monde ouvert','Toutes activités'];
+/* Seuils au-delà de 100 : PC Gamer et Shattered Vault, valeurs PvE concordantes */
+const PLUS={weapons:'Au-delà de 100 : jusqu’à +15 % de dégâts d’armes contre les boss (+10 % pour les armes lourdes) à 200.',health:'Au-delà de 100 : jusqu’à 20 points de bouclier en plus contre les combattants à 200.',class:'Au-delà de 100 : utiliser ta compétence de classe donne un surbouclier, jusqu’à 40 points à 200.',grenade:'Au-delà de 100 : jusqu’à +65 % de dégâts de grenade à 200.',super:'Au-delà de 100 : jusqu’à +45 % de dégâts de Super à 200.',melee:'Au-delà de 100 : jusqu’à +30 % de dégâts de mêlée à 200.'};
+const emb=(e,c)=>D2.doctrine(e,c);const ih=h=>(G[h]||WP[h])?.ico||h;const ico=h=>h?D2.icone(ih(h)):'<span class="rien"></span>';
+const key=t=>String(t||'').replace(/[\u00a0\u202f]/g,' ').replace(/’/g,"'").trim().toLowerCase();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const mots=t=>D2.mots?D2.mots(t):esc(t);
+const nid=()=>'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+
+let noms=new Set(),nomsC=new Set(),compte=null,jeu=[],mien=null,D=null,G={},WP={},AW=[],BU=[],ranger=false,qm='',memes=new Map();
+let L={},dirty=[],gone=[],db=null,uid=null,col='',state={cls:0,sel:null},undo=null,tt,etat='';
+/* Stockage : copie locale toujours, base privée du compte Claude quand elle est disponible */
+const LS='d2fm.loadouts';
+const readLS=()=>{try{const d=JSON.parse(localStorage.getItem(LS)||'{}');L=d.items||{};dirty=d.dirty||[];gone=d.gone||[]}catch{}};
+const saveLS=()=>{try{localStorage.setItem(LS,JSON.stringify({items:L,dirty,gone}));return true}catch{return false}};
+const say=t=>{etat=t;if($('etat'))$('etat').textContent=t};
+let flushing=null,again=false;
+function flush(){if(!db)return;if(flushing){again=true;return flushing}
+ flushing=(async()=>{do{again=false;
+  for(const id of [...gone]){await db.doc(col+'/'+id).delete();gone=gone.filter(x=>x!==id)}
+  for(const id of [...dirty]){if(!L[id]){dirty=dirty.filter(x=>x!==id);continue}const j=JSON.stringify(L[id]);await db.doc(col+'/'+id).set(JSON.parse(j));if(JSON.stringify(L[id])===j)dirty=dirty.filter(x=>x!==id);else again=true}
+  saveLS()}while(again);say('Sauvegardés dans ton espace privé, sur tous tes appareils.')})()
+ .catch(()=>say('Sauvegardés sur cet appareil. La synchronisation reprendra au prochain changement.')).finally(()=>flushing=null);return flushing}
+function put(l){l.updatedAt=Date.now();L[l.id]=l;gone=gone.filter(x=>x!==l.id);if(!dirty.includes(l.id))dirty.push(l.id)}
+const synchro=()=>{try{const e=window.D2Synchro?.etat?.();return e?.actif&&!e.autre?e:null}catch{return null}};
+const ici=()=>{const e=synchro();return e?e.erreur||'Synchronisés entre tes appareils.':'Sauvegardés sur cet appareil.'};
+/* La liste a changé ailleurs (autre appareil, autre onglet) : elle est relue tout de suite, et redessinée dès que rien n'est en cours */
+let aVoir=false;const occupeP=()=>AP?.cours||document.querySelector('dialog[open],.d-pan[open]')||document.activeElement?.closest?.('#main input,#main textarea,#main select');
+function redessine(){if(!aVoir||occupeP())return;aVoir=false;const id=state.sel;if(id&&!get(id)){show(null);toast('Ce loadout a été supprimé sur un autre appareil.')}else vue();if(!db)say(ici())}
+function relisListe(){const a=JSON.stringify(L);readLS();for(const i in L)L[i]=norm(L[i])||L[i];if(JSON.stringify(L)===a)return;aVoir=true;redessine()}
+addEventListener('d2synchro:maj',e=>{if(e.detail?.cles?.includes(LS))relisListe()});addEventListener('storage',e=>{if(e.key===LS&&e.newValue)relisListe()});addEventListener('d2synchro:etat',()=>{if(!db)say(ici())});
+document.addEventListener('focusout',()=>setTimeout(redessine));document.addEventListener('close',()=>setTimeout(redessine),true);
+function commit(){const ok=saveLS();if(db)flush();else say(ok?ici():'Attention : ce navigateur bloque l’enregistrement. Exporte tes loadouts pour les garder.')}
+
+async function connect(){try{
+ const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=u&&await u.id?.();
+ if(!d||!id){say(ici());return}
+ col='data/users/'+id;uid=id;db=d;await flush();
+ db.collection(col).onSnapshot(s=>{if(s.metadata?.fromCache)return;const n={};s.docs.forEach(x=>{const v=norm(x.data());if(v){v.id=x.id;n[x.id]=v}});
+  dirty.forEach(i=>{if(L[i])n[i]=L[i]});gone.forEach(i=>delete n[i]);if(JSON.stringify(n)!==JSON.stringify(L)){L=n;saveLS();if(!document.activeElement?.closest?.('#main input,#main textarea'))vue()}
+  if(!dirty.length)say('Sauvegardés dans ton espace privé, sur tous tes appareils.')},()=>say('Sauvegardés sur cet appareil. Synchronisation indisponible.'));
+}catch{say(ici())}}
+/* Données officielles */
+const inf=o=>o&&(G[o.hash]||WP[o.hash])||null;
+const nm=o=>o?(inf(o)?.fr||o.name?.fr||o.name?.en||''):'';
+const mk=h=>{const i=G[h]||WP[h];return{hash:+h,name:{fr:i.fr||null,en:i.en||null}}};
+const isExo=o=>!!inf(o)?.exo;
+const doc=l=>D?.doctrines[l.classType]?.[l.subclass.element]||{};
+const armorOpts=(c,k)=>D?[...D.exotiques.filter(h=>G[h].cls===c&&G[h].slot===k),...D.ensembles.map(s=>s.items[c]?.[k]).filter(Boolean)]:[];
+const artOf=o=>D?.artefacts.find(a=>a.hash===o?.hash);
+const artOpts=(a,i)=>a?(i<2?a.tiers[0]:i<5?[...a.tiers[1],...a.tiers[0]]:[...a.tiers[2],...a.tiers[1],...a.tiers[0]]):[];
+const pal=(a,o)=>a&&o?a.tiers.findIndex(t=>t.includes(o.hash))+1:0;
+/* Retrouve un objet par hash, sinon par nom, parmi les choix permis par le jeu */
+function fit(o,list){if(!o)return null;if(!D)return o;const f=list.find(h=>h===o.hash);if(f)return{...mk(f),...(o.instanceId?{instanceId:o.instanceId}:{})};const n=[key(o.name?.fr),key(o.name?.en)].filter(Boolean),g=list.find(h=>{const i=G[h]||WP[h];return n.includes(key(i.fr))||n.includes(key(i.en))});return g?mk(g):null}
+const obj=v=>{if(!v)return null;if(typeof v==='string')v={name:v};const n=typeof v.name==='string'?{fr:null,en:v.name}:{fr:v.name?.fr||null,en:v.name?.en||null};return n.fr||n.en||v.hash?{hash:v.hash??null,name:n,...(typeof v.instanceId==='string'?{instanceId:v.instanceId}:{})}:null};
+const arr=v=>(Array.isArray(v)?v:[]).map(obj).filter(Boolean);
+/* Range les mods : 1 général, 3 propres à la pièce, 1 ajustement */
+function split(l,k){const r={g:null,s:[],t:null};for(const o of l.mods[k]||[]){if(D?.mods.general.includes(o.hash)){r.g??=o}else if(D?.ajustements.includes(o.hash)){r.t??=o}else if(r.s.length<3)r.s.push(o)}return r}
+const join=r=>[r.g,...r.s,r.t].filter(Boolean);
+/* Ne garde que ce que le jeu autorise ; la liste « perdus » dit ce qui a été retiré */
+function legal(l,lost=[]){if(!D)return l;const s=l.subclass,d=doc(l),keep=(o,li)=>{const r=fit(o,li);if(o&&!r)lost.push(nm(o)||'un objet');return r};
+ const many=(a,li,max)=>{const r=[];for(const o of a){const f=keep(o,li);if(f&&!r.some(x=>x.hash===f.hash)&&r.length<max)r.push(f)}return r};
+ s.super=keep(s.super,d.supers||[]);for(const k in AB)s[k]=keep(s[k],d[AB[k][0]]||[]);
+ s.aspects=many(s.aspects,d.aspects||[],2);s.fragments=many(s.fragments,d.fragments||[],6);
+ for(const k in A){const o=l.armor[k];if(o){const f=fit(o,armorOpts(l.classType,k));if(f)l.armor[k]=f;else if(G[o.hash])l.armor[k]=keep(o,[])}
+  l.mods[k]=join(split({mods:{[k]:l.mods[k].map(o=>keep(o,[...D.mods.general,...D.mods[k],...D.ajustements])).filter(Boolean)}},k))}
+ for(const k in W){const o=l.weapons[k];if(o){const f=WP[o.hash]?.slot===k?{...mk(o.hash),...(o.instanceId?{instanceId:o.instanceId}:{})}:fit(o,AW.filter(w=>w.slot===k).map(w=>w.hash));if(f)l.weapons[k]=f}}
+ const a=artOf(l.artifact.item=fit(l.artifact.item,D.artefacts.map(x=>x.hash)));l.artifact.perks=Array.from({length:7},(_,i)=>a?fit(l.artifact.perks[i],artOpts(a,i)):null);return l}
+function norm(x){if(!x||typeof x!=='object')return null;const l=clone(x),s=l.subclass||{};
+ l.name=typeof l.name==='object'?(l.name?.fr||l.name?.en||'Sans nom'):String(l.name||'Sans nom');l.classType=[0,1,2].includes(+l.classType)?+l.classType:0;l.activity=String(l.activity||'Toutes activités');l.mode=l.mode||'pve';l.notes=String(l.notes||'');l.favorite=!!l.favorite;l.order=+l.order||0;
+ for(const x of s.abilities||[]){const k=x.kind==='movement'?'jump':x.kind;if(k in AB)s[k]??=x}delete s.abilities;l.subclass={...s,element:s.element in EL?s.element:'prismatic',super:obj(s.super),aspects:arr(s.aspects),fragments:arr(s.fragments)};for(const k in AB)l.subclass[k]=obj(s[k]);
+ for(const [k,K] of [['weapons',W],['armor',A]]){const o=l[k]||{};l[k]={};for(const i in K)l[k][i]=obj(o[i])}
+ const m=l.mods||{};l.mods={};for(const i in A)l.mods[i]=arr(m[i]);
+ const st=l.stats||{};l.stats={};for(const k in PLUS){const v=st[k];l.stats[k]=v===null||v===undefined||v===''||!isFinite(v)?null:Math.max(0,Math.min(200,Math.round(+v)))}
+ const a=l.artifact||{};l.artifact={item:obj(a.item||(a.hash?a:null)),perks:Array.from({length:7},(_,i)=>obj(a.perks?.[i]))};return legal(l)}
+/* Règles du jeu */
+const cap=l=>l.subclass.aspects.reduce((n,o)=>n+(inf(o)?.cap||0),0);
+const cost=(l,k)=>l.mods[k].reduce((n,o)=>n+(inf(o)?.cost||0),0);
+function bonus(l){const b={};for(const o of [...l.subclass.fragments,...Object.values(l.mods).flat()]){const s=inf(o)?.s;if(s&&Object.keys(s).length<3)for(const k in s)b[k]=(b[k]||0)+s[k]}return b}
+const triple=l=>l.subclass.fragments.filter(o=>Object.keys(inf(o)?.s||{}).length>2);
+/* Stats réelles : celles de mes 5 pièces, moins leurs mods actuels, plus ceux du loadout et ses fragments */
+function sommeStats(l){if(!compte||!D)return null;const its=Object.keys(A).map(k=>l.armor[k]?.instanceId&&compte.items.find(i=>i.instanceId===l.armor[k].instanceId));if(its.some(i=>!i?.stats))return null;
+ const b=bonus(l),ote=(i,k)=>i.plugs.reduce((n,p)=>n+(p.kind==='mod'&&G[p.hash]?.s?.[k]||0),0);if(triple(l).length)return null;
+ return D.stats.map(t=>({...t,v:Math.max(0,Math.min(200,its.reduce((n,i)=>n+(i.stats[t.hash]||0)-ote(i,t.key),0)+(b[t.key]||0)))}))}
+function sets(l){const c={};for(const o of Object.values(l.armor)){const e=inf(o)?.ens;if(e)c[e]=(c[e]||0)+1}return Object.entries(c).map(([h,n])=>({n,s:D.ensembles.find(x=>x.hash==h)}))}
+function check(l){const r=[];if(!D)return r;const we=Object.values(l.weapons).filter(isExo).length,ae=Object.values(l.armor).filter(isExo).length;
+ if(we>1)r.push('Une seule arme exotique est permise à la fois.');if(ae>1)r.push('Une seule armure exotique est permise à la fois.');
+ if(l.subclass.fragments.length>cap(l))r.push(`Tes aspects donnent ${cap(l)} emplacements de fragment, tu en utilises ${l.subclass.fragments.length}.`);
+ for(const k in A){const c=cost(l,k);if(c>11)r.push(`${A[k]} : ${c} d’énergie, le maximum est 11.`);const u=l.mods[k].filter(o=>inf(o)?.uniq).map(o=>o.hash);if(new Set(u).size<u.length)r.push(`${A[k]} : ce mod ne peut être équipé qu’une fois.`)}
+ const p=l.artifact.perks.filter(Boolean).map(o=>o.hash);if(new Set(p).size<p.length)r.push('Le même perk d’artéfact est choisi deux fois.');return r}
+
+const all=()=>Object.values(L);
+let PA=[],ARMU=false;
+let BR=null;const cour=()=>BR&&state.sel===BR.id?BR:L[state.sel];const garde=l=>{if(l!==BR){put(l);commit()}};
+const get=id=>(BR&&id===BR.id?BR:null)||L[id]||jeu.find(s=>s.id===id)||BU.find(s=>s.id===id)||PA.find(s=>s.id===id);
+const objs=l=>[l.subclass.super,...Object.keys(AB).map(k=>l.subclass[k]),...l.subclass.aspects,...l.subclass.fragments,...Object.values(l.weapons),...Object.values(l.armor),...Object.values(l.mods).flat(),l.artifact.item,...l.artifact.perks].filter(Boolean);
+const words=l=>key([l.name,l.activity,l.notes,CL[l.classType],EL[l.subclass.element],...objs(l).flatMap(o=>[nm(o),o.name?.en])].join(' '));
+
+const efx=i=>i?[i.d,...(Array.isArray(i.perk)?i.perk:i.perk?[i.perk]:[]).map(p=>`${p.name} : ${p.d}`)].filter(Boolean).join('\n'):'';
+const meta=i=>!i?'':i.slot&&i.type?[i.type,EA[i.el],i.ammo&&{Principale:'Primaire',Spéciale:'Spéciale',Lourde:'Lourde'}[i.ammo]].filter(Boolean).join(' · '):i.ens?'Ensemble '+D.ensembles.find(s=>s.hash===i.ens).name:i.cap?`${i.cap} emplacements de fragment`:i.cost!==undefined?`${i.cost} d’énergie`:'';
+const d2o=(o,lab)=>{const i=inf(o),e=i?.ens&&D.ensembles.find(s=>s.hash===i.ens);return{hash:ih(o.hash),nom:nm(o),en:o.name?.en,type:[lab,meta(i)].filter(Boolean).join(', '),texte:efx(i)||(e?e.perks.map(p=>`${p.n} pièces : ${p.name}. ${p.d}`).join('\n'):'Pas d’explication officielle pour cet objet.'),rare:i?.exo?'exo':'',forme:lab==='Super'||lab==='Aspect'||lab==='Fragment'?'nu':''}};
+
+const MONTRE=[['armor','Armure'],['weapons','Arme']];
+const enLigne=()=>!!window.D2Compte?.statut?.().enLigne;
+const connecte=()=>!!window.D2Compte?.statut?.().connecte;
+const SITE='https://soriion123456.github.io/destiny-2-full-manager/apercu/loadouts/';
+const lienBuilds=()=>D2.lien?.('builds')||'../builds/index.html';const lienCompte=()=>D2.lien?.('compte')||'../compte/index.html';
+const persoDe=c=>compte?.characters.find(p=>p.classType===c);
+const exos=l=>[...Object.values(l.weapons),...Object.values(l.armor)].filter(isExo);
+const bulle=(o,lab)=>{const d=d2o(o,lab);return `data-bulle data-nom="${esc(d.nom)}" data-type="${esc(d.type)}" data-texte="${esc(d.texte)}" data-en="${esc(d.en&&d.en!==d.nom?d.en:'')}" data-rare="${d.rare}"`};
+/* ---------- Accueil ---------- */
+const pass=(l,q)=>{q=key(q);return l.classType===state.cls&&(!q||q.split(/\s+/).every(w=>words(l).includes(w)))};
+const mine=()=>all().filter(l=>pass(l,qm)).sort((a,b)=>(b.favorite-a.favorite)||a.order-b.order||(a.createdAt||0)-(b.createdAt||0));
+const NOTE=(l,o={petit:true})=>l.build?D2.niveau(l.build.niv,o):'';
+/* Builds : types de mission, origine et ordre d'affichage */
+const MIS={vagues:['Add clear','nettoyer vite les groupes d’ennemis'],boss:['DPS boss','faire le plus de dégâts pendant la phase de DPS'],survie:['Survie et GM','rester en vie quand tout tape très fort']};
+const ORI={video:['Build de vidéo','Le build vient de la vidéo citée en bas de page, sauf ce qui est listé comme choix de l’appli.'],guide:['Build de guide','Les choix principaux viennent du guide cité en bas de page.'],'guide partiel':['Basé sur un guide','La base vient d’un guide, le reste est du theorycraft de l’appli.'],adapte:['Adapté','La doctrine vient d’un guide ou d’une vidéo. L’appli a adapté l’arme, les stats et les mods.'],compose:['Theorycraft','Composé par l’appli à partir des effets officiels. Personne ne l’a encore testé en jeu.']};
+const ORDRE='SABCDEF',val=v=>v?ORDRE.indexOf(v):9,ORANG=Object.keys(ORI);
+const coll=()=>new Set(compte?.collections?.exotiques||[]);const bloq=()=>new Set(compte?.collections?.bloques||[]);const aMoi=h=>mien.has(h)||coll().has(h);
+const manqueExo=l=>mien?exos(l).filter(o=>!mien.has(o.hash)):[];
+/* Seul l'exotique principal compte : l'autre est souvent remplaçable, il est alors signalé */
+const manqueT=l=>{const m=manqueExo(l),c=m.filter(o=>coll().has(o.hash)&&!bloq().has(o.hash)),b=m.filter(o=>bloq().has(o.hash)),n=m.filter(o=>!coll().has(o.hash)),li=a=>a.map(o=>esc(nm(o))).join(', ');return(c.length?`<p style="color:var(--exo)">${li(c)} : débloqué, mais pas dans ton équipement. Récupère-le d’abord dans tes Collections, en jeu.</p>`:'')+(b.length?`<p style="color:var(--exo)">${li(b)} : débloqué, mais tes Collections ne permettent pas de le récupérer directement.</p>`:'')+(n.length?`<p style="color:var(--exo)">Il te manque : ${li(n)}. ${possede(l)?'Le build reste jouable avec une autre pièce.':'C’est la pièce centrale de ce build.'}</p>`:'')};
+const possede=l=>!mien||(l.build.pr?(noms.has(key(l.build.pr))||nomsC.has(key(l.build.pr))):exos(l).every(o=>aMoi(o.hash)));
+const choixB=()=>BU.filter(l=>l.classType===state.cls&&(!mien||possede(l)));
+const sousB=l=>`${MIS[l.build.mission]?.[0]||esc(l.build.usage||'')} · ${EL[l.subclass.element]}`;
+
+/* Trois builds au plus, un par exotique : la liste complète est sur la page Builds */
+const secB=()=>{const vus=new Set(),b=choixB().filter(l=>!vus.has(l.name)&&vus.add(l.name)).slice(0,3);return b.length?`<ul class="tuiles" id="bl">${b.map(l=>`<li>${tuile(l,sousB(l))}</li>`).join('')}</ul>`:`<p class="vide-t">Aucun build trouvé avec tes exotiques ${CL[state.cls]}.</p>`};
+const tuile=(l,sous)=>{const x=exos(l),im=l.build&&(x.find(o=>key(nm(o))===key(l.build.pr))||x[0]);return `<button class="tuile" data-id="${esc(l.id)}" style="--el:var(--${l.subclass.element})">${im?`<span class="im">${ico(im.hash)}</span>`:emb(l.subclass.element,l.classType)}<span><b>${l.favorite?'★ ':''}${esc(l.name)}</b><small>${sous}</small></span><span class="exs">${l.build?NOTE(l):x.slice(0,2).map(o=>ico(o.hash)).join('')}</span></button>`};
+const menu=(id,h,t='Plus')=>h?`<details class="menu" id="${id}"><summary class="d-btn">${t}</summary><div>${h}</div></details>`:'';
+const depuis=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'à l’instant':m<60?`il y a ${m} min`:m<1440?`il y a ${Math.round(m/60)} h`:`le ${new Date(t).toLocaleDateString('fr-FR')}`};
+function secJeu(){
+ if(!enLigne())return `<div class="note"><p>Tes loadouts en jeu s’affichent et se modifient sur le site, avec ton compte Bungie relié.</p><a class="d-btn" href="${SITE}" target="_blank" rel="noopener">Ouvrir le site</a></div>`;
+ if(!compte)return `<div class="note"><p>Relie ton compte Bungie pour voir et modifier tes loadouts en jeu.</p><a class="d-btn go" href="${esc(lienCompte())}">Relier mon compte</a></div>`;
+ const p=persoDe(state.cls),t=`<div class="sect"><h2>Loadouts en jeu</h2><div class="barre"><span style="color:var(--mut)" id="lu">Mis à jour ${depuis(compte.majA)}</span>${connecte()?'<button class="d-btn" id="b-lire">Actualiser</button>':`<a class="d-btn" href="${esc(lienCompte())}">Se reconnecter</a>`}</div></div>`;
+ if(!p)return `<section>${t}<p class="vide-t">Tu n’as pas de personnage ${CL[state.cls]} sur ce compte.</p></section>`;
+ const n=D?.emplacementsLoadoutJeu||10;
+ const pris=jeu.filter(x=>x.characterId===p.id&&x.index<n).sort((a,b)=>a.index-b.index),lib=[...Array(n).keys()].filter(i=>!pris.some(x=>x.index===i));
+ return `<section>${t}${pris.length?`<ul class="tuiles jeu">${pris.map(l=>`<li>${tuile(l,`Emplacement ${l.index+1}`)}${connecte()?`<button class="eqv" data-eqv="${esc(l.id)}" aria-label="Équiper ${esc(l.name)}, emplacement ${l.index+1}">Équiper</button>`:''}</li>`).join('')}</ul>`:''}${lib.length?`<div class="libres"><span><b>${lib.length} emplacement${lib.length>1?'s':''} libre${lib.length>1?'s':''}</b></span><div class="barre">${lib.map(i=>`<button data-libre="${i}" aria-label="Remplir l’emplacement ${i+1}">${i+1}</button>`).join('')}</div></div>`:''}</section>`}
+function accueil(){const m=mine(),tous=all().filter(l=>l.classType===state.cls);
+ return `<div><div class="top"><h1>Loadouts</h1><div class="barre"><button id="btn-new" class="d-btn go">Nouveau loadout</button>${menu('m-acc',`${tous.length>1?`<button id="b-ranger">${ranger?'Terminer le rangement':'Ranger mes loadouts'}</button>`:''}${avantDe(persoDe(state.cls)?.id)&&connecte()?'<button id="b-avant">Remettre ma tenue d’avant</button>':''}${(tous.length||all().length)&&!synchro()?'<button id="b-app">Envoyer sur un autre appareil</button>':''}<button id="btn-io">Importer / exporter</button>`)}</div></div><div id="classes" style="margin-top:18px"></div></div>
+ ${secDrops()}${secJeu()}
+ <section><div class="sect"><h2>Mes loadouts</h2>${ranger?'<button class="d-btn" id="b-fini">Terminé</button>':''}${tous.length>6?`<input id="qm" type="search" placeholder="Chercher" aria-label="Chercher dans mes loadouts" value="${esc(qm)}" style="width:200px">`:''}</div>
+ <ul class="tuiles" id="mes">${m.map((l,i)=>`<li>${tuile(l,`${EL[l.subclass.element]}${l.activity&&l.activity!=='Toutes activités'?' · '+esc(l.activity):''}`)}${ranger?`<span class="ordre"><button data-up="${esc(l.id)}" aria-label="Monter ${esc(l.name)}" ${i?'':'disabled'}>↑</button><button data-dn="${esc(l.id)}" aria-label="Descendre ${esc(l.name)}" ${i<m.length-1?'':'disabled'}>↓</button></span>`:''}</li>`).join('')}<li><button class="tuile vide" id="t-new"><span class="num">+</span><span>${tous.length?'Nouveau loadout':'Créer mon premier loadout'}</span></button></li></ul><p id="etat" role="status">${esc(etat)}</p></section>
+ ${BU.length?`<section id="builds"><div class="sect"><h2>Builds pour toi</h2><a class="d-btn" href="${esc(lienBuilds())}">Tous les builds</a></div>${secB()}</section>`:''}`}
+/* ---------- Fiche ---------- */
+const plusS='<span aria-hidden="true">+</span>';
+/* Case à icône : `titre` masque le sous-titre quand le groupe porte déjà le nom */
+const cel=(path,lab,o,ed,nu,muet)=>!o&&!ed?'':`<button type="button" class="cel ${o?(isExo(o)?'exo':nu?'nu':''):'libre'}" ${ed?`data-s="${path}"`:''} ${o?bulle(o,lab):''} aria-label="${esc(lab+' : '+(o?nm(o):'choisir'))}"><span class="q">${o?ico(o.hash):plusS}</span><span>${o?esc(nm(o)):lab}</span></button>`;
+const groupe=(t,c,x='')=>c?`<h3>${t}${x?` <small>${x}</small>`:''}</h3><div class="d-icones">${c}</div>`:'';
+/* Une arme ou une armure : le clic ouvre le détail et les suggestions */
+const lig=(g,k,o,titre,sous,marque)=>`<button type="button" class="lig-o ${o?(isExo(o)?'exo':''):'libre'}" data-det="${g}.${k}"><span class="q d-case">${o?ico(o.hash):plusS}${marque?'<span class="d-coin" aria-hidden="true">↑</span>':''}</span><span><b>${titre}</b>${sous?`<small>${sous}</small>`:''}${marque?`<small class="mq">${marque}</small>`:''}</span></button>`;
+const modL=(path,lab,o,ed)=>!o&&!ed?'':`<button type="button" class="mi ${o?'':'libre'}" ${ed?`data-s="${path}"`:''} ${o?bulle(o,lab):''} aria-label="${esc(o?lab+' : '+nm(o):lab)}">${o?ico(o.hash):plusS}</button>`;
+const SLOTB={Cinétique:'kinetic',Énergie:'energy',Puissance:'power'};
+const perksB=a=>a?.attributs?.length?a.attributs.map(x=>x.name.fr).join(', '):'';
+const banal=/^Ton arme exotique\.?$/;
+const texteArme=a=>[banal.test(a.note||'')?'':a.note,perksB(a)&&'Perks à viser : '+perksB(a)].filter(Boolean).join('. ').replace(/\.\. /g,'. ');
+/* Conseil du build pour une case, dont une arme laissée au choix */
+function conseilArme(l,k,B){const sans=(B?.armes||[]).filter(a=>!SLOTB[a.slot]);let r=null;for(const q of Object.keys(W)){const a=(B?.armes||[]).find(x=>SLOTB[x.slot]===q)||(!l.weapons[q]&&sans.shift())||null;if(q===k)r=a}return r}
+const labArme=(a,k)=>a&&!SLOTB[a.slot]?'Arme '+a.slot.toLowerCase().replace('principale','primaire'):W[k];
+function armesF(l,ed,B){return Object.keys(W).map(k=>{const o=l.weapons[k];if(!o&&!ed&&!B)return'';const i=inf(o),s=sugArme(l,k,o,ed||l.game,B);
+  return lig('weapons',k,o,o?esc(nm(o)):labArme(conseilArme(l,k,B),k),o?(i?.type?`${i.el&&i.el!=='kinetic'?`<i class="el ${i.el}"></i>`:''}${esc(i.type)}`:''):s.marque?'':'Au choix',s.marque)}).join('')}
+function armuresF(l,ed,B){return Object.keys(A).map(k=>{const o=l.armor[k],m=split(l,k),q=sugArmure(l,k,ed||l.game,B).marque,e=cost(l,k),n=l.mods[k].length;if(!ed&&!B&&!n&&!o)return'';
+  return `<div class="piece">${lig('armor',k,o,o?esc(nm(o)):A[k],o?A[k]:q?'':'Au choix',q)}<div class="mis">${modL(`mods.${k}.g`,'Mod de stats',m.g,ed&&m.g)}${m.s.map((x,i)=>modL(`mods.${k}.${i}`,'Mod',x,ed)).join('')}${modL(`mods.${k}.t`,'Ajustement',m.t,ed&&m.t)}${ed&&(n<5)?modL(`mods.${k}.x`,'Ajouter un mod, '+A[k].toLowerCase(),null,ed):''}${ed&&e>10?`<small class="en ${e>11?'trop':''}">Énergie ${e}/11</small>`:''}</div></div>`}).join('')}
+const raisons=(l,m)=>m.raisons.slice(0,3).join(', ').replace('pour ce build',buildDe(l)?'pour ce build':'pour ta doctrine');
+/* Panneau d'une case */
+function detail(p){const [g,k]=p.split('.'),l=state.sel&&get(state.sel);if(!l)return;const ed=l===BR||!!L[l.id],B=l.build,o=l[g][k],a=g==='weapons'?conseilArme(l,k,B):null,s=g==='weapons'?sugArme(l,k,o,ed||l.game,B):sugArmure(l,k,ed||l.game,B);
+ const plus=(a?.choix||[]).map(x=>x.name.fr).filter(x=>key(x)!==key(nm(o))),note=a&&!banal.test(a.note||'')?a.note:'',d=o&&efx(inf(o)),it=o?.instanceId&&compte?.items.find(i=>i.instanceId===o.instanceId),pk=g==='weapons'?(it?.plugs||[]).filter(x=>x.kind==='perk').map(x=>x.name.fr):[];
+ const ob=g==='weapons'&&o&&!(mien&&(mien.has(o.hash)||noms.has(key(nm(o)))))&&!coll().has(o.hash)&&WA?.armes.find(w=>w.h.includes(o.hash)||key(w.n.fr)===key(nm(o)))?.ob;
+ const se=o&&inf(o)?.ens&&D.ensembles.find(x=>x.hash===inf(o).ens);
+ D2.panneau(`${o?`<div class="mx tetep">${ico(o.hash)}<span><small>${g==='weapons'?W[k]:A[k]}</small><small>${esc(meta(inf(o)))}</small></span></div>`:''}${note?`<p>${mots(note)}${/[.!?]$/.test(note)?'':'.'}</p>`:''}${perksB(a)?`<p><b>Perks à viser :</b> ${esc(perksB(a))}</p>`:''}${ob?`<p>${mien?'<b>Tu ne l’as pas.</b> ':''}${ouT(ob)}<br>${extT(ob)}</p>`:''}${pk.length?`<p><b>Tes perks :</b> ${pk.map(esc).join(', ')}</p>`:''}${plus.length?`<p><b>Sinon :</b> ${plus.map(esc).join(', ')}</p>`:''}
+ ${ed?`<button type="button" class="d-btn" data-pick="${p}">${o?'Choisir autre chose':'Voir toute la liste'}</button>`:''}${s.h}
+ ${d?`<details class="d-plus"><summary>Effet</summary><div><p style="white-space:pre-line">${esc(d)}</p></div></details>`:''}${se?`<details class="d-plus"><summary>Bonus de l’ensemble</summary><div>${se.perks.map(q=>`<p><b>${q.n} pièces : ${esc(q.name)}.</b> ${esc(q.d)}</p>`).join('')}</div></details>`:''}`,o?nm(o):g==='weapons'?labArme(a,k):A[k])}
+/* ---------- Suggestions : ce que je possède d'abord, puis ce qui est mieux ---------- */
+let WA=null,SC={},SN={},SCde=null;
+const buildDe=l=>l.build||BU.find(b=>b.build.id===l.origineBuild)?.build||null;
+const muniDe=o=>o&&D2Suggerer.MUNI[WP[o.hash]?.ammo];
+const manqueArme=(l,o,B)=>!!(B&&o&&isExo(o)&&mien&&!mien.has(o.hash));
+const env=l=>({compte,perso:persoDe(l.classType)?.id,armes:WA,scores:SC,build:buildDe(l),muniDe,stats:D?.stats||[]});
+/* Arme légendaire du build que je n'ai pas : on propose les miennes */
+const absente=(o,B)=>!!(B&&o&&!isExo(o)&&mien&&!mien.has(o.hash)&&!noms.has(key(nm(o))));
+const parArme=(l,k,o,B)=>D2Suggerer.arme(l,k,{...env(l),voulu:absente(o,B)?null:o,remplace:manqueArme(l,o,B)});
+const aRemplir=(l,ed,B)=>!WA||!compte||!(ed||B)?[]:[...Object.keys(W).filter(k=>{if(l.weapons[k]&&!absente(l.weapons[k],B))return false;const x=parArme(l,k,null,B);return x.miennes.length&&!x.libre}).map(k=>['weapons',k]),...Object.keys(A).filter(k=>!l.armor[k]&&D2Suggerer.armure(l,k,env(l)).length).map(k=>['armor',k])];
+const deItem=i=>({hash:i.hash,name:{fr:i.name.fr,en:i.name.en||null},instanceId:i.instanceId});
+function remplir(l,B){for(const [g,k] of aRemplir(l,true,B)){const x=g==='weapons'?parArme(l,k,null,B).miennes[0]:D2Suggerer.armure(l,k,env(l))[0];if(!x)continue;l[g][k]=deItem(x.item);if(l.build)(l.rempli??=[]).push(k)}}
+const imI=i=>D2.icone(ih(i.hash),0,(i.icon||'').replace('https://www.bungie.net',''));
+const lieu=i=>i.characterId&&i.characterId!==persoDe(state.cls)?.id?'Sur un autre personnage':OU[i.location];
+const extT=o=>o?.ext==null?'<span class="doute">Extension : non vérifiée</span>':o.ext.length?`<span class="oui">Extension requise : ${esc(o.ext.map(e=>WA.extensions[e]?.nom||e).join(o.auChoix?' ou ':' et '))}</span>`:'<span class="non">Aucune extension requise</span>';
+const ouT=o=>o?.etat==='oui'&&o.ou?.length?`Où : ${esc(o.ou.slice(0,2).join(' ; '))}`:o?.etat==='non'?'Plus obtenable aujourd’hui':'Où : non vérifié';
+const sugB=(g,k,i,nom,lignes,niv)=>`<button type="button" class="sug" data-sug="${g}.${k}" data-i="${esc(i.instanceId)}">${imI(i)}<span><b>${esc(nom)}</b>${lignes.filter(Boolean).map(x=>`<small>${esc(x)}</small>`).join('')}</span>${niv?D2.niveau(niv,{petit:true}):''}</button>`;
+const retirer=(l,k,g)=>l.rempli?.includes(k)?`<button type="button" class="lien" data-otesug="${g}.${k}">Retirer mon choix</button>`:'';
+/* Armes légendaires citées par le build : la première que je possède, sinon la première citée */
+function armesCitees(){for(const l of BU){l.cite??=Object.fromEntries(Object.keys(W).map(k=>[k,l.weapons[k]?[]:(conseilArme(l,k,l.build)?.choix||[]).map(c=>c.hash).filter(h=>WP[h]?.slot===k&&!WP[h].exo)]));
+ for(const k in W){const c=l.cite[k];if(!c.length||l.rempli?.includes(k))continue;l.weapons[k]=mk(c.find(h=>mien&&(mien.has(h)||noms.has(key(WP[h].fr))))||c[0]);if(l.dorigine)l.dorigine.weapons[k]=clone(l.weapons[k])}}}
+const RIEN={marque:'',h:''};
+function sugArme(l,k,o,ed,B){if(!WA)return RIEN;const abs=absente(o,B),manque=manqueArme(l,o,B),mis=l.rempli?.includes(k);if(!ed&&!(B&&(!o||manque||mis||abs))||o&&isExo(o)&&!manque)return{marque:'',h:retirer(l,k,'weapons')};
+ const x=parArme(l,k,o,B),choix=!o||manque||abs,t=manque||abs?'Tu ne l’as pas. À la place':o?'Mieux, dans ton équipement':x.libre?'Tes armes les mieux notées':'Dans ton équipement';
+ const mi=x.miennes.length?`<h3>${t}</h3>${x.miennes.map(m=>sugB('weapons',k,m.item,m.arme.n.fr,[m.meme?'Même arme, meilleur roll':raisons(l,m),lieu(m.item)],SN[m.item.instanceId])).join('')}`:'';
+ const rien=compte&&!x.miennes.length?`<p class="gris">${choix?(x.libre?'Prends l’arme que tu préfères.':'Aucune arme équivalente dans ton équipement. Garde celle que tu préfères.'):x.actuelle?'C’est ta meilleure option.':'Arme non classée : pas de comparaison.'}</p>`:'';
+ const mx=x.mieux.length?`<h3>${!compte?'Armes conseillées':choix?'Aussi conseillées, à obtenir':'Mieux notées, à obtenir'}</h3>${x.mieux.map(m=>`<div class="mx">${D2.icone(ih(m.arme.h[0]))}<span><b>${esc(m.arme.n.fr)}</b><small>${esc(raisons(l,m))}</small>${m.arme.exo&&m.arme.h.some(h=>coll().has(h)&&!bloq().has(h))?'<small class="non">Débloqué : à récupérer dans tes Collections, en jeu</small>':`<small>${ouT(m.arme.ob)}</small><small>${extT(m.arme.ob)}</small>`}</span></div>`).join('')}`:'';
+ const db=manque&&conseilArme(l,k,B)?.besoin?.role==='debuff'?'<p class="gris">Son debuff n’a pas de vrai équivalent.</p>':'';
+ return{marque:x.miennes.length&&!mis&&!x.libre?(choix?'À choisir dans ton équipement':'Mieux dispo'):'',h:retirer(l,k,'weapons')+db+mi+rien+mx}}
+/* Pièce actuelle et pièces mieux classées. Un exotique ne se compare qu'à un autre exemplaire du même, et un bonus d'ensemble actif (2 ou 4 pièces) n'est jamais cassé. */
+function mieuxArmure(l,k,o=l.armor[k]){const li=D2Suggerer.armure(l,k,{...env(l),exo:o&&isExo(o)?o.hash:null}),cur=o&&((o.instanceId&&li.find(x=>x.item.instanceId===o.instanceId))||(!compte.items.some(i=>i.instanceId===o.instanceId)&&li.find(x=>x.item.hash===o.hash)));if(!cur)return{li,cur:null,mieux:[]};
+ const setDe=q=>q?.instanceId&&compte.items.find(i=>i.instanceId===q.instanceId)?.set,sc=cur.item.set,nb=sc?Object.values(l.armor).filter(q=>setDe(q)===sc).length:0,garder=nb===2||nb===4;
+ return{li,cur,mieux:li.filter(x=>x.points>cur.points*1.03&&(!garder||x.item.set===sc))}}
+/* ---------- Nouveaux drops : ceux qui vont mieux dans un loadout déjà fait ---------- */
+const CV='d2fm.loadouts.drops';let DR=null;
+const litDR=()=>{try{return JSON.parse(localStorage.getItem(CV))}catch{return null}},gardeDR=()=>{try{localStorage.setItem(CV,JSON.stringify(DR))}catch{}};
+/* Rend les objets jamais vus. Au premier passage, tout l'équipement est considéré comme déjà connu. */
+function suisDrops(){if(!compte||compte.coffreLu===false)return[];const ids=compte.items.filter(i=>W[i.slot]||A[i.slot]).map(i=>i.instanceId);if(!ids.length)return[];DR=litDR();const vus=new Set(DR?.vus||[]);
+ if(!DR||!ids.some(i=>vus.has(i))){DR={vus:ids,neufs:{}};gardeDR();return[]}
+ const n=ids.filter(i=>!vus.has(i)),t=Date.now();for(const i of n)DR.neufs[i]=t;for(const i in DR.neufs)if(t-DR.neufs[i]>7*864e5||!ids.includes(i))delete DR.neufs[i];if(n.length)DR.vus=[...DR.vus,...n].slice(-6000);gardeDR();return n}
+function ameliorations(){if(!compte||!D||!DR)return[];const nf=compte.items.filter(i=>DR.neufs[i.instanceId]),ks=new Set(nf.map(i=>i.slot)),out=new Map();if(!nf.length)return[];
+ const ajoute=(it,l,g,k,o,pq)=>{if(!DR.neufs[it.instanceId])return;if(!out.has(it.instanceId))out.set(it.instanceId,{it,l:[]});out.get(it.instanceId).l.push({l,g,k,o,pq})};
+ for(const l of [...jeu,...all()])for(const k of ks){const g=W[k]?'weapons':'armor',o=l[g][k];if(!o)continue;
+  if(g==='weapons'){if(!WA||isExo(o))continue;const x=parArme(l,k,o,null),m=x.miennes[0];if(m&&x.actuelle&&m.total>=x.actuelle.total+3)ajoute(m.item,l,g,k,o,m.meme?'Même arme, meilleur roll':raisons(l,m))}
+  else{if(isExo(o)&&k==='classItem')continue;const {cur,mieux}=mieuxArmure(l,k),m=mieux[0];if(m){const sg=(n,a,b)=>a===b?'':`${n} ${a>b?'+':'−'}${Math.abs(a-b)}`,v=(x,h)=>x.item.statsBase[h]||0;ajoute(m.item,l,g,k,o,[...D2Suggerer.priorites(l,buildDe(l),D.stats,compte).map(p=>sg(p.s.name,v(m,p.s.hash),v(cur,p.s.hash))),sg('total',m.total,cur.total)].filter(Boolean).join(' · '))}}}
+ return[...out.values()]}
+const oterDrop=id=>{if(DR?.neufs[id]){delete DR.neufs[id];gardeDR()}};
+function secDrops(){const a=ameliorations();return a.length?`<section id="drops"><div class="sect"><h2>${a.length>1?'Nouveaux drops utiles':'Nouveau drop utile'}</h2></div>${a.map(({it,l})=>{const li=l.map(x=>`<li><span><b>${esc(x.l.name)}</b>${x.l.game?` <small>emplacement ${x.l.index+1}, ${CL[x.l.classType]}</small>`:` <small>${CL[x.l.classType]}</small>`}<small>Remplace ${esc(nm(x.o))} · ${esc(x.pq)}</small></span><button type="button" class="d-btn" data-drop="${esc(it.instanceId)}" data-l="${esc(x.l.id)}" data-w="${x.g}.${x.k}">Remplacer</button></li>`);return `<div class="drop"><div class="mx">${imI(it)}<span><b>${esc(it.name.fr)}</b><small>${esc(lieu(it))}</small></span><button type="button" class="lien" data-ign="${esc(it.instanceId)}">Ignorer</button></div><ul>${li.slice(0,2).join('')}</ul>${li.length>2?`<details class="d-plus" id="dr-${esc(it.instanceId)}"><summary>${li.length-2} autre${li.length>3?'s':''} loadout${li.length>3?'s':''}</summary><ul>${li.slice(2).join('')}</ul></details>`:''}</div>`}).join('')}</section>`:''}
+function modifier(l){BR=clone(l);BR.id='brouillon';delete BR.game;BR.origineBuild=undefined;Object.assign(BR,idPour(l));BR.avant=empreinte(BR);BR.pleins=[...Object.keys(A).filter(k=>l.mods[k].length),...['aspects','fragments'].filter(k=>l.subclass[k].length)];BR.idAvant=idTxt(BR)}
+function metDrop(id,lid,w){const it=compte.items.find(i=>i.instanceId===id),l=get(lid),[g,k]=w.split('.');if(!it||!l)return;state.cls=l.classType;
+ if(l.game){if(!connecte())return ouvreApp(l);modifier(l);BR[g][k]=deItem(it);show(BR.id);return toast(`${it.name.fr} est en place. Clique sur « Enregistrer en jeu » pour valider.`)}
+ const s=clone(l);l[g][k]=deItem(it);l.updatedAt=Date.now();put(l);commit();show(l.id);toast(`${it.name.fr} ajouté à « ${l.name} ».`,()=>{put(s);commit();vue()})}
+function sugArmure(l,k,ed,B){const o=l.armor[k],mis=l.rempli?.includes(k),ot=retirer(l,k,'armor');if(!compte||!D||o&&isExo(o)&&k==='classItem'||!ed&&!(B&&(!o||mis)))return{marque:'',h:ot};
+ const {li,cur,mieux}=mieuxArmure(l,k,o);if(o&&!cur)return{marque:'',h:ot};
+ const v=(cur?mieux:li).slice(0,3);
+ return{marque:v.length&&!mis?(cur?'Mieux dispo':'À choisir dans ton équipement'):'',h:ot+(v.length?`<h3>${cur?'Mieux, dans ton équipement':'Dans ton équipement'}</h3>${v.map(x=>sugB('armor',k,x.item,x.item.name.fr,[x.vues.map(q=>`${q.nom} ${q.v}`).join(' · ')+` · total ${x.total}`,[x.item.gearTier&&'T'+x.item.gearTier,x.ens&&'ensemble conseillé',lieu(x.item)].filter(Boolean).join(' · ')])).join('')}`:`<p class="gris">${cur?'C’est ta meilleure pièce pour ce loadout.':'Aucune pièce légendaire avec des stats connues.'}</p>`)+viseA(buildDe(l))+`<p class="gris">Comparaison sans les mods, calculée par l’appli.</p>`}}
+const viseA=B=>B?.archetype?`<p><b>À viser :</b> T5, archétype ${esc(B.archetype.name.fr)}${B.set?.length?`, ensemble ${B.set.map(x=>esc(x.name.fr)).join(' ou ')}`:''}. Où l’obtenir : non vérifié.</p>`:'';
+const identiteF=l=>`<div class="idt"><label>Nom en jeu<select id="br-n">${IDS.noms.map(x=>`<option value="${x.hash}" ${x.hash===l.nameHash?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>${[['iconHash','icones','Icône'],['colorHash','couleurs','Couleur']].map(([h,li,t])=>`<fieldset><legend>${t}</legend>${IDS[li].map((x,i)=>`<button type="button" data-idt="${h}" data-h="${x.hash}" aria-pressed="${x.hash===l[h]}" aria-label="${t} ${i+1}">${x.icon?`<img src="${esc(x.icon)}" alt="" loading="lazy">`:i+1}</button>`).join('')}</fieldset>`).join('')}</div>`;
+async function chargeSug(){if(enLigne())ARMU=await fetch('../armures/index.html',{method:'HEAD'}).then(r=>r.ok).catch(()=>false);const J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);if(!WA)WA=await J('../builds/armes.json?v=ae7983b4')}
+async function noteRolls(){if(!compte||SCde===compte.majA)return;const m=compte.majA;try{RO??=await fetch('../rolls/data/rolls.json?v=6a04b37e',{cache:'no-cache'}).then(r=>r.json());const ev=evaluerCompte(compte.items,RO,D2Compte.attributsPourVerdict).items;SC=Object.fromEntries(ev.map(x=>[x.id,x.res.score]));SN=Object.fromEntries(ev.map(x=>[x.id,x.res.niveau]));SCde=m}catch{SC={}}}
+let RO=null;
+const notesB=B=>[B.idee,...(B.armes||[]).filter(a=>texteArme(a)).map(a=>`${a.slot} : ${texteArme(a)}`),...(B.stats||[]).map(([k,t])=>`Stat ${D?.stats.find(x=>x.key===k)?.name||k} : ${t}`)].filter(Boolean).join('\n').slice(0,2000);
+const plie=(id,t,p,h)=>h?`<details class="d-plus" id="${id}"><summary>${t}${p?` <small>${p}</small>`:''}</summary><div>${h}</div></details>`:'';
+function fiche(l){const br=l===BR,moi=!!L[l.id],ed=moi||br,s=l.subclass,c=cap(l),a=artOf(l.artifact.item),b=bonus(l),se=sets(l),al=check(l),nf=ed?Math.max(c,s.fragments.length):s.fragments.length,B=l.build,vis=(D?.stats||[]).filter(t=>l.stats[t.key]);
+ const ou=l.game||br?`Emplacement ${l.index+1}`:B?[MIS[B.mission]?.[0]||esc(B.usage||''),B.origine==='compose'&&'Theorycraft, pas testé en jeu'].filter(Boolean).join(' · '):l.partage?'Loadout partagé':l.activity!=='Toutes activités'?esc(l.activity):'';const som=sommeStats(l);
+ const ens=[...se.filter(x=>x.n>1).map(({n,s})=>[s.name,n,s.perks.filter(p=>n>=p.n).map(p=>`${p.name} : ${p.d}`).join('\n')]),...(B?.set||[]).map(x=>[x.name.fr,x.pieces,(x.bonus||[]).filter(p=>p.pieces<=x.pieces).map(p=>`${p.nom} : ${p.texte}`).join('\n')])];
+ const plus=(l.game?'<button id="a-nom">Renommer</button><button id="a-copie">Copier dans mes loadouts</button><button class="no" id="a-vider">Vider l’emplacement</button>':moi?`<button id="a-fav" aria-pressed="${l.favorite}">${l.favorite?'Retirer des favoris':'Mettre en favori'}</button><button id="a-dup">Dupliquer</button><button class="no" id="a-del">Supprimer</button>`:'').replace(/(<button class="no"|$)/,br?'$1':'<button id="a-part">Partager</button>$1');
+ return `<div class="fiche" style="--accent:var(--${s.element})"><button class="lien ret" id="retour">${br?'Annuler les modifications':'← Tous les loadouts'}</button>
+ <div class="d-haut">${emb(s.element,l.classType)}<div>${moi?`<label for="e-name" style="position:absolute;left:-9999px">Nom du loadout</label><input id="e-name" maxlength="60" value="${esc(l.name)}" placeholder="Nom du loadout">`:`<h1>${esc(l.name)}</h1>`}<p>${CL[l.classType]} · ${EL[s.element]}</p>${ou?`<p>${ou}</p>`:''}${B?.avis?`<p class="avis"><b>À savoir :</b> ${esc(B.avis)}</p>`:''}${B?.avant?`<p class="avis">Vidéo du ${new Date(B.avant+'T12:00').toLocaleDateString('fr',{day:'numeric',month:'long',year:'numeric'}).replace(/^1 /,'1er ')}, d’avant la mise à jour du 9 juin 2026.</p>`:''}</div>${B?NOTE(l,{sous:'Exotique en PvE'}):''}</div>
+ <div class="actions"><div class="barre">${br?'<button class="d-btn go" id="a-enr">Enregistrer en jeu</button>':l.game?'<button class="d-btn go" id="a-equip">Équiper</button><button class="d-btn" id="a-mod">Modifier</button>':`<button class="d-btn go" id="a-app">Équiper en jeu</button>${moi?'':`<button class="d-btn" id="a-copie">${l.partage?'Garder dans mes loadouts':'Modifier'}</button>`}`}${aRemplir(l,ed,B).length?'<button class="d-btn" id="a-rempl">Compléter avec mon équipement</button>':''}${B?`<a class="d-btn" href="${esc(lienBuilds())}#build=${encodeURIComponent(B.id)}">Comment le jouer</a>`:''}${ARMU&&!br?`<a class="d-btn" href="../armures/index.html${B||l.origineBuild?'#build='+encodeURIComponent(B?.id||l.origineBuild):''}">Optimiser mes armures</a>`:''}${menu('m-fiche',plus)}</div>
+ ${br?'<p class="gris">Enregistrer équipe aussi ce loadout sur ton personnage.</p>':''}${B?manqueT(l):''}
+ ${l.manquants?`<p class="err">${l.manquants} objet${l.manquants>1?'s':''} introuvable${l.manquants>1?'s':''} sur ton compte.</p>`:''}
+ ${al.length?`<ul class="alertes">${al.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+ <div class="trois"><section class="d-bloc"><h2>Doctrine</h2>${groupe('Super et compétences',cel('super','Super',s.super,ed,1)+['melee','grenade','classAbility','jump'].map(k=>cel(k,AB[k][1],s[k],ed)).join(''))}${groupe('Aspects',[0,1].map(i=>cel('aspects.'+i,'Aspect',s.aspects[i],ed,1,1)).join(''))}${nf||!ed?groupe('Fragments',Array.from({length:nf},(_,i)=>cel('fragments.'+i,'Fragment',s.fragments[i],ed,1,1)).join(''),c&&ed?`${s.fragments.length} sur ${c}`:l.fragLibre?`${l.fragLibre} de plus au choix`:''):'<h3>Fragments</h3><p class="gris">Choisis d’abord un aspect.</p>'}</section>
+ <section class="d-bloc"><h2>Armes</h2>${armesF(l,ed,B)||'<p class="gris">Aucune arme enregistrée.</p>'}${B?.stats?.length?`<h3 class="hs">Stats, dans cet ordre</h3><ol class="vise">${B.stats.map(([k,t])=>{const x=D?.stats.find(q=>q.key===k);return `<li>${x?ico('s'+x.hash):''}<button type="button" class="nu-b" data-bulle data-nom="${esc(x?.name||k)}" data-type="Stat d’armure" data-texte="${esc(t+(PLUS[k]?'\n'+PLUS[k]:''))}" data-en="" data-rare="">${esc(x?.name||k)}</button></li>`}).join('')}</ol>`:''}</section>
+ <section class="d-bloc"><h2>Armure et mods</h2>${armuresF(l,ed,B)||'<p class="gris">Aucune armure enregistrée.</p>'}${som?`<h3>Stats avec cette armure</h3><dl class="somme">${som.map(t=>`<div><dt>${ico('s'+t.hash)}</dt><dd><button type="button" class="nu-b" data-bulle data-nom="${esc(t.name)} ${t.v}" data-type="Mods et fragments compris" data-texte="${esc(t.d+(t.v>100?'\n'+PLUS[t.key]:'')+'\nCalculé par l’appli, sans les bonus temporaires.')}" data-en="" data-rare="">${t.v}</button><small>${esc(t.name)}</small></dd></div>`).join('')}</dl>`:''}${ens.map(([n,p,t])=>`<p class="ens">Bonus <button type="button" class="nu-b" data-bulle data-nom="${esc(n)}" data-type="Bonus d’ensemble, ${p} pièces" data-texte="${esc(t)}" data-en="" data-rare="">${esc(n)}</button>, ${p} pièces</p>`).join('')}</section></div>
+ <div class="plis">${br?plie('p-idt','Nom, icône et couleur','en jeu',identiteF(l)):''}
+ ${ed&&!br?plie('p-st','Stats visées',vis.length?vis.map(t=>`${esc(t.name)} ${l.stats[t.key]}`).join(', '):'aident à choisir ton armure',`<div class="sts">${(D?.stats||[]).map(t=>{const v=l.stats[t.key],x=b[t.key]||0;return `<div class="st">${ico('s'+t.hash)}<button type="button" data-bulle data-nom="${esc(t.name)}" data-type="Stat d’armure" data-texte="${esc(t.d+'\n'+PLUS[t.key])}" data-en="" data-rare="">${esc(t.name)}</button><input data-st="${t.key}" type="number" min="0" max="200" inputmode="numeric" value="${v??''}" placeholder="0" aria-label="Objectif ${esc(t.name)}">${x?`<small>${x>0?'+':''}${x} avec mods et fragments</small>`:''}</div>`}).join('')}</div>`):''}
+ ${moi||l.artifact.item?plie('p-art','Artéfact','à régler dans le jeu',`<div class="d-icones art">${cel('artifact','Artéfact',l.artifact.item,ed)}${a?l.artifact.perks.map((o,i)=>cel('art.'+i,['Perk, palier 1','Perk, paliers 1 et 2','Perk, tous paliers'][i<2?0:i<5?1:2],o,ed,1)).join(''):''}</div>`):''}
+ ${moi?plie('p-reg','Réglages et notes','classe, doctrine, activité',`<div class="choix"><select id="e-cls" aria-label="Classe">${CL.map((n,i)=>`<option value="${i}" ${i===l.classType?'selected':''}>${n}</option>`).join('')}</select><select id="e-el" aria-label="Doctrine">${Object.keys(EL).map(k=>`<option value="${k}" ${k===s.element?'selected':''}>${EL[k]}</option>`).join('')}</select><input id="e-act" list="dl-act" maxlength="40" aria-label="Activité" placeholder="Activité" value="${esc(l.activity)}" style="width:200px"></div><label style="display:grid;gap:6px;margin-top:16px">Notes<textarea id="e-notes" maxlength="2000">${esc(l.notes)}</textarea></label>`):''}</div></div>`}
+function vue(){D2.ferme();const l=state.sel&&get(state.sel),m=$('main'),ouverts=state.vu===state.sel?[...m.querySelectorAll('details[open]')].map(x=>x.id):[];state.vu=state.sel;if(!l)state.sel=null;document.body.style.setProperty('--accent',`var(--${l?l.subclass.element:'act'})`);
+ m.innerHTML=l?fiche(l):accueil();for(const x of ouverts)if($(x))$(x).open=true;if(!l)D2.classes($('classes'),state.cls,c=>{state.cls=c;qm='';try{localStorage.setItem('d2fm.classe',c)}catch{};vue();$('classes').querySelector(`[data-classe="${c}"]`)?.focus()});
+ if(!D)m.insertAdjacentHTML('afterbegin','<p class="err">La base du jeu n’a pas chargé. Recharge la page avant de modifier un loadout.</p>')}
+const show=(id,pousse=true)=>{state.sel=id;const l=id&&get(id);if(l)state.cls=l.classType;if(pousse)try{history.pushState({sel:id},'',id?'#'+(l?.partage?l.partage:l?.build?'build='+encodeURIComponent(l.build.id):'l='+encodeURIComponent(id)):location.pathname+location.search)}catch{};vue();scrollTo(0,0)};
+/* Tenue portée avant le dernier envoi, par personnage : un clic la remet */
+const LA='d2fm.loadouts.avant';const lisA=()=>{try{return JSON.parse(localStorage.getItem(LA)||'{}')}catch{return{}}};
+const avantDe=c=>{const x=c&&lisA()[c];return x&&Date.now()-x.t<864e5?x:null};
+function gardeAvant(c){const p=compte?.characters.find(x=>x.id===c);if(!p)return;try{const a=lisA();a[c]={t:Date.now(),l:porte(p)};localStorage.setItem(LA,JSON.stringify(a))}catch{}}
+function tenueAvant(c){const x=avantDe(c);if(!x)return null;const l=norm({...x.l,name:'Ma tenue d’avant'});l.id='avant';l.vider=[...Object.keys(A).filter(k=>!l.mods[k].length),...(l.subclass.super?['aspects','fragments'].filter(k=>!l.subclass[k].length):[])];return l}
+/* Lien partagé (#p=…) : un loadout s'ouvre, plusieurs s'importent. Les noms manquants viennent du compte */
+function lisPartage(code){const [c,...o]=code.split('&'),li=D2Partage.decoder(c);if(!li)return null;
+ PA=li.map((x,i)=>{for(const g of ['weapons','armor'])for(const k in x[g]){const q=x[g][k];if(!q)continue;const it=compte?.items.find(z=>z.instanceId===q.instanceId)||compte?.items.find(z=>z.hash===q.hash);if(q.instanceId&&compte&&!compte.items.some(z=>z.instanceId===q.instanceId))delete q.instanceId;if(!q.name.fr)q.name={fr:it?.name.fr||'Objet inconnu',en:null}}
+  const l=norm(x);l.id='partage:'+i;l.partage='p='+code;return l});return{equiper:o.includes('equiper')}}
+function recus(){const n=PA.length;boite(`${n} loadouts reçus`,`<p>${PA.slice(0,8).map(l=>esc(l.name)).join(', ')}${n>8?`, et ${n-8} autres`:''}.</p><p>Ils s’ajoutent à tes loadouts, rien n’est remplacé.</p><div class="barre"><button class="d-btn go" id="ap-recus">Les ajouter</button></div>`)}
+const meme=(a,b)=>a.classType===b.classType&&a.name===b.name&&empreinte(a)===empreinte(b);
+const partage=async(l,txt,o)=>{const u=D2Partage.lien(l,o);try{await navigator.clipboard.writeText(u);toast(txt)}catch{boite('Copie ce lien',`<p><input readonly value="${esc(u)}" aria-label="Lien" onfocus="this.select()" style="width:100%"></p>`)}};
+/* Résultat de l'optimiseur d'armures (clé écrite par app/armures/) : devient un loadout à moi */
+function recuArmures(){const K='d2fm.armures.envoi';let x;try{x=JSON.parse(localStorage.getItem(K)||'null');localStorage.removeItem(K)}catch{}if(!x?.armor)return null;
+ const b=x.buildId&&BU.find(l=>l.build.id===x.buildId),p=persoDe(x.classType),base=b?clone(b):{classType:x.classType,subclass:{element:x.element||(p&&compte.items.find(i=>i.slot==='subclass'&&i.location==='equipped'&&i.characterId===p.id)?.element)},weapons:{},mods:{},stats:{}};
+ const l=norm({...base,armor:x.armor,stats:x.stats||base.stats,mods:Object.fromEntries(Object.keys(A).map(k=>{const v=split(norm({classType:x.classType,mods:{[k]:x.mods?.[k]||[]}}),k),u=b?split(b,k):{s:[]};return[k,join({g:v.g,s:v.s.length?v.s:u.s,t:v.t})]}))});
+ const m=ajoute(b?{...l,build:b.build}:l,x.name||'Armure optimisée');if(b){m.notes=notesB(b.build);put(m);commit()}if(x.equiper)setTimeout(()=>ouvreApp(m));else setTimeout(()=>toast('Ajouté à tes loadouts.'));return m.id}
+const lireAncre=()=>{if(location.hash==='#armures'){const id=recuArmures();if(id)history.replaceState({sel:id},'','#l='+encodeURIComponent(id));return id}const s=location.hash.match(/^#p=(.+)$/);if(s){const x=lisPartage(s[1]);if(!x){setTimeout(()=>toast('Ce lien est incomplet. Demande à le recevoir en entier.'));return null}if(PA.length>1){setTimeout(recus);return null}if(x.equiper)setTimeout(()=>ouvreApp(PA[0]));return PA[0].id}
+ const m=location.hash.match(/^#(build|l)=(.+)$/);if(!m)return null;let v;try{v=decodeURIComponent(m[2])}catch{return null}return m[1]==='build'?'build:'+v:v};
+addEventListener('popstate',()=>{state.sel=lireAncre();for(const d of document.querySelectorAll('dialog[open]'))if(d.id!=='app'||!AP?.cours)d.close();vue()});
+/* ---------- Modification, enregistrée au fur et à mesure ---------- */
+function toast(t,u,b='Annuler'){clearTimeout(tt);undo=u||null;$('toast-t').textContent=t;$('toast-b').textContent=b;$('toast-b').hidden=!u;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,u?9000:3500)}
+const last=()=>Math.max(0,...all().map(l=>l.order))+1;
+function change(f){const l=cour();if(!l)return;const s=clone(l),lost=[];f(l);legal(l,lost);l.updatedAt=Date.now();garde(l);vue();
+ if(lost.length)toast(`${lost.length} choix retiré${lost.length>1?'s':''}, car incompatible${lost.length>1?'s':''}.`,()=>{if(s.id===BR?.id)BR=s;else{put(s);commit()}vue()})}
+function ajoute(x,nom){const n=Date.now(),l=norm({...x,name:nom});const deB=x.build?.id||x.origineBuild;if(deB)l.origineBuild=deB;for(const k of ['build','rempli','vider','nameHash','iconHash','colorHash','game','index','characterId','instanceId','source','manquants','sample','partage'])delete l[k];Object.assign(l,{id:nid(),name:String(nom).slice(0,60),favorite:false,createdAt:n,updatedAt:n,order:last()});put(l);commit();return l}
+let P=null;
+function target(l,p){const [a,b,c]=p.split('.'),s=l.subclass,d=doc(l);
+ if(a==='super')return{t:'Super',v:s.super,o:d.supers,set:x=>s.super=x};
+ if(AB[a])return{t:AB[a][1],v:s[a],o:d[AB[a][0]],set:x=>s[a]=x};
+ if(a==='aspects'||a==='fragments')return{t:a==='aspects'?'Aspect':'Fragment',v:s[a][b],o:(d[a]||[]).filter(h=>h===s[a][b]?.hash||!s[a].some(o=>o.hash===h)),set:x=>{x?s[a][b]?s[a][b]=x:s[a].push(x):s[a].splice(b,1)}};
+ if(a==='weapons')return{t:W[b],v:l.weapons[b],o:AW.filter(w=>w.slot===b).sort((x,y)=>(y.exo||0)-(x.exo||0)).map(w=>w.hash),set:x=>l.weapons[b]=x};
+ if(a==='armor')return{t:A[b],v:l.armor[b],o:armorOpts(l.classType,b),set:x=>l.armor[b]=x,n:'Exotiques d’abord, puis les pièces d’ensemble.'};
+ if(a==='mods'&&c==='x'){const r=split(l,b),ty=h=>D.mods[b].includes(h)?'':D.mods.general.includes(h)?'Mod de stats':'Ajustement, armure T5 seulement';return{t:'Ajouter un mod, '+A[b].toLowerCase(),v:null,o:[...(r.s.length<3?D.mods[b]:[]),...(r.g?[]:D.mods.general),...(r.t?[]:D.ajustements)],n:`${cost(l,b)} d’énergie déjà utilisés sur cette pièce.`,m:h=>[ty(h),meta(G[h])].filter(Boolean).join(' · '),set:x=>{if(!x)return;if(D.mods[b].includes(x.hash))r.s.push(x);else if(D.mods.general.includes(x.hash))r.g=x;else r.t=x;l.mods[b]=join(r)}}}
+ if(a==='mods'){const r=split(l,b),w=c==='g'?'g':c==='t'?'t':null;return{t:(w==='g'?'Mod de stats, ':w==='t'?'Mod d’ajustement, ':'Mod, ')+A[b].toLowerCase(),v:w?r[w]:r.s[c],o:w==='g'?D.mods.general:w==='t'?D.ajustements:D.mods[b],n:w==='t'?'Seulement sur une armure T5 (palier 5).':`${cost(l,b)} d’énergie déjà utilisés sur cette pièce.`,set:x=>{if(w)r[w]=x;else if(x)r.s[c]?r.s[c]=x:r.s.push(x);else r.s.splice(c,1);l.mods[b]=join(r)}}}
+ if(a==='artifact')return{t:'Artéfact',v:l.artifact.item,o:D.artefacts.map(x=>x.hash),set:x=>{l.artifact.item=x;l.artifact.perks=Array(7).fill(null)},n:'En changer vide les perks choisis.'};
+ if(a==='art'){const k=artOf(l.artifact.item);return{t:'Perk d’artéfact',v:l.artifact.perks[b],o:artOpts(k,+b).filter(h=>h===l.artifact.perks[b]?.hash||!l.artifact.perks.some(o=>o?.hash===h)),set:x=>l.artifact.perks[b]=x,m:h=>'Palier '+pal(k,{hash:h})}}}
+
+function picker(){const q=key($('pick-q').value).split(/\s+/).filter(Boolean),all=(P.o||[]).filter(h=>{const i=G[h]||WP[h];const t=key([i.fr,i.en,meta(i),efx(i)].join(' '));return q.every(w=>t.includes(w))&&(!(mien&&P.mine&&$('pick-m').checked)||mien.has(h)||(i.autres||[]).some(x=>mien.has(x)))}),rg=P.rang,sh=(rg?[...all].sort((a,b)=>(rg.get(b)||0)-(rg.get(a)||0)):all).slice(0,60);
+ $('pick-l').innerHTML=(P.v?'<button class="slot" data-h="" style="grid-template-columns:minmax(0,1fr)"><b>Retirer ce choix</b></button>':'')+sh.map(h=>{const i=G[h]||WP[h],a=artOf({hash:h}),m=P.m?P.m(h):a?'Avec : '+a.conseils.join(', '):meta(i);return `<button class="slot ${i.exo?'exo':''}" data-h="${h}" aria-pressed="${P.v?.hash===h}">${ico(h)}<span class="txt"><b>${esc(i.fr)}</b>${m?`<small>${esc(m)}</small>`:''}</span>${efx(i)?`<p>${esc(efx(i))}</p>`:''}</button>`}).join('')+(all.length>60?`<p class="vide" style="padding:6px 0">${all.length-60} autres résultats. Précise ta recherche.</p>`:'')+(all.length?'':'<p class="vide">Rien ne correspond à cette recherche.</p>')}
+
+function open(p){P=target(cour(),p);if(!P)return;P.path=p;P.rang=null;if(WA&&compte&&p.startsWith('weapons.')){const l=cour(),k=p.slice(8);P.rang=new Map(parArme(l,k,null,null).miennes.map(x=>[AW.find(w=>w.hash===x.item.hash||(w.autres||[]).includes(x.item.hash))?.hash,x.total]))}$('pick-h').textContent=P.t;$('pick-n').textContent=P.n||'';$('pick-q').value='';P.mine=/^(weapons|armor)/.test(p);$('pick-ml').hidden=!(mien&&P.mine);if(mien&&P.mine)$('pick-m').checked=true;$('pick').showModal();picker();$('pick-l').scrollTop=0;setTimeout(D2.ferme)}
+$('pick-q').oninput=picker;$('pick-m').onchange=picker;$('pick-x').onclick=()=>$('pick').close();
+$('pick-l').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const p=P.path,h=b.dataset.h;$('pick').close();change(l=>{target(l,p)?.set(h?mk(h):null)});document.querySelector(`[data-s="${p}"],[data-det="${p}"]`)?.focus({preventScroll:true})};
+/* ---------- Nouveau loadout ---------- */
+let versEmp=null;
+function nouveau(emp=null){versEmp=emp;const p=persoDe(state.cls),mes=emp!==null?mine():[];
+ $('new-h').textContent=emp!==null?`Remplir l’emplacement ${emp+1}`:'Nouveau loadout';
+ $('new-c').innerHTML=`${mes.length?`<div><h3>Avec un de mes loadouts</h3><ul class="tuiles">${mes.map(l=>`<li>${tuile(l,EL[l.subclass.element])}</li>`).join('')}</ul></div>`:''}${p?`<div><h3>Avec ce que je porte</h3><button class="d-btn" id="n-porte">Copier mon équipement actuel</button></div>`:''}
+ <div><h3>De zéro : choisis une doctrine</h3><div class="elts">${Object.keys(EL).map(k=>`<button data-el="${k}">${emb(k,state.cls)}${EL[k]}</button>`).join('')}</div></div>${BU.some(l=>l.classType===state.cls)?`<div><h3>Avec un build recommandé</h3><a class="d-btn" href="${esc(lienBuilds())}">Voir les builds</a></div>`:''}`;$('new').showModal()}
+function porte(p){const eq=compte.items.filter(i=>i.location==='equipped'&&i.characterId===p.id),l={classType:p.classType,subclass:{aspects:[],fragments:[]},weapons:{},armor:{},mods:{},stats:{}};
+ for(const i of eq){const o={hash:i.hash,name:i.name,instanceId:i.instanceId},de=k=>i.plugs.filter(x=>x.kind===k);if(i.slot==='subclass')l.subclass={element:i.element,super:de('super')[0],aspects:de('aspect'),fragments:de('fragment'),classAbility:de('classAbility')[0],jump:de('movement')[0],melee:de('melee')[0],grenade:de('grenade')[0]};else if(i.slot in W)l.weapons[i.slot]=o;else if(i.slot in A){l.armor[i.slot]=o;l.mods[i.slot]=de('mod')}}
+ const st=compte.characters.find(c=>c.id===p.id).stats||{};for(const t of D.stats)if(st[t.hash]!=null)l.stats[t.key]=st[t.hash];return l}
+$('new').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const emp=versEmp,p=persoDe(state.cls),lie=l=>{if(emp!==null&&p){l.jeu={characterId:p.id,index:emp};put(l);commit()}return l};
+ if(b.dataset.ferme!==undefined)return $('new').close();
+ if(b.dataset.id){$('new').close();const l=lie(L[b.dataset.id]);show(l.id);return ouvreApp(l)}
+ if(b.dataset.el){$('new').close();show(lie(ajoute({classType:state.cls,subclass:{element:b.dataset.el}},'Nouveau loadout')).id);$('e-name').select()}
+ if(b.id==='n-porte'){$('new').close();show(lie(ajoute(porte(p),'Mon équipement')).id);$('e-name').select()}
+});
+/* ---------- Mettre dans le jeu ---------- */
+let AP=null;const empreinte=l=>JSON.stringify([l.subclass,l.weapons,l.armor,l.mods]),idTxt=l=>[l.nameHash,l.iconHash,l.colorHash].join();
+const ctx={get jeu(){return D},roll:id=>SC[id]||0,collection:h=>bloq().has(h)?'débloqué, mais non récupérable dans tes Collections':coll().has(h)?'à récupérer dans tes Collections, en jeu':null,memes:h=>{const n=(G[h]||WP[h])?.fr;return[...(memes.get(h)||[]),...(n&&compte?compte.items.filter(i=>key(i.name.fr)===key(n)).map(i=>i.hash):[])]},nom:h=>(G[h]||WP[h])?.fr||'un élément',cout:h=>(G[h]?.cost)??(/^(1980618587|2121121504|1078080765|3820147479|1803434835|2269836811|3200810407)$/.test(h)?0:4),porte:(s,c)=>compte.items.find(i=>i.slot===s&&i.location==='equipped'&&i.characterId===c)};
+const RAPPEL='À faire en orbite, à la Tour ou jeu fermé.';
+function boite(t,h){$('app-h').textContent=t;$('app-c').innerHTML=h;$('app-x').disabled=false;if(!$('app').open)$('app').showModal();$('app').scrollTop=0}
+function ouvreApp(l){AP=null;const br=l===BR;
+ if(!enLigne())return boite('Équiper en jeu',`<p>Une page Claude ne peut pas parler à Bungie. Cette action marche sur ton site, avec ton compte relié.</p>${L[l.id]?'<p>Pour y emmener ce loadout : « Importer / exporter », copie le texte, puis colle-le au même endroit sur le site.</p>':''}<div class="barre"><a class="d-btn go" target="_blank" rel="noopener" href="${SITE}${l.build?'#build='+encodeURIComponent(l.build.id):''}">Ouvrir le site</a></div>`);
+ if(!compte||!connecte())return boite('Équiper en jeu',`<p>${compte?'Ta connexion à Bungie a expiré.':'Ton compte Bungie n’est pas encore relié.'} Connecte-toi, puis reviens ici.</p><div class="barre"><a class="d-btn go" href="${esc(lienCompte())}">Me connecter</a></div>`);
+ const ps=compte.characters.filter(p=>p.classType===l.classType);if(!ps.length)return boite('Équiper en jeu',`<p>Tu n’as pas de personnage ${CL[l.classType]} sur ce compte.</p>`);
+ const lie=l.jeu&&ps.some(p=>p.id===l.jeu.characterId)?l.jeu:null,c=lie?.characterId||ps[0].id,n=D.emplacementsLoadoutJeu||10,libre=[...Array(n).keys()].find(i=>!jeu.some(x=>x.characterId===c&&x.index===i));
+ AP={l,c,ps,emp:br?l.index:lie?lie.index:libre??null,choix:{},cours:false,fixe:br};if(br)AP.c=l.characterId;AP.l=br?l:AP.l;dessineApp();prechauffe()}
+/* Charge d'avance les châsses utiles, pendant que la fenêtre est lue */
+function prechauffe(){const p=AP.plan,ids=[p.doctrine?.instanceId,...Object.keys(A).filter(k=>p.mods[k].length).map(k=>(p.pieces.find(x=>x.slot===k)?.item||ctx.porte(k,AP.c))?.instanceId)].filter(Boolean);if(ids.length)Promise.resolve(D2Compte.chasses(ids)).catch(()=>{})}
+/* Emplacement du jeu qui contient déjà ce loadout : un seul appel suffit */
+function enDirect(){if(AP.fixe||AP.sm||Object.keys(AP.choix).length)return null;const x=D2Appliquer.dejaEnJeu(AP.l,jeu,AP.c,AP.l.jeu?.characterId===AP.c&&AP.emp===AP.l.jeu.index?AP.emp:null);return x&&(AP.emp===null||AP.emp===x.index)?x:null}
+const porteTout=o=>[...Object.values(o.weapons),...Object.values(o.armor)].filter(Boolean).every(x=>compte.items.some(i=>i.instanceId===x.instanceId&&i.location==='equipped'&&i.characterId===AP.c));
+const occupe=()=>AP.emp===null?null:jeu.find(x=>x.characterId===AP.c&&x.index===AP.emp);
+const OU={equipped:'Déjà porté',inventory:'Sur ton personnage',vault:'Dans le coffre',postmaster:'Chez le commis des postes'};
+const planApp=()=>D2Appliquer.planifier(AP.sm?{...AP.l,vider:(AP.l.vider||[]).filter(k=>!A[k]),mods:Object.fromEntries(Object.keys(A).map(k=>[k,[]]))}:AP.l,compte,AP.c,ctx,AP.choix);
+function dessineApp(){const vite=enDirect();const p=AP.plan=planApp(),n=D.emplacementsLoadoutJeu||10,o=occupe(),l=AP.l,rien=!p.pieces.length&&!p.doctrine&&!Object.values(l.mods).flat().length,noms=AP.emp!==null&&!o?identites().noms:[];
+ const im=i=>D2.icone(ih(i.hash),0,(i.icon||'').replace('https://www.bungie.net',''));
+ const lig=x=>`<li>${im(x.item)}<span>${esc(x.item.name.fr)}<small>${x.remplace?`Remplace ${esc(x.remplace.name.fr)}, car un seul exotique est permis`:x.relais?`Porté par ton autre personnage, qui mettra ${esc(x.relais.name.fr)} à la place`:x.item.characterId&&x.item.characterId!==AP.c?'Sur un autre personnage':OU[x.item.location]}</small></span>${x.autres.length>1?`<select data-ex="${x.slot}" aria-label="Roll de ${esc(x.item.name.fr)}">${x.autres.map((i,k)=>`<option value="${esc(i.instanceId)}" ${i===x.item?'selected':''}>${i.power?i.power+', ':''}${i.plugs.filter(q=>q.kind==='perk').slice(-2).map(q=>esc(q.name.fr)).join(' + ')||'roll '+(k+1)}</option>`).join('')}</select>`:'<span></span>'}</li>`;
+ boite(AP.fixe?`Enregistrer l’emplacement ${AP.emp+1}`:`Équiper «\u00a0${l.name}\u00a0»`,`${AP.fixe?'':AP.ps.length>1?`<label>Personnage<select id="ap-c">${AP.ps.map(q=>`<option value="${q.id}" ${q.id===AP.c?'selected':''}>${CL[q.classType]} ${q.light}</option>`).join('')}</select></label>`:''}
+ ${AP.fixe?'':`<div><h3>1. Dans quel emplacement ?</h3><div class="emps">${Array.from({length:n},(_,i)=>{const x=jeu.find(q=>q.characterId===AP.c&&q.index===i);return `<button data-emp="${i}" aria-pressed="${AP.emp===i}"><b>${i+1}</b>${x?esc(x.name):'<small>Libre</small>'}</button>`}).join('')}<button class="seul" data-emp="" aria-pressed="${AP.emp===null}"><b>Équiper sans enregistrer</b></button></div>
+ ${vite?`<p style="margin-top:8px">Ce loadout est déjà enregistré dans l’emplacement ${vite.index+1}. Il s’équipe d’un coup.</p>`:o?`<p style="margin-top:8px;color:var(--exo)">L’emplacement ${AP.emp+1} contient « ${esc(o.name)} ». Il sera remplacé. Une copie sera gardée dans « Mes loadouts ».</p>`:''}${noms.length?`<label style="display:block;margin-top:10px">Nom en jeu<select id="ap-n">${noms.map(x=>`<option value="${x.hash}" ${String(x.hash)===String(AP.nom)?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label>`:''}</div>`}
+ <div><h3>${AP.fixe?'':'2. '}Ce qui sera équipé</h3>${aRemplir(l,true,l.build).length?'<button class="d-btn" id="ap-rempl" style="margin-bottom:12px">Compléter les cases vides avec mon équipement</button>':''}<ul class="plan">${p.doctrine?`<li>${emb(l.subclass.element,l.classType)}<span>${esc(p.d.name)}<small>Super, compétences, aspects et fragments du loadout</small></span><span></span></li>`:''}${p.pieces.map(lig).join('')}${p.manque.map(m=>`<li class="non">${m.voulu?ico(m.voulu.hash):'<span></span>'}<span>${esc(m.voulu?nm(m.voulu):m.nom)}<small>Sauté : ${esc(m.raison)}. ${m.mod?'':m.slot==='subclass'?'Ta doctrine actuelle reste.':'Ta pièce actuelle reste.'}</small></span><span></span></li>`).join('')}</ul>
+ ${!vite&&!AP.fixe&&Object.values(l.mods).flat().length?`<label class="fav" style="margin-top:10px"><input type="checkbox" id="ap-sm" ${AP.sm?'checked':''}>Garder mes mods actuels (plus rapide)</label>`:''}${p.coffrePlein?'<p class="err" style="margin-top:8px">Ton coffre est plein. Libère au moins une place, sinon Bungie refusera de déplacer tes pièces.</p>':''}<p style="margin-top:8px;color:var(--mut)">Le reste de ton équipement ne change pas.${p.place.length?` Ton personnage est plein : ${p.place.map(x=>esc(x.name.fr)).join(', ')} ${p.place.length>1?'iront':'ira'} au coffre.`:''}${p.artefact?' L’artéfact se règle dans le jeu.':''}</p></div>
+ <div class="bas"><p>${RAPPEL}</p><div class="barre"><button class="d-btn go" id="ap-go" ${rien?'disabled':''}>${vite?'Équiper':AP.emp===null?'Équiper maintenant':AP.fixe?'Équiper et enregistrer':o?`Équiper et remplacer « ${esc(o.name)} »`:`Équiper et enregistrer dans l’emplacement ${AP.emp+1}`}</button></div></div>`)}
+let IDS={noms:[],icones:[],couleurs:[]};const identites=()=>IDS;
+function idPour(o){if(o?.nameHash&&o.iconHash&&o.colorHash)return{nameHash:o.nameHash,iconHash:o.iconHash,colorHash:o.colorHash};const i=identites();return{nameHash:+AP?.nom||i.noms[0]?.hash,iconHash:i.icones[0]?.hash,colorHash:i.couleurs[0]?.hash}}
+async function sauveCopie(o){if(o&&!all().some(l=>l.origine===o.id&&JSON.stringify(objs(l).map(x=>x.hash))===JSON.stringify(objs(o).map(x=>x.hash)))){const l=ajoute(o,`Avant : ${o.name}`);l.origine=o.id;put(l);commit()}}
+/* Relecture du compte après un envoi : l'envoi suivant l'attend, pour ne pas partir d'un ancien état */
+let RE=null;
+async function lancer(){if(RE){$('ap-go').disabled=true;$('ap-go').textContent='Lecture du compte…';await RE;AP.plan=planApp()}const o=occupe();if(!AP.garde){gardeAvant(AP.c);AP.garde=true}AP.cours=true;AP.t0=Date.now();$('app-x').disabled=true;$('app-c').innerHTML='<p id="ap-t" role="status">Préparation…</p><div class="prog"><i id="ap-b" style="width:2%"></i></div><p>Garde cette page ouverte.</p>';
+ let r;const vite=enDirect();try{if(o&&!vite)await sauveCopie(o);AP.ident=idPour(AP.fixe?AP.l:o);const dit=e=>{if(!$('ap-t'))return;$('ap-t').textContent=e.quoi+'…';$('ap-b').style.width=Math.min(97,e.fait/e.total*100)+'%'};
+ if(vite){AP.vite=vite;dit({quoi:'Équiper le loadout',fait:1,total:2});await D2Compte.ecriture.equiperLoadout(AP.c,vite.index);AP.cours=false;return fini({faits:['x'],echecs:[],enregistre:AP.emp!==null})}
+ /* Emplacement modifié et pas encore porté : on l'équipe d'un coup, puis seules les différences sont envoyées */
+ if(AP.fixe&&o&&!porteTout(o)){dit({quoi:'Équiper le loadout',fait:1,total:4});try{await D2Compte.ecriture.equiperLoadout(AP.c,AP.emp);for(let n=0;n<3;n++){if(n)await new Promise(f=>setTimeout(f,1200));await D2Compte.actualiser();await relire();if(porteTout(o))break}AP.plan=planApp()}catch(e){if(['lieu','droits','expire','maintenance','attente'].includes(e.code))throw e}}
+ r=await D2Appliquer.executer(AP.plan,ctx,{emplacement:AP.emp,identite:AP.ident,etape:dit});
+ /* Un refus de passage (compte pas encore à jour chez Bungie) : on relit, puis on renvoie seulement ce qui manque, une fois */
+ if(!r.arret&&r.echecs.some(x=>x.code&&!DEFINITIF.includes(x.code))){dit({quoi:'Une étape a été refusée, je relis ton compte et je réessaie',fait:9,total:10});await new Promise(f=>setTimeout(f,1500));await D2Compte.actualiser();await relire();AP.plan=planApp();const q=await D2Appliquer.executer(AP.plan,ctx,{emplacement:AP.emp,identite:AP.ident,etape:dit});r={...q,faits:[...r.faits,...q.faits]}}}catch(e){r={faits:r?.faits||[],echecs:[{quoi:'Envoi',raison:e.message,code:e.code}],enregistre:false,arret:e}}
+ AP.cours=false;fini(r)}
+const DEFINITIF=['verrou','cout','interdit','droits','regle'];
+async function lie(){const l=L[AP.l.id];if(l&&AP.emp!==null){l.jeu={characterId:AP.c,index:AP.emp};put(l);commit()}}
+/* Va en orbite : l'appli retente toute seule, 10 minutes au plus */
+let AT=null;const stopAT=()=>{clearInterval(AT?.i);AT=null};
+function attends(){const fin=AT?.fin||Date.now()+6e5;stopAT();let n=15;const dit=()=>{const x=$('ap-w');if(!x||!$('app').open)return stopAT();x.textContent=`Nouvel essai dans ${n} s. Garde cette page ouverte.`;if(n--<=0){const f=AT.fin;clearInterval(AT.i);if(Date.now()>f){AT=null;x.textContent='J’ai arrêté d’essayer après 10 minutes.';return}AP.plan=planApp();lancer()}};AT={fin,i:setInterval(dit,1000)};$('ap-att').textContent='Arrêter';$('ap-att').id='ap-stop';dit()}
+async function fini(r){if(r.enregistre)await lie();const ko=r.echecs.length,cible=AP.fixe&&r.enregistre?`jeu-${AP.c}-${AP.emp}`:null,A0=AP,code=r.arret?.code,suite=AT&&code==='lieu';if(!suite)stopAT();
+ const rendu=ko&&code==='lieu'?`<div class="aide"><p><b>Ton personnage est en activité.</b> Bungie ne change l’équipement qu’en orbite, à la Tour ou jeu fermé.</p><p id="ap-w" class="gris" role="status"></p></div>`
+  :ko&&code==='expire'?`<p>Ta connexion à Bungie a expiré. Reconnecte-toi, puis relance ce loadout.</p>`
+  :ko?`<div><h3>Ce qui n’a pas marché</h3><ul style="margin:0;padding-left:22px">${r.echecs.map(x=>`<li>${esc(x.quoi)} : ${esc(x.raison)}</li>`).join('')}</ul></div>`:'';
+ boite(!ko?'C’est équipé':r.faits.length?'Équipé en partie':'Rien n’a changé en jeu',`${!ko?`<p>${r.enregistre?`« ${esc(AP.l.name)} » est équipé et enregistré dans l’emplacement ${AP.emp+1}.`:`« ${esc(AP.l.name)} » est équipé.`} <span class="gris">Terminé en ${Math.max(1,Math.round((Date.now()-AP.t0)/1000))} s.</span></p><p id="ap-v" class="gris" role="status">Vérification sur ton compte…</p>`:`${rendu}${r.faits.length?`<p>${r.faits.length} étape${r.faits.length>1?'s':''} réussie${r.faits.length>1?'s':''}, elles ne seront pas refaites.${AP.emp!==null&&!r.enregistre?` L’emplacement ${AP.emp+1} n’a pas été touché.`:''}</p>`:''}`}
+ <div class="barre">${ko?code==='expire'?`<a class="d-btn go" href="${esc(lienCompte())}">Me reconnecter</a>`:`${code==='lieu'?'<button class="d-btn go" id="ap-att">Réessayer dès que je suis en orbite</button>':''}<button class="d-btn ${code==='lieu'?'':'go'}" id="ap-re">Réessayer</button>${r.faits.length&&AP.emp!==null&&!r.arret&&!r.enregistre?'<button class="d-btn" id="ap-quand">Enregistrer quand même</button>':''}`:'<button class="d-btn go" id="ap-ok">Terminé</button>'}${r.faits.length&&avantDe(AP.c)&&AP.l.id!=='avant'?'<button class="d-btn" id="ap-avant">Remettre ma tenue d’avant</button>':''}</div>`);
+ if(suite)attends();
+ RE=(async()=>{try{await D2Compte.actualiser();await relire();if(!ko)for(let n=0;n<3;n++){const m=pasMis();if(!m.length||n===2){const v=AP===A0&&$('ap-v');if(v){v.textContent=m.length?`Pas encore visible sur ton compte : ${m.join(', ')}. Bungie a parfois du retard. Si la pièce manque aussi en jeu, relance l’envoi.`:'Vérifié : tout est bien porté.';v.className=m.length?'err':'gris'}break}await new Promise(f=>setTimeout(f,2000));await D2Compte.actualiser();await relire()}}catch{const v=$('ap-v');if(v)v.textContent=''}})();await RE;RE=null;if(cible&&AP===A0){BR=null;state.sel=jeu.some(x=>x.id===cible)?cible:null;history.replaceState({sel:state.sel},'',state.sel?'#l='+state.sel:location.pathname);vue()}}
+/* Pièces demandées que le compte ne montre pas comme portées */
+const pasMis=()=>{const l=AP.vite;return l?pasPorte(l,AP.c):D2Appliquer.pasPortees(AP.plan,compte).map(p=>p.item.name.fr)};
+const pasPorte=(l,c)=>[...Object.values(l.weapons),...Object.values(l.armor)].filter(o=>o?.instanceId&&compte.items.some(i=>i.instanceId===o.instanceId)&&!compte.items.some(i=>i.instanceId===o.instanceId&&i.location==='equipped'&&i.characterId===c)).map(nm);
+/* Équiper un loadout du jeu en un appel, puis vérifier que tout a suivi */
+async function equipeJeu(l,b){if(!connecte())return ouvreApp(l);const t=b.textContent;b.disabled=true;b.textContent='En cours…';gardeAvant(l.characterId);
+ try{if(RE)await RE;await D2Compte.ecriture.equiperLoadout(l.characterId,l.index);toast(`Loadout « ${l.name} » équipé.`,()=>ouvreAvant(l.characterId),'Remettre ma tenue d’avant');
+  RE=(async()=>{try{for(let n=0;n<3;n++){if(n)await new Promise(f=>setTimeout(f,2000));await D2Compte.actualiser();await relire();const m=pasPorte(l,l.characterId);if(!m.length)return;if(n===2)toast(`Pas encore porté : ${m.join(', ')}.`,()=>{const x=ajouteTemp(l);ouvreApp(x);AP.emp=null;dessineApp()},'Compléter')}}catch{}})();RE.then(()=>RE=null)}
+ catch(x){toast(x.message)}if(b.isConnected){b.disabled=false;b.textContent=t}}
+const ajouteTemp=l=>{const x=clone(l);x.id='temp';delete x.game;return x};
+function ouvreAvant(c){const l=tenueAvant(c);if(!l)return toast('Je n’ai plus ta tenue d’avant.');ouvreApp(l);if(!AP)return;AP.c=c;AP.emp=null;dessineApp()}
+$('app-x').onclick=()=>$('app').close();$('app').addEventListener('close',stopAT);$('app').addEventListener('cancel',e=>{if(AP?.cours)e.preventDefault()});
+$('app').addEventListener('change',e=>{if(e.target.dataset.ex){AP.choix[e.target.dataset.ex]=e.target.value;dessineApp()}else if(e.target.id==='ap-sm'){AP.sm=e.target.checked;const t=$('app').scrollTop;dessineApp();$('app').scrollTop=t;$('ap-sm')?.focus({preventScroll:true})}else if(e.target.id==='ap-c'){AP.c=e.target.value;AP.choix={};dessineApp()}else if(e.target.id==='ap-n')AP.nom=e.target.value});
+$('app').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.emp!==undefined){const t=$('app').scrollTop;AP.emp=b.dataset.emp===''?null:+b.dataset.emp;dessineApp();$('app').scrollTop=t;document.querySelector(`[data-emp="${b.dataset.emp}"]`)?.focus({preventScroll:true})}
+ if(b.id==='ap-go'){if(AP.emp!==null&&!occupe()&&$('ap-n'))AP.nom=$('ap-n').value;lancer()}if(b.id==='ap-rempl'){AP.l=clone(AP.l);remplir(AP.l,AP.l.build);dessineApp()}if(b.id==='ap-re'){stopAT();b.disabled=true;if(RE)await RE;AP.plan=planApp();return lancer()}if(b.id==='ap-att')return attends();if(b.id==='ap-stop'){stopAT();$('ap-w').textContent='';b.id='ap-att';b.textContent='Réessayer dès que je suis en orbite';return}if(b.id==='ap-avant'){const c=AP.c;b.disabled=true;if(RE)await RE;return ouvreAvant(c)}if(b.id==='ap-recus'){let k=0,d;for(const x of PA){if(all().some(l=>meme(l,x)))continue;d=ajoute(x,x.name);if(x.notes)d.notes=x.notes;k++}commit();$('app').close();if(d)state.cls=d.classType;show(null);return toast(k?`${k} loadout${k>1?'s':''} ajouté${k>1?'s':''}.`:'Tu les as déjà tous.')}if(b.id==='ap-ok')$('app').close();
+ if(b.id==='ap-quand'){b.disabled=true;try{await D2Compte.ecriture.enregistrerLoadout(AP.c,AP.emp,AP.ident);await fini({faits:['x'],echecs:[],enregistre:true})}catch(x){b.disabled=false;toast(x.message)}}
+ if(b.id==='ap-nom'){const l=get(state.sel);b.disabled=true;try{await D2Compte.ecriture.renommerLoadout(l.characterId,l.index,{...idPour(l),nameHash:+$('ap-nn').value});await D2Compte.actualiser().catch(()=>{});await relire();$('app').close();vue();toast(`Emplacement ${l.index+1} renommé en jeu.`)}catch(x){b.disabled=false;$('ap-e').textContent=x.message}return}
+ if(b.id==='ap-vide'){const l=get(state.sel);b.disabled=true;try{await sauveCopie(l);await D2Compte.ecriture.viderLoadout(l.characterId,l.index);await D2Compte.actualiser().catch(()=>{});await relire();$('app').close();show(null);toast('Emplacement vidé. Une copie est dans « Mes loadouts ».')}catch(x){b.disabled=false;$('ap-e').textContent=x.message}}});
+/* ---------- Événements ---------- */
+/* Boutons du panneau de détail */
+addEventListener('click',e=>{const m=document.querySelector('details.menu[open]');if(m&&(!m.contains(e.target)||e.target.closest('.menu>div button')))m.open=false;
+ const b=e.target.closest?.('.d-pan button');if(!b)return;const pan=b.closest('.d-pan');let l=state.sel&&get(state.sel);if(!l)return;
+ if(b.dataset.pick){pan.close();return open(b.dataset.pick)}
+ if(b.dataset.otesug){pan.close();const [g,k]=b.dataset.otesug.split('.');l[g][k]=l.dorigine?.[g]?.[k]||null;l.rempli=l.rempli.filter(x=>x!==k);return vue()}
+ if(b.dataset.sug){pan.close();const [g,k]=b.dataset.sug.split('.'),it=compte.items.find(x=>x.instanceId===b.dataset.i);if(!it)return;
+  if(l.game)return metDrop(it.instanceId,l.id,b.dataset.sug);
+  if(l.build){l[g][k]=deItem(it);l.rempli=[...new Set([...(l.rempli||[]),k])];vue();return toast(`${it.name.fr} ajouté au build.`)}change(x=>x[g][k]=deItem(it))}});
+$('main').addEventListener('input',e=>{const i=e.target.id,v=e.target.value,l=cour();
+  if(i==='qm'){qm=v;vue();const q=$('qm');q?.focus();q?.setSelectionRange(v.length,v.length);return}
+ if(!l)return;if(i==='e-cls')return change(l=>l.classType=+v);if(i==='e-el')return change(l=>l.subclass.element=v);
+ if(i==='br-n'){l.nameHash=+v;l.name=IDS.noms.find(x=>x.hash===+v)?.nom||l.name;return}if(i==='e-name')l.name=v.trim()||'Sans nom';else if(i==='e-act')l.activity=v.trim()||'Toutes activités';else if(i==='e-notes')l.notes=v;else if(e.target.dataset.st)l.stats[e.target.dataset.st]=v===''?null:Math.max(0,Math.min(200,Math.round(+v)||0));else return;
+ l.updatedAt=Date.now();garde(l)});
+$('main').addEventListener('change',e=>{const k=e.target.dataset.st,l=cour();if(k&&l)e.target.value=l.stats[k]??''});
+$('main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const l=state.sel&&get(state.sel),i=b.id;
+ if(b.dataset.eqv)return equipeJeu(get(b.dataset.eqv),b);if(i==='b-avant')return ouvreAvant(persoDe(state.cls)?.id);if(i==='b-app')return partage(all(),`Lien copié avec ${all().length>1?'tes '+all().length+' loadouts':'ton loadout'}. Ouvre-le sur ton autre appareil.`,{garde:true});if(b.dataset.ign){oterDrop(b.dataset.ign);return vue()}if(b.dataset.drop)return metDrop(b.dataset.drop,b.dataset.l,b.dataset.w);if(b.dataset.det)return detail(b.dataset.det);if(b.dataset.s)return open(b.dataset.s);if(b.dataset.id)return show(b.dataset.id);if(b.dataset.libre)return nouveau(+b.dataset.libre);
+ if(i==='btn-new'||i==='t-new')return nouveau();if(i==='retour'){if(BR&&l===BR){const x=BR,ref=jeu.find(q=>q.characterId===x.characterId&&q.index===x.index),ch=!ref||empreinte(x)!==x.avant;BR=null;show(ref?.id||null);if(ch)toast('Modifications abandonnées.',()=>{BR=x;show(x.id)});return}return show(null)}
+ if(b.dataset.idt){l[b.dataset.idt]=+b.dataset.h;return vue()}if(i==='b-ranger'||i==='b-fini'){ranger=!ranger;return vue()}
+ if(i==='btn-io'){$('io-t').value=all().length?JSON.stringify(all(),null,1):'';$('io-e').textContent='';return $('io').showModal()}
+ if(i==='b-lire'){b.disabled=true;b.textContent='Lecture…';try{await D2Compte.actualiser();await relire();vue()}catch(x){vue();toast(x.message)}return}
+ const u=b.dataset.up,n=b.dataset.dn;if(u||n){const v=mine(),k=v.findIndex(l=>l.id===(u||n)),j=k+(u?-1:1);if(!v[j])return;[v[k],v[j]]=[v[j],v[k]];v.forEach((l,q)=>{if(l.order!==q+1){l.order=q+1;put(l)}});commit();vue();document.querySelector(`[data-${u?'up':'dn'}="${u||n}"]`)?.focus();return}
+ if(!l)return;
+ if(i==='a-app')return ouvreApp(l);
+ if(i==='a-rempl'){if(l.build){remplir(l,l.build);vue();return toast('Cases vides complétées avec ton équipement.')}change(x=>remplir(x,null));return toast('Cases vides complétées avec ton équipement.')}
+ if(i==='a-mod'){if(!connecte())return ouvreApp(l);modifier(l);return show(BR.id)}
+ if(i==='a-enr'){if(!connecte())return ouvreApp(l);if(empreinte(l)===l.avant&&idTxt(l)!==l.idAvant){b.disabled=true;try{await D2Compte.ecriture.renommerLoadout(l.characterId,l.index,idPour(l));await D2Compte.actualiser().catch(()=>{});await relire();const x=`jeu-${l.characterId}-${l.index}`;BR=null;show(x);toast('Nom, icône et couleur enregistrés en jeu.')}catch(x){b.disabled=false;toast(x.message)}return}if(empreinte(l)===l.avant)return toast('Rien n’a changé.');l.vider=l.pleins.filter(k=>!(l.mods[k]||l.subclass[k]).length);return ouvreApp(l)}
+ if(i==='a-copie'){const c=ajoute(l.build?{...l,notes:notesB(l.build)}:l,l.name);show(c.id);return toast(l.game?'Copié dans « Mes loadouts ».':'Ajouté à tes loadouts. Tu peux le modifier.')}
+ if(i==='a-dup'){show(ajoute(l,(l.name+' (copie)').slice(0,60)).id);return toast('Copie ajoutée à tes loadouts.')}
+ if(i==='a-fav'){l.favorite=!l.favorite;put(l);commit();return vue()}
+ if(i==='a-del'){const c=clone(l);delete L[l.id];dirty=dirty.filter(x=>x!==l.id);gone.push(l.id);commit();show(null);return toast('Loadout supprimé.',()=>{put(c);commit();show(c.id)})}
+ if(i==='a-equip')return equipeJeu(l,b);if(i==='a-part')return partage(l,'Lien copié. La personne qui l’ouvre voit ton loadout, sans tes rolls précis.');
+ if(i==='a-nom'){if(!connecte())return ouvreApp(l);return boite(`Renommer l’emplacement ${l.index+1}`,`<label>Le jeu impose cette liste de noms<select id="ap-nn">${IDS.noms.map(x=>`<option value="${x.hash}" ${x.hash===l.nameHash?'selected':''}>${esc(x.nom)}</option>`).join('')}</select></label><p id="ap-e" class="err" role="alert"></p><div class="barre"><button class="d-btn go" id="ap-nom">Renommer</button></div>`)}
+ if(i==='a-vider'){if(!connecte())return ouvreApp(l);return boite(`Vider l’emplacement ${l.index+1} ?`,`<p>« ${esc(l.name)} » sera retiré du jeu. Une copie reste dans « Mes loadouts ». Tes armes et tes armures ne bougent pas.</p><p id="ap-e" class="err" role="alert"></p><div class="barre"><button class="d-btn no" id="ap-vide">Vider l’emplacement</button></div>`)}});
+$('toast-b').onclick=()=>{$('toast').hidden=true;undo?.();undo=null};
+$('io-x').onclick=()=>$('io').close();
+$('io-copy').onclick=async()=>{try{await navigator.clipboard.writeText($('io-t').value);$('io-copy').textContent='Copié'}catch{$('io-t').select();$('io-e').textContent='Copie bloquée : le texte est sélectionné, utilise Ctrl+C.'}setTimeout(()=>$('io-copy').textContent='Copier',2000)};
+$('io-in').onclick=()=>{try{const j=JSON.parse($('io-t').value),a=(Array.isArray(j)?j:[j]).map(x=>x?.loadout?{classType:x.classType,activity:x.activity,artifact:x.artifact,stats:x.stats,name:x.name||x.title||x.titre,...x.loadout}:x);
+ if(!a.length||a.some(x=>!x||typeof x!=='object'||!(x.weapons||x.armor||x.subclass)))throw 0;let k=0,d;for(const x of a){if(x.id&&L[x.id])continue;const fav=!!x.favorite;d=ajoute(x,norm(x).name);d.favorite=fav;k++}
+ if(k)commit();$('io').close();if(k===1)show(d.id);else{if(d)state.cls=d.classType;show(null)}toast(k?`${k} loadout${k>1?'s':''} importé${k>1?'s':''}.`:'Ces loadouts sont déjà dans ta liste.')}catch{$('io-e').textContent='Ce texte n’est pas un loadout lisible. Colle le texte complet, tel qu’il a été copié.'}};
+/* ---------- Démarrage ---------- */
+async function relire(){await relis();armesCitees()}
+async function relis(){try{const c=await window.D2Compte?.lire?.();compte=c||null;if(!c){jeu=[];mien=null;return}
+ noms=new Set(c.items.map(x=>key(x.name.fr)));mien=new Set([...c.items.map(x=>x.hash),...Object.keys(G).filter(h=>noms.has(key(G[h].fr))),...AW.filter(w=>noms.has(key(w.fr))).map(w=>w.hash)].map(Number));nomsC=new Set((c.collections?.exotiques||[]).map(h=>key((G[h]||WP[h])?.fr)).filter(Boolean));if(!IDS.noms.length)try{const r=await D2Compte.identites();IDS={noms:r.noms||[],icones:r.icones||[],couleurs:r.couleurs||[]}}catch{}
+ jeu=c.loadouts.filter(x=>!x.vide&&(Object.values(x.weapons||{}).some(Boolean)||Object.values(x.armor||{}).some(Boolean)||x.subclass?.super)).map(x=>{const l=norm(x);l.id=x.id;l.game=true;return l})}catch{}}
+addEventListener('d2compte:maj',async e=>{if(AP?.cours)return;await relire();await noteRolls();const neufs=suisDrops();if(neufs.length&&(state.sel||document.querySelector('dialog[open]'))){const a=ameliorations().filter(x=>neufs.includes(x.it.instanceId))[0];if(a){const t=`Nouveau drop : ${a.it.name.fr} va mieux dans « ${a.l[0].l.name} ».`;BR&&state.sel===BR.id||document.querySelector('dialog[open]')?toast(t):toast(t,()=>show(null),'Voir')}}const l=state.sel&&get(state.sel);if(!document.querySelector('dialog[open]')&&(!state.sel||!l||l.game)&&!document.activeElement?.closest?.('#main input'))vue();});
+/* Range les attributs d'artéfact d'un build dans les 7 emplacements, selon leur palier */
+function artB(a){const k=a&&artOf(a);if(!k)return null;const P=Array(7).fill(null),t=a.perks.map(o=>({o,p:pal(k,o)})).filter(x=>x.p).sort((x,y)=>y.p-x.p);for(const x of t){const i=(x.p===3?[5,6]:x.p===2?[2,3,4,5,6]:[0,1,2,3,4,5,6]).find(i=>!P[i]);if(i!==undefined)P[i]=x.o}return{item:{hash:a.hash,name:a.name},perks:P}}
+async function start(){readLS();const J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():Promise.reject()).catch(()=>null);const [j,w,b]=await Promise.all([J('data/jeu.json?v=59fbccb0'),J('data/armes.json?v=1e80bc1c'),J('../builds/builds.json?v=4cb0c48d'),D2.pret?.catch?.(()=>{})]);
+ if(j&&w){D=j;G=j.objets;AW=w.armes;for(const a of AW){WP[a.hash]=a;const t=[a.hash,...(a.autres||[])];for(const x of t){WP[x]??=a;memes.set(x,t)}}}
+ for(const i in L)L[i]=norm(L[i]);
+ /* Même note que la page Builds : celle de l'exotique, en PvE */
+ const NE=Object.fromEntries((b?.exotiques||[]).map(e=>[e.id,e.niveau||D2.rangNiveau(e.meta,true)]));
+ BU=(b?.builds||[]).filter(x=>x.loadout&&x.id).map(x=>{const l=norm({artifact:artB(typeof x.artefact==='string'?b.artefacts?.[x.artefact]:x.artefact),...x.loadout,name:x.titre||x.loadout.name,classType:x.classType??x.loadout.classType});l.id='build:'+x.id;l.build=x;if(x.fragmentsLibres)l.fragLibre=x.fragmentsLibres;x.pr=b.objets?.[x.principal]?.name?.fr||'';x.niv=NE[x.principal]||0;l.notes=[x.usage,x.idee,MIS[x.mission]?.[0],ORI[x.origine]?.[0]].join(' ');return l}).sort((a,b)=>b.build.niv-a.build.niv||val(a.build.notes?.categorie)-val(b.build.notes?.categorie)||ORANG.indexOf(a.build.origine)-ORANG.indexOf(b.build.origine));
+ $('dl-act').innerHTML=[...new Set([...ACT,...all().map(l=>l.activity)])].map(a=>`<option value="${esc(a)}">`).join('');
+ await relire();try{const c=localStorage.getItem('d2fm.classe');state.cls=c!==null&&CL[c]?+c:compte?.characters[0]?.classType??all()[0]?.classType??0}catch{}
+ state.sel=lireAncre();const l=state.sel&&get(state.sel);if(l)state.cls=l.classType;else if(state.sel?.startsWith('build:'))setTimeout(()=>toast('Ce build n’existe plus. Voici les builds actuels.'));
+ $('ver').textContent=D?'version '+D.version.split('.')[0]:'';vue();connect();for(const b of BU)b.dorigine={weapons:clone(b.weapons),armor:clone(b.armor)};await chargeSug();await noteRolls();suisDrops();if(!document.querySelector('dialog[open]')&&!document.activeElement?.closest?.('#main input,#main textarea'))vue()}
+start();
+}</script></body></html>

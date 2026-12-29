@@ -1,0 +1,502 @@
+{
+"perk": {
+"type": "Mot de joueur",
+"texte": "Un bonus de l'arme. Les perks qui font la différence sont dans les deux colonnes placées après le canon et le chargeur.",
+"formes": [
+"perk",
+"perks"
+],
+"officiel": "Particularité"
+},
+"roll": {
+"type": "Mot de joueur",
+"texte": "Les perks tombés sur ton arme. Deux armes du même nom peuvent avoir des rolls très différents.",
+"formes": [
+"roll",
+"rolls"
+]
+},
+"god roll": {
+"type": "Mot de joueur",
+"texte": "Le meilleur roll possible d'une arme pour un usage précis.",
+"formes": [
+"god roll",
+"god rolls"
+]
+},
+"combo": {
+"type": "Mot de joueur",
+"texte": "Deux perks qui se renforcent l'un l'autre.",
+"formes": [
+"combo",
+"combos"
+]
+},
+"drop": {
+"type": "Mot de joueur",
+"texte": "Un objet que le jeu te donne en fin d'activité, dans un coffre ou sur un ennemi.",
+"formes": [
+"drop",
+"drops"
+]
+},
+"farm": {
+"type": "Mot de joueur",
+"texte": "Refaire une activité en boucle pour obtenir un objet précis.",
+"formes": [
+"farm",
+"farmer"
+]
+},
+"craft": {
+"type": "Mot de joueur",
+"texte": "Fabriquer l'arme toi-même en choisissant ses perks.",
+"formes": [
+"craft",
+"crafter",
+"craftée",
+"craftées"
+],
+"officiel": "Façonnage"
+},
+"masterwork": {
+"type": "Mot de joueur",
+"texte": "L'amélioration maximale d'une arme ou d'une armure.",
+"formes": [
+"masterwork"
+],
+"officiel": "Pièce maîtresse"
+},
+"T5": {
+"type": "Mot de joueur",
+"texte": "Le palier d'équipement le plus haut. Les paliers vont de 1 à 5.",
+"formes": [
+"T5"
+],
+"officiel": "Palier 5"
+},
+"archétype": {
+"type": "Mot de joueur",
+"texte": "Pour une arme, sa famille (« Armature… ») : elle fixe la cadence et les dégâts. Pour une armure, les stats qu'elle donne en priorité.",
+"formes": [
+"archétype",
+"archétypes"
+]
+},
+"add clear": {
+"type": "Mot de joueur",
+"texte": "Nettoyer vite les groupes de petits ennemis.",
+"formes": [
+"add clear"
+]
+},
+"adds": {
+"type": "Mot de joueur",
+"texte": "Les petits ennemis, nombreux et rapides à tuer.",
+"formes": [
+"adds",
+"add"
+]
+},
+"majeur": {
+"type": "Mot de joueur",
+"texte": "Un ennemi nettement plus solide que les adds.",
+"formes": [
+"majeur",
+"majeurs"
+]
+},
+"champion": {
+"type": "Mot de joueur",
+"texte": "Un ennemi à étourdir pour le battre. Trois sortes : bloqueur, surchargé et implacable.",
+"formes": [
+"champion",
+"champions"
+]
+},
+"DPS": {
+"type": "Mot de joueur",
+"texte": "Dégâts par seconde. Une phase de DPS est le moment où le boss est vulnérable.",
+"formes": [
+"DPS"
+]
+},
+"burst": {
+"type": "Mot de joueur",
+"texte": "Beaucoup de dégâts en très peu de temps.",
+"formes": [
+"burst"
+]
+},
+"buff": {
+"type": "Mot de joueur",
+"texte": "Un effet qui te renforce, toi ou ton équipe.",
+"formes": [
+"buff",
+"buffs"
+],
+"officiel": "Bonus"
+},
+"debuff": {
+"type": "Mot de joueur",
+"texte": "Un effet qui affaiblit l'ennemi. Toute l'équipe lui fait alors plus de dégâts.",
+"formes": [
+"debuff",
+"debuffs"
+],
+"officiel": "Malus"
+},
+"uptime": {
+"type": "Mot de joueur",
+"texte": "La part du temps où un effet reste actif. 100 % veut dire qu'il ne s'arrête jamais.",
+"formes": [
+"uptime"
+]
+},
+"méta": {
+"type": "Mot de joueur",
+"texte": "Ce que les joueurs jugent le plus efficace en ce moment.",
+"formes": [
+"méta"
+]
+},
+"GM": {
+"type": "Mot de joueur",
+"texte": "Une des difficultés les plus hautes du jeu. On y meurt vite, les soins et la distance comptent.",
+"formes": [
+"GM"
+],
+"officiel": "Grand-maître"
+},
+"boucle de gameplay": {
+"type": "Mot de joueur",
+"texte": "L'enchaînement d'actions à répéter pour faire tourner le build.",
+"formes": [
+"boucle de gameplay"
+]
+},
+"orbe": {
+"type": "Mot de joueur",
+"texte": "Une sphère créée par certains frags. La ramasser charge ton Super et déclenche des mods d'armure.",
+"formes": [
+"orbe",
+"orbes",
+"orbe de puissance",
+"orbes de puissance"
+],
+"officiel": "Orbe de puissance"
+},
+"charge d'armure": {
+"type": "Mot de joueur",
+"texte": "Une réserve que tu remplis en ramassant des orbes. Certains mods s'en servent.",
+"formes": [
+"charge d'armure",
+"charges d'armure"
+]
+},
+"frag": {
+"type": "Mot de joueur",
+"texte": "Tuer un ennemi.",
+"formes": [
+"frag",
+"frags"
+]
+},
+"theorycraft": {
+"type": "Mot de joueur",
+"texte": "Un build composé à partir des effets officiels, pas encore testé en jeu.",
+"formes": [
+"theorycraft"
+]
+},
+"doctrine": {
+"type": "Mot de joueur",
+"texte": "Ta sous-classe : l'élément, le Super et les compétences que tu joues.",
+"formes": [
+"doctrine",
+"doctrines"
+]
+},
+"arme primaire": {
+"type": "Mot de joueur",
+"texte": "Une arme à munitions illimitées.",
+"formes": [
+"arme primaire",
+"armes primaires"
+]
+},
+"arme spéciale": {
+"type": "Mot de joueur",
+"texte": "Une arme à munitions vertes, plus rares.",
+"formes": [
+"arme spéciale",
+"armes spéciales"
+]
+},
+"arme lourde": {
+"type": "Mot de joueur",
+"texte": "L'arme à munitions violettes, la plus forte contre les boss.",
+"formes": [
+"arme lourde",
+"armes lourdes"
+],
+"officiel": "Arme puissante"
+},
+"Restauration": {
+"type": "Mot-clé du jeu",
+"en": "Restoration",
+"texte": "Votre santé et vos boucliers se régénèrent au fil du temps. Ne peut être interrompu en subissant des dégâts.",
+"formes": [
+"Restauration"
+]
+},
+"Soin": {
+"type": "Mot-clé du jeu",
+"en": "Cure",
+"texte": "Vous guérissez dans un éclat de Lumière solaire bienfaitrice.",
+"formes": [
+"Soin"
+]
+},
+"Radiance": {
+"type": "Mot-clé du jeu",
+"en": "Radiant",
+"texte": "Vos armes sont améliorées par le pouvoir du Voyageur et infligent plus de dégâts aux combattants. Sous l'effet de Radiance, vos armes percent les boucliers des Champions bloqueurs et les étourdissent.",
+"formes": [
+"Radiance"
+]
+},
+"Feu follet": {
+"type": "Mot-clé du jeu",
+"en": "Firesprite",
+"texte": "Une concentration lumineuse d'énergie solaire. Quand on les ramasse, les Feux follets confèrent de l'énergie de grenade.",
+"formes": [
+"Feu follet",
+"Feux follets"
+]
+},
+"Amplificateur": {
+"type": "Mot-clé du jeu",
+"en": "Amplified",
+"texte": "Votre vitesse de déplacement et votre maniement d'arme sont grandement améliorés. Après un court sprint, votre vitesse de mouvement augmente encore. Éliminer des cibles rapidement avec des dégâts cryo-électriques vous confère Amplificateur.",
+"formes": [
+"Amplificateur"
+]
+},
+"Piste ionique": {
+"type": "Mot-clé du jeu",
+"en": "Ionic Trace",
+"texte": "Un éclair de pure énergie cryo-électrique qui se déplace le long du sol et cherche son créateur. Quand elles sont ramassées, les Pistes ioniques confèrent de l'énergie de compétence.",
+"formes": [
+"Piste ionique",
+"Pistes ioniques"
+]
+},
+"Charge éclair": {
+"type": "Mot-clé du jeu",
+"en": "Bolt Charge",
+"texte": "Obtenez des cumuls de Charge éclair cryo-électrique. Lorsque vous disposez de Charge éclair, les dégâts d'arme continus génèrent des cumuls de Charge éclair. Lorsque les cumuls sont au maximum, tous les dégâts de compétence génèrent un puissant éclair cryo-électrique à l'emplacement de la cible. Obtenir un cumul de Charge éclair vous confère de l'énergie de mêlée.",
+"formes": [
+"Charge éclair"
+]
+},
+"Invisibilité": {
+"type": "Mot-clé du jeu",
+"en": "Invisibility",
+"texte": "Vous disparaissez du champ de vision et n'apparaissez plus sur le radar. Lorsque vous êtes invisible, la portée de votre radar est réduite. Réaliser des actions offensives mettra fin à l'invisibilité.",
+"formes": [
+"Invisibilité"
+]
+},
+"Dévoration": {
+"type": "Mot-clé du jeu",
+"en": "Devour",
+"texte": "Régalez-vous de l'énergie de vos ennemis vaincus. Les frags restaurent de la santé, vous octroient de l'énergie de grenade et prolongent Dévoration.",
+"formes": [
+"Dévoration"
+]
+},
+"Surbouclier": {
+"type": "Mot-clé du jeu",
+"en": "Overshield",
+"texte": "Une barrière de Lumière abyssale vous protège, elle réduit les dégâts reçus de la part des combattants.",
+"formes": [
+"Surbouclier"
+]
+},
+"Brèche abyssale": {
+"type": "Mot-clé du jeu",
+"en": "Void Breach",
+"texte": "Une rupture dimensionnelle regorgeant d'énergie abyssale. Quand vous les ramassez, les Brèches abyssales octroient de l'énergie de compétence de classe.",
+"formes": [
+"Brèche abyssale",
+"Brèches abyssales"
+]
+},
+"Cristal de stase": {
+"type": "Mot-clé du jeu",
+"en": "Stasis Crystal",
+"texte": "Un cristal de stase solidifiée. À sa création, il gèle les combattants proches et ralentit les joueurs proches. Les cristaux peuvent être détruits, infligeant ainsi des dégâts dans la zone.",
+"formes": [
+"Cristal de stase",
+"Cristaux de stase"
+]
+},
+"Éclat stasique": {
+"type": "Mot-clé du jeu",
+"en": "Stasis Shard",
+"texte": "Un petit éclat stasique qui peut se ramasser pour restaurer l'énergie de mêlée.",
+"formes": [
+"Éclat stasique",
+"Éclats stasiques"
+]
+},
+"Armure de givre": {
+"type": "Mot-clé du jeu",
+"en": "Frost Armor",
+"texte": "Des couches de matière stasique durable vous renforcent, réduisant les dégâts subis. La résistance aux dégâts d'Armure de givre augmente à chaque cumul supplémentaire.",
+"formes": [
+"Armure de givre"
+]
+},
+"Maille tissée": {
+"type": "Mot-clé du jeu",
+"en": "Woven Mail",
+"texte": "Votre corps est protégé par une maille protectrice de filobscur serré, qui réduit grandement les dégâts qui ne sont pas de précision.",
+"formes": [
+"Maille tissée"
+]
+},
+"Enchevêtrement": {
+"type": "Mot-clé du jeu",
+"en": "Tangle",
+"texte": "Un nœud de filobscur, qui grouille de potentialités. Les Enchevêtrements peuvent être pris pour cibles et détruits, ou bien ramassés et lancés, ce qui inflige des dégâts. Éliminer des cibles affectées par n'importe quel malus de filobscur les transformera en Enchevêtrement.",
+"formes": [
+"Enchevêtrement",
+"Enchevêtrements"
+]
+},
+"Brindille": {
+"type": "Mot-clé du jeu",
+"en": "Threadling",
+"texte": "Une créature tissée de pure matière filobscure qui traque les cibles proches et leur inflige des dégâts.",
+"formes": [
+"Brindille",
+"Brindilles"
+]
+},
+"Transcendance": {
+"type": "Mot-clé du jeu",
+"en": "Transcendence",
+"texte": "Vous résonnez en parfaite harmonie avec la Lumière et les Ténèbres. Vous améliorez ainsi votre régénération de compétence et augmentez vos dégâts d'arme et votre résistance aux dégâts face aux combattants. Votre grenade est remplacée par une grenade prismatique unique combinant plusieurs types de dégâts. Éliminer des cibles quand vous êtes sous l'effet de Transcendance augmente sa durée.",
+"formes": [
+"Transcendance"
+]
+},
+"Blessure solaire": {
+"type": "Mot-clé du jeu",
+"en": "Scorch",
+"texte": "La cible est brûlée par une Lumière solaire destructrice et subit des dégâts avec le temps. Ces dégâts augmentent en même temps que la cible cumule plus de Blessures solaires. Une fois qu'assez de Blessures solaires se sont accumulées sur la cible, elle s'embrase.",
+"formes": [
+"Blessure solaire",
+"Blessures solaires"
+]
+},
+"Embrasement": {
+"type": "Mot-clé du jeu",
+"en": "Ignition",
+"texte": "Une grande explosion solaire qui inflige des dégâts dans une zone autour de la cible et étourdit les Champions implacables.",
+"formes": [
+"Embrasement",
+"Embrasements"
+]
+},
+"Secousse": {
+"type": "Mot-clé du jeu",
+"en": "Jolted",
+"texte": "La cible est énergisée par une Lumière cryo-électrique destructrice. Sous l'effet de Secousse, elle subit des dégâts supplémentaires et inflige la foudre en chaîne aux cibles proches. Les dégâts de Secousse étourdissent les Champions implacables.",
+"formes": [
+"Secousse"
+]
+},
+"Cécité": {
+"type": "Mot-clé du jeu",
+"en": "Blind",
+"texte": "Les combattants sont désorientés et ne peuvent pas tirer. L'interface des Gardiens adverses est retirée et leur vision obscurcie. Lorsqu'ils sont aveuglés, les Champions implacables sont étourdis.",
+"formes": [
+"Cécité"
+]
+},
+"Affaiblissement": {
+"type": "Mot-clé du jeu",
+"en": "Weaken",
+"texte": "La cible reçoit plus de dégâts et ses mouvements sont ralentis.",
+"formes": [
+"Affaiblissement"
+]
+},
+"Neutralisation": {
+"type": "Mot-clé du jeu",
+"en": "Suppression",
+"texte": "La cible est privée de toute compétence active, elle ne peut activer aucune compétence ni mode de mouvement pendant que la Neutralisation est active. Les combattants touchés ne peuvent pas utiliser leurs armes. Quand ils sont neutralisés, les Champions surchargés sont aussi étourdis.",
+"formes": [
+"Neutralisation"
+]
+},
+"Volatile": {
+"type": "Mot-clé du jeu",
+"en": "Volatile",
+"texte": "La cible est affectée par de l'énergie abyssale instable et explosera si elle reçoit des dégâts supplémentaires. Les munitions volatiles de vos armes abyssales percent les boucliers des Champions bloqueurs et les étourdissent.",
+"formes": [
+"Volatile"
+]
+},
+"Ralentissement": {
+"type": "Mot-clé du jeu",
+"en": "Slow",
+"texte": "La cible voit sa vitesse de mouvement et sa régénération de compétence ralenties. Les performances de ses armes sont réduites. Les Champions implacables sont étourdis. Après avoir cumulé assez de ralentissements, la cible est gelée.",
+"formes": [
+"Ralentissement"
+]
+},
+"Gel": {
+"type": "Mot-clé du jeu",
+"en": "Freeze",
+"texte": "La cible est piégée dans de la matière stasique et ne peut plus bouger. Si elle subit des dégâts supplémentaires pendant qu'elle est gelée, la cible se brise.",
+"formes": [
+"Gel"
+]
+},
+"Brisure": {
+"type": "Mot-clé du jeu",
+"en": "Shatter",
+"texte": "Quand une cible gelée se brise, elle subit des dégâts et en inflige aux cibles proches. Les dégâts de Brisure étourdissent les Champions implacables.",
+"formes": [
+"Brisure"
+]
+},
+"Suspension": {
+"type": "Mot-clé du jeu",
+"en": "Suspend",
+"texte": "La cible est immobilisée par une toile de filobscur qui la soulève dans les airs. Une fois en Suspension, les Gardiens sont incapables de se déplacer librement, les combattants sont incapables de se déplacer ou d'utiliser leur arme, et les Champions implacables sont étourdis. Les cibles en Suspension se transforment en Enchevêtrement une fois éliminées.",
+"formes": [
+"Suspension"
+]
+},
+"Sectionnement": {
+"type": "Mot-clé du jeu",
+"en": "Sever",
+"texte": "La connexion de la cible à son environnement est coupée, les dégâts qu'elle inflige sont nettement réduits. Les cibles sous l'effet de Sectionnement deviennent un Enchevêtrement une fois éliminées.",
+"formes": [
+"Sectionnement"
+]
+},
+"Effilochage": {
+"type": "Mot-clé du jeu",
+"en": "Unravel",
+"texte": "La cible est imprégnée de filobscur destructeur. En subissant des dégâts supplémentaires, elle crée des projectiles effilochants qui traquent les cibles proches. Les munitions effilochantes de vos armes filobscures percent les boucliers des Champions implacables et les étourdissent. Une fois éliminées, les cibles effilochées deviennent un Enchevêtrement.",
+"formes": [
+"Effilochage"
+]
+}
+}

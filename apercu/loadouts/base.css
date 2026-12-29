@@ -1,0 +1,11 @@
+/* Base commune de l'app Destiny 2 (builds, loadouts, rolls). Thème sombre unique. */
+body{--bg:#14242c;--panel:#1d343e;--panel2:#284450;--line:#3c5a67;--ink:#eff5f4;--mut:#abc0c5;--act:#7fe0d2;--act-ink:#0c2420;--exo:#e8c64a;--bad:#ff9384;
+--solar:#ff9a4d;--arc:#86d3f5;--void:#c79bf2;--stasis:#8fa9ff;--strand:#62dc92;--prismatic:#f59ad0;--kinetic:#e6e6e6;
+color-scheme:dark;margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+*{box-sizing:border-box;min-width:0}
+h1,h2,h3{font-family:"Saira Semi Condensed",Barlow,sans-serif;line-height:1.1;font-weight:600;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:26px}h3{font-size:19px}
+a{color:var(--act)}button,input,select,textarea{font:inherit;color:inherit}
+button,input,select{min-height:44px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
