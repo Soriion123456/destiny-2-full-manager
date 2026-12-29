@@ -145,7 +145,31 @@ const panneauOuvert = () => document.querySelector('.d-pan[open]'), fermer = () 
 /* ---- Actions ---- */
 function dire(t, rate, garde) {
   const n = document.createElement('div'); n.className = rate ? 'rate' : ''; n.innerHTML = `<span>${esc(t)}</span><button type="button" aria-label="Fermer">×</button>`; $('fait').append(n);
-  n.querySelector('button').onclick = () => n.remove(); while ($('fait').children.length > 4) $('fait').firstChild.remove(); if (!rate && !garde) setTimeout(() => n.remove(), 5000); return n;
+  n.querySelector('button').onclick = () => n.remove(); while ($('fait').children.length > 4) ($('fait').querySelector(':scope>div:not(.attend)') || $('fait').firstChild).remove(); if (!rate && !garde) setTimeout(() => n.remove(), 5000); return n;
+}
+/* En activité, Bungie laisse transférer mais pas équiper. L'objet attend sur le personnage :
+   la personne l'équipe dans le jeu, ou la page réessaie toutes les 20 s, 2 heures au plus. */
+const enActivite = e => e.code === 'lieu' || /^Va en orbite/.test(e.message || ''), attentes = new Map();
+function patiente(id, vers, exo) {
+  const i = objet(id), n = nom(i), p = nomPerso(perso(vers)), cle = vers + i.slot;
+  attentes.get(cle)?.();
+  const z = dire(`${n} est sur ton ${p}. Tu es en activité : tu peux l’équiper dans le menu du jeu.${exo ? ` ${nom(exo)} est encore équipé, et le jeu n’accepte qu’une ${estArme(i) ? 'arme' : 'armure'} exotique à la fois.` : ''}`, false, true);
+  const t = z.querySelector('span'), b = document.createElement('button'); b.type = 'button'; b.className = 'lien'; b.textContent = 'Équiper dès l’orbite'; t.after(b); z.classList.add('attend');
+  let minuteur = null, actif = false; const limite = Date.now() + 72e5;
+  const stop = () => { actif = false; clearTimeout(minuteur); if (attentes.get(cle) === stop) attentes.delete(cle); z.remove(); };
+  const fin = (m, rate) => { if (!actif) return; stop(); dire(m, rate, true); };
+  const essai = async () => {
+    if (!actif) return;
+    const o = objet(id);
+    if (!o || o.characterId !== vers || o.location === 'postmaster') return fin(`${n} n’est plus sur ton ${p}. J’ai arrêté d’attendre.`);
+    if (o.location === 'equipped') return fin(`${n} est équipé sur ton ${p}.`);
+    if (Date.now() > limite) return fin(`${n} n’est pas équipé. J’ai arrêté d’essayer après 2 heures.`, true);
+    if (!lot && !enCours.size) try { await C.deplacer(id, vers, {equiper: true}); await relire(); dessine(); return fin(`${n} est équipé sur ton ${p}.${exo && objet(exo.instanceId)?.location !== 'equipped' ? ` ${nom(exo)} n’est plus équipé.` : ''}`); }
+      catch (e) { if (!enActivite(e) && !['reseau', 'attente', 'maintenance'].includes(e.code)) { await relire(); dessine(); return fin(`${n} n’est pas équipé. ${e.message || 'Bungie a refusé.'}`, true); } }
+    if (actif) minuteur = setTimeout(essai, 20000);
+  };
+  attentes.set(cle, stop); z.querySelector('button:last-child').onclick = stop;
+  b.onclick = () => { actif = true; b.remove(); t.textContent = `${n} sera équipé sur ton ${p} dès que tu seras en orbite ou à la Tour. Garde cette page ouverte.`; essai(); };
 }
 /* Personnage plein : c'est la personne qui choisit ce qui part au coffre */
 function libere(i, vers, equiper) {
@@ -166,6 +190,7 @@ async function envoyer(id, vers, equiper) {
   const avant = {porte: i.location === 'equipped' && i.characterId, lieu: i.location, qui: i.characterId};
   /* Le jeu n'accepte qu'une arme et une armure exotiques : l'autre est retirée toute seule */
   const exo = equiper && i.exotic ? compte.items.find(x => x !== i && x.exotic && x.slot !== i.slot && estArme(x) === estArme(i) && x.characterId === vers && x.location === 'equipped' && x.slot !== 'subclass') : null;
+  if (p) attentes.get(vers + i.slot)?.(); // un nouvel envoi remplace l'attente en cours
   enCours.set(id, vers); dessine();
   try {
     await C.deplacer(id, vers, {equiper: !!equiper});
@@ -176,6 +201,7 @@ async function envoyer(id, vers, equiper) {
   } catch (e) {
     console.warn(e); enCours.delete(id); await relire();
     const o = objet(id), bouge = o && (o.location !== avant.lieu || o.characterId !== avant.qui);
+    if (equiper && enActivite(e) && o?.characterId === vers && o.location === 'inventory') { patiente(id, vers, exo && objet(exo.instanceId)?.location === 'equipped' ? exo : null); return false; }
     dire(`${n} n’est pas ${vers === 'coffre' ? 'parti au coffre' : equiper ? `équipé sur ton ${nomPerso(p)}` : `arrivé sur ton ${nomPerso(p)}`}. ${e.message || 'Bungie a refusé.'}${bouge ? ` L’objet est ${lieu(o)} pour l’instant.` : ''}`, true);
     if (e.code === 'expire' || e.code === 'droits') bandeau(); return false;
   } finally { enCours.delete(id); dessine(); }
