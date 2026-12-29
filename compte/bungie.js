@@ -154,7 +154,7 @@ window.D2Compte = (() => {
 
   /* ---- Actualisation automatique ---- */
   const RYTHME = 10000; // Bungie n'envoie aucun signal quand le compte change : il faut demander régulièrement.
-  let minuterie = null, suivi = false, dernierPassage = 0, pause = 0, ecritures = 0, connu = null;
+  let minuterie = null, suivi = false, dernierPassage = 0, pause = 0, ecritures = 0, derniereEcriture = 0, connu = null;
   const signature = r => resume(JSON.stringify([
     [...Object.entries(r.characterEquipment?.data || {}).map(([c, v]) => [c, 'e', v.items]), ...Object.entries(r.characterInventories?.data || {}).map(([c, v]) => [c, 'i', v.items]), ['coffre', 'c', r.profileInventory?.data?.items]]
       .map(([c, l, it]) => [c, l, (it || []).filter(i => i.itemInstanceId).map(i => i.itemInstanceId + ':' + (i.state || 0)).sort()]).sort((a, b) => (a[0] + a[1]).localeCompare(b[0] + b[1])),
@@ -179,7 +179,7 @@ window.D2Compte = (() => {
     clearTimeout(minuterie); if (!suivi) return;
     let delai = RYTHME;
     if (!jeton()) { suivi = false; return etatSuivi('expire'); }
-    if (document.hidden || ecritures || enCours) { minuterie = setTimeout(passage, 5000); return; }
+    if (document.hidden || ecritures || enCours || Date.now() - derniereEcriture < 3000) { minuterie = setTimeout(passage, 5000); return; }
     const tour = async verrou => { if (!verrou) return;
       const commun = lireLS(K.eq);
       if (!commun?.empreinte || Date.now() - commun.majA > 180000) await actualiser();
@@ -211,29 +211,32 @@ window.D2Compte = (() => {
   });
 
   /* ---- Écriture : seulement sur demande de la personne ---- */
-  let file = Promise.resolve();
-  /** Une action à la fois, avec l'écart minimal demandé par Bungie. */
+  const files = {};
+  /** Une file par type d'action. Bungie impose un écart entre deux débuts d'une même action (openapi : 0,1 s objets, 0,5 s mods, 1 s loadouts) : on n'attend que le reste. */
   function action(chemin, corps, ecart) {
-    const suite = file.then(async () => {
+    const f = files[chemin] ??= {fin: Promise.resolve(), debut: -1e9};
+    const suite = f.fin.then(async () => {
       ecritures++;
-      try { const p = await monProfil(); return await appel('/Destiny2/Actions/' + chemin + '/', {...corps, membershipType: p.membershipType}); }
-      finally { await attendre(ecart); ecritures--; }
+      try {
+        const p = await monProfil(), reste = ecart - (performance.now() - f.debut); if (reste > 0) await attendre(reste);
+        f.debut = performance.now(); return await appel('/Destiny2/Actions/' + chemin + '/', {...corps, membershipType: p.membershipType});
+      } finally { ecritures--; derniereEcriture = Date.now(); }
     });
-    file = suite.catch(() => {}); return suite;
+    f.fin = suite.catch(() => {}); return suite;
   }
   const peutEcrire = () => !!jeton() && !lireLS(K.lecture);
   const ecriture = {
-    transferer: ({instanceId, hash, characterId, versCoffre}) => action('Items/TransferItem', {itemReferenceHash: hash, stackSize: 1, transferToVault: !!versCoffre, itemId: instanceId, characterId}, 150),
-    recupererCourrier: ({instanceId, hash, characterId}) => action('Items/PullFromPostmaster', {itemReferenceHash: hash, stackSize: 1, itemId: instanceId, characterId}, 150),
+    transferer: ({instanceId, hash, characterId, versCoffre}) => action('Items/TransferItem', {itemReferenceHash: hash, stackSize: 1, transferToVault: !!versCoffre, itemId: instanceId, characterId}, 120),
+    recupererCourrier: ({instanceId, hash, characterId}) => action('Items/PullFromPostmaster', {itemReferenceHash: hash, stackSize: 1, itemId: instanceId, characterId}, 120),
     async equiper(characterId, ids) {
-      const r = await action('Items/EquipItems', {itemIds: ids, characterId}, 150), m = new Map((r?.equipResults || []).map(x => [String(x.itemInstanceId), x.equipStatus]));
+      const r = await action('Items/EquipItems', {itemIds: ids, characterId}, 120), m = new Map((r?.equipResults || []).map(x => [String(x.itemInstanceId), x.equipStatus]));
       return ids.map(id => { const c = m.get(String(id)); return {instanceId: id, ok: c === 1, message: c === 1 ? '' : c === undefined ? 'Cet objet n’est pas sur ce personnage.' : erreurBungie(c, 'code ' + c, true).message}; });
     },
-    insererPlug: ({instanceId, characterId, socketIndex, plugHash}) => action('Items/InsertSocketPlugFree', {plug: {socketIndex, socketArrayType: 0, plugItemHash: plugHash}, itemId: instanceId, characterId}, 550),
-    equiperLoadout: (characterId, index) => action('Loadouts/EquipLoadout', {loadoutIndex: index, characterId}, 1050),
-    enregistrerLoadout: async (characterId, index, i) => action('Loadouts/SnapshotLoadout', {...identite(i), loadoutIndex: index, characterId}, 1050),
-    renommerLoadout: async (characterId, index, i) => action('Loadouts/UpdateLoadoutIdentifiers', {...identite(i), loadoutIndex: index, characterId}, 1050),
-    viderLoadout: (characterId, index) => action('Loadouts/ClearLoadout', {loadoutIndex: index, characterId}, 1050),
+    insererPlug: ({instanceId, characterId, socketIndex, plugHash}) => action('Items/InsertSocketPlugFree', {plug: {socketIndex, socketArrayType: 0, plugItemHash: plugHash}, itemId: instanceId, characterId}, 520),
+    equiperLoadout: (characterId, index) => action('Loadouts/EquipLoadout', {loadoutIndex: index, characterId}, 1030),
+    enregistrerLoadout: async (characterId, index, i) => action('Loadouts/SnapshotLoadout', {...identite(i), loadoutIndex: index, characterId}, 1030),
+    renommerLoadout: async (characterId, index, i) => action('Loadouts/UpdateLoadoutIdentifiers', {...identite(i), loadoutIndex: index, characterId}, 1030),
+    viderLoadout: (characterId, index) => action('Loadouts/ClearLoadout', {loadoutIndex: index, characterId}, 1030),
   };
   function identite({nameHash, iconHash, colorHash} = {}) {
     if (![nameHash, iconHash, colorHash].every(Number.isInteger)) throw new Erreur('identite', 'Choisis un nom, une icône et une couleur pour ce loadout.');
@@ -247,10 +250,11 @@ window.D2Compte = (() => {
   const fiche = h => { if (!fiches.has(h)) fiches.set(h, appel(`/Destiny2/Manifest/DestinyInventoryItemDefinition/${h}/`).catch(e => { fiches.delete(h); throw e; })); return fiches.get(h); };
   /** Lecture fraîche des chasses : {instanceId: [{index, plugHash, visible, actif, vide, choix:[hash]}]}. choix = ce qui est débloqué et connu de l'app ; vide = hash qui vide la chasse. */
   async function chasses(ids) {
-    const o = await objets(), p = await monProfil(), base = await lireProfil('205,305'), res = {};
-    const perso = base.characterPlugSets?.data || {}, commun = base.profilePlugSets?.data?.plugs || {};
+    const [o, p] = await Promise.all([objets(), monProfil()]), res = {};
+    const lu = lireProfil('205,305'); for (const i of connu?.items || []) if (ids.includes(i.id)) fiche(i.h).catch(() => {}); // demandé en même temps que le reste
     await Promise.all(ids.map(async id => {
-      const r = await appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/Item/${id}/?components=305,307,310`), h = r.item?.data?.itemHash; if (!h) throw new Erreur('absent', MSG[1623][1]);
+      const [base, r] = await Promise.all([lu, appel(`/Destiny2/${p.membershipType}/Profile/${p.membershipId}/Item/${id}/?components=305,307,310`)]), h = r.item?.data?.itemHash; if (!h) throw new Erreur('absent', MSG[1623][1]);
+      const perso = base.characterPlugSets?.data || {}, commun = base.profilePlugSets?.data?.plugs || {};
       const def = (await fiche(h)).sockets?.socketEntries || [], propre = r.reusablePlugs?.data?.plugs || {}, c = r.characterId && r.characterId !== '0' ? [perso[r.characterId]] : Object.values(perso);
       res[id] = (r.sockets?.data?.sockets || []).map((k, i) => {
         const e = def[i] || {}, vide = o.plugs[e.singleInitialItemHash]?.[3] === 'vide' ? e.singleInitialItemHash : null;
