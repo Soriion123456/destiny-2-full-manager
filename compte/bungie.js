@@ -48,7 +48,7 @@ window.D2Compte = (() => {
   const valide = c => c && /^[0-9a-f]{32}$/i.test(c.cle) && /^\d{1,9}$/.test(c.clientId) ? {cle: String(c.cle).toLowerCase(), clientId: String(c.clientId)} : null;
   let relais = ''; // petit serveur qui garde le code secret et prolonge la connexion (relais.json, dossier serveur/)
   const lireJson = f => fetch(racine + f, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
-  const pret = Promise.all([lireJson('cle-bungie.json'), lireJson('relais.json?v=28a0ac1f')]).then(([c, s]) => { site = valide(c); if (/^https:\/\/[\w.-]+\.workers\.dev\/?$/.test(s?.adresse)) relais = s.adresse; });
+  const pret = Promise.all([lireJson('cle-bungie.json'), lireJson('relais.json?v=4425dfce')]).then(([c, s]) => { site = valide(c); if (/^https:\/\/[\w.-]+\.workers\.dev\/?$/.test(s?.adresse)) relais = s.adresse; });
   const config = () => site || lireLS(K.conf);
   function reglerConfig(cle, clientId) {
     cle = String(cle).trim().toLowerCase(); clientId = String(clientId).trim();
