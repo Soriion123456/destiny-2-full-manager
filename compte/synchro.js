@@ -57,7 +57,7 @@ window.D2Synchro = (() => {
     for (let n = 0; n < 4; n++) {
       if (etat().actif === false && !force) return; // arrêtée pendant la lecture
       const m = fusion(s.donnees, local(base));
-      if (stable(m) !== stable(s.donnees)) { const r = await demande(a, 'PUT', {v: s.v, donnees: m}); if (!r.ok) { s = r; continue; } }
+      if (!s.donnees || stable(m) !== stable(s.donnees)) { const r = await demande(a, 'PUT', {v: s.v, donnees: m}); if (!r.ok) { s = r; continue; } }
       const apres = fusion(m, local(base)); // ce qui a bougé pendant l'envoi reste, et partira au tour suivant
       appliquer(apres); const b = {loadouts: vivants(apres.loadouts), cherche: vivants(apres.cherche), finL: Object.keys(apres.loadouts).filter(k => !apres.loadouts[k][1])};
       dernier = stable(apres) === stable(m) ? brut() : null; faitA = Date.now(); pause = 0;

@@ -494,4 +494,4 @@ window.D2Compte = (() => {
   return {accesSynchro, pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, deplacer, lirePublic, lireActivites, lireMarchands, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-for (const f of ['suivi.js?v=caf1299d', 'synchro.js?v=59329e5e']) document.head.append(Object.assign(document.createElement('script'), {src: new URL(f, document.currentScript.src).href}));
+for (const f of ['suivi.js?v=caf1299d', 'synchro.js?v=8dfb251f']) document.head.append(Object.assign(document.createElement('script'), {src: new URL(f, document.currentScript.src).href}));

@@ -64,7 +64,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);wid
 .idt{display:grid;gap:18px}.idt label{max-width:340px}.idt fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.idt legend{padding:0;margin-bottom:8px}.idt fieldset button{width:48px;height:48px;padding:4px;background:#0a1116;border:2px solid transparent;color:inherit}.idt img{width:100%;height:100%;display:block}.idt [aria-pressed=true]{border-color:#fff}
 .drop .d-plus>ul{margin:0;padding:0 14px;display:block;max-width:none}.drop{background:#22303a;padding:14px;margin-top:12px}.drop .mx{grid-template-columns:44px minmax(0,1fr) auto;align-items:center;padding:0;border:0}.drop ul{list-style:none;margin:12px 0 0;padding:0}.drop li{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}.drop li>span{flex:1 1 260px;min-width:0}.drop li small{display:block;font-size:15px;color:var(--mut)}.drop li b{font-size:17px;font-weight:600}
 </style></head><body>
-<nav class="d-nav" data-page="loadouts"></nav><script src="../common/d2.js?v=2d39c6af"></script><script src="../compte/bungie.js?v=08c8bbc3"></script><script src="appliquer.js?v=debb17a0"></script><script src="partage.js?v=db5385e2"></script><script src="../builds/remplacer.js?v=60b41937"></script><script src="../rolls/verdict.js?v=be57ec0c"></script><script src="suggerer.js?v=8bf71ee7"></script>
+<nav class="d-nav" data-page="loadouts"></nav><script src="../common/d2.js?v=2d39c6af"></script><script src="../compte/bungie.js?v=5f874013"></script><script src="appliquer.js?v=debb17a0"></script><script src="partage.js?v=db5385e2"></script><script src="../builds/remplacer.js?v=60b41937"></script><script src="../rolls/verdict.js?v=be57ec0c"></script><script src="suggerer.js?v=8bf71ee7"></script>
 <main id="main" class="large"></main>
 <div id="toast" role="status" hidden><span id="toast-t"></span><button id="toast-b">Annuler</button></div>
 <dialog id="new" aria-labelledby="new-h"><div class="ptop"><h2 id="new-h">Nouveau loadout</h2><button class="d-btn" data-ferme>Fermer</button></div><div id="new-c" style="display:grid;gap:28px;margin-top:20px"></div></dialog>
@@ -107,17 +107,25 @@ function flush(){if(!db)return;if(flushing){again=true;return flushing}
   for(const id of [...dirty]){if(!L[id]){dirty=dirty.filter(x=>x!==id);continue}const j=JSON.stringify(L[id]);await db.doc(col+'/'+id).set(JSON.parse(j));if(JSON.stringify(L[id])===j)dirty=dirty.filter(x=>x!==id);else again=true}
   saveLS()}while(again);say('Sauvegardés dans ton espace privé, sur tous tes appareils.')})()
  .catch(()=>say('Sauvegardés sur cet appareil. La synchronisation reprendra au prochain changement.')).finally(()=>flushing=null);return flushing}
-function put(l){L[l.id]=l;gone=gone.filter(x=>x!==l.id);if(!dirty.includes(l.id))dirty.push(l.id)}
-function commit(){const ok=saveLS();if(db)flush();else say(ok?'Sauvegardés sur cet appareil.':'Attention : ce navigateur bloque l’enregistrement. Exporte tes loadouts pour les garder.')}
+function put(l){l.updatedAt=Date.now();L[l.id]=l;gone=gone.filter(x=>x!==l.id);if(!dirty.includes(l.id))dirty.push(l.id)}
+const synchro=()=>{try{const e=window.D2Synchro?.etat?.();return e?.actif&&!e.autre?e:null}catch{return null}};
+const ici=()=>{const e=synchro();return e?e.erreur||'Synchronisés entre tes appareils.':'Sauvegardés sur cet appareil.'};
+/* La liste a changé ailleurs (autre appareil, autre onglet) : elle est relue tout de suite, et redessinée dès que rien n'est en cours */
+let aVoir=false;const occupeP=()=>AP?.cours||document.querySelector('dialog[open],.d-pan[open]')||document.activeElement?.closest?.('#main input,#main textarea,#main select');
+function redessine(){if(!aVoir||occupeP())return;aVoir=false;const id=state.sel;if(id&&!get(id)){show(null);toast('Ce loadout a été supprimé sur un autre appareil.')}else vue();if(!db)say(ici())}
+function relisListe(){const a=JSON.stringify(L);readLS();for(const i in L)L[i]=norm(L[i])||L[i];if(JSON.stringify(L)===a)return;aVoir=true;redessine()}
+addEventListener('d2synchro:maj',e=>{if(e.detail?.cles?.includes(LS))relisListe()});addEventListener('storage',e=>{if(e.key===LS&&e.newValue)relisListe()});addEventListener('d2synchro:etat',()=>{if(!db)say(ici())});
+document.addEventListener('focusout',()=>setTimeout(redessine));document.addEventListener('close',()=>setTimeout(redessine),true);
+function commit(){const ok=saveLS();if(db)flush();else say(ok?ici():'Attention : ce navigateur bloque l’enregistrement. Exporte tes loadouts pour les garder.')}
 
 async function connect(){try{
  const [d,u]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=u&&await u.id?.();
- if(!d||!id){say('Sauvegardés sur cet appareil.');return}
+ if(!d||!id){say(ici());return}
  col='data/users/'+id;uid=id;db=d;await flush();
  db.collection(col).onSnapshot(s=>{if(s.metadata?.fromCache)return;const n={};s.docs.forEach(x=>{const v=norm(x.data());if(v){v.id=x.id;n[x.id]=v}});
   dirty.forEach(i=>{if(L[i])n[i]=L[i]});gone.forEach(i=>delete n[i]);if(JSON.stringify(n)!==JSON.stringify(L)){L=n;saveLS();if(!document.activeElement?.closest?.('#main input,#main textarea'))vue()}
   if(!dirty.length)say('Sauvegardés dans ton espace privé, sur tous tes appareils.')},()=>say('Sauvegardés sur cet appareil. Synchronisation indisponible.'));
-}catch{say('Sauvegardés sur cet appareil.')}}
+}catch{say(ici())}}
 /* Données officielles */
 const inf=o=>o&&(G[o.hash]||WP[o.hash])||null;
 const nm=o=>o?(inf(o)?.fr||o.name?.fr||o.name?.en||''):'';
@@ -216,7 +224,7 @@ function secJeu(){
  const pris=jeu.filter(x=>x.characterId===p.id&&x.index<n).sort((a,b)=>a.index-b.index),lib=[...Array(n).keys()].filter(i=>!pris.some(x=>x.index===i));
  return `<section>${t}${pris.length?`<ul class="tuiles jeu">${pris.map(l=>`<li>${tuile(l,`Emplacement ${l.index+1}`)}${connecte()?`<button class="eqv" data-eqv="${esc(l.id)}" aria-label="Équiper ${esc(l.name)}, emplacement ${l.index+1}">Équiper</button>`:''}</li>`).join('')}</ul>`:''}${lib.length?`<div class="libres"><span><b>${lib.length} emplacement${lib.length>1?'s':''} libre${lib.length>1?'s':''}</b></span><div class="barre">${lib.map(i=>`<button data-libre="${i}" aria-label="Remplir l’emplacement ${i+1}">${i+1}</button>`).join('')}</div></div>`:''}</section>`}
 function accueil(){const m=mine(),tous=all().filter(l=>l.classType===state.cls);
- return `<div><div class="top"><h1>Loadouts</h1><div class="barre"><button id="btn-new" class="d-btn go">Nouveau loadout</button>${menu('m-acc',`${tous.length>1?`<button id="b-ranger">${ranger?'Terminer le rangement':'Ranger mes loadouts'}</button>`:''}${avantDe(persoDe(state.cls)?.id)&&connecte()?'<button id="b-avant">Remettre ma tenue d’avant</button>':''}${tous.length||all().length?'<button id="b-app">Envoyer sur un autre appareil</button>':''}<button id="btn-io">Importer / exporter</button>`)}</div></div><div id="classes" style="margin-top:18px"></div></div>
+ return `<div><div class="top"><h1>Loadouts</h1><div class="barre"><button id="btn-new" class="d-btn go">Nouveau loadout</button>${menu('m-acc',`${tous.length>1?`<button id="b-ranger">${ranger?'Terminer le rangement':'Ranger mes loadouts'}</button>`:''}${avantDe(persoDe(state.cls)?.id)&&connecte()?'<button id="b-avant">Remettre ma tenue d’avant</button>':''}${(tous.length||all().length)&&!synchro()?'<button id="b-app">Envoyer sur un autre appareil</button>':''}<button id="btn-io">Importer / exporter</button>`)}</div></div><div id="classes" style="margin-top:18px"></div></div>
  ${secDrops()}${secJeu()}
  <section><div class="sect"><h2>Mes loadouts</h2>${ranger?'<button class="d-btn" id="b-fini">Terminé</button>':''}${tous.length>6?`<input id="qm" type="search" placeholder="Chercher" aria-label="Chercher dans mes loadouts" value="${esc(qm)}" style="width:200px">`:''}</div>
  <ul class="tuiles" id="mes">${m.map((l,i)=>`<li>${tuile(l,`${EL[l.subclass.element]}${l.activity&&l.activity!=='Toutes activités'?' · '+esc(l.activity):''}`)}${ranger?`<span class="ordre"><button data-up="${esc(l.id)}" aria-label="Monter ${esc(l.name)}" ${i?'':'disabled'}>↑</button><button data-dn="${esc(l.id)}" aria-label="Descendre ${esc(l.name)}" ${i<m.length-1?'':'disabled'}>↓</button></span>`:''}</li>`).join('')}<li><button class="tuile vide" id="t-new"><span class="num">+</span><span>${tous.length?'Nouveau loadout':'Créer mon premier loadout'}</span></button></li></ul><p id="etat" role="status">${esc(etat)}</p></section>
