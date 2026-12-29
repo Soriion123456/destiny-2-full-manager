@@ -43,7 +43,10 @@ d-ico[vu]{background-color:transparent}
 
 /* Navigation */
 .d-nav{position:sticky;top:0;z-index:20;background:#0b1217e6;border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
-.d-nav ul{display:flex;gap:4px;list-style:none;margin:0 auto;padding-block:0;max-width:1240px;padding-inline:max(16px,3vw)}
+.d-nav-in{display:flex;align-items:center;gap:26px;max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+.d-nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.d-nav a.d-logo{padding:0;gap:10px;color:var(--ink);font-size:21px;font-weight:700;letter-spacing:-.01em;border:0}.d-nav a.d-logo:hover{background:none}
+.d-logo svg{width:34px;height:34px;flex:none}.d-logo .coeur{fill:var(--accent)}
 .d-nav a{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 18px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
 .d-nav a:hover{color:var(--ink);background:#ffffff12}
 .d-nav a[aria-current]{color:var(--ink);border-color:var(--ink);background:linear-gradient(0deg,#ffffff1f,#0000)}
@@ -102,7 +105,7 @@ button.d-objet{cursor:pointer}button.d-objet:hover{background:#ffffff12}
 .d-bulle .en{padding:0 14px 12px;color:var(--mut);font-size:14px}
 
 @media(max-width:680px){
-.d-nav ul{padding-inline:4px;gap:0}.d-nav li{flex:1}.d-nav a{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:13px;line-height:1.1;min-height:58px;text-align:center}
+.d-nav{top:-42px}.d-nav-in{display:block;padding-inline:4px}.d-nav a.d-logo{flex-direction:row;min-height:42px;padding:4px 0 0;font-size:18px}.d-logo svg{width:26px;height:26px}.d-nav ul{gap:0}.d-nav li{flex:1}.d-nav a{flex-direction:column;justify-content:center;gap:3px;padding:6px 2px;font-size:13px;line-height:1.1;min-height:58px;text-align:center}
 .d-classes button{flex-direction:column;justify-content:center;gap:6px;padding:10px 4px;font-size:15px;min-height:78px}.d-classes button .cl{width:28px;height:28px}.d-classes .cl-b::after{display:none}
 .d-panneau{padding:16px}.d-bandeau>.el{width:220px;height:220px;right:-50px}
 }

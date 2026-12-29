@@ -1,1 +1,41 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Destiny 2 Full Manager</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=builds/index.html"></head><body style="background:#0d151b;color:#f3f6f7;font-family:system-ui"><a style="color:#7fe0d2" href="builds/index.html">Ouvrir l’app</a></body></html>
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Catalyst</title>
+<meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français. Trois grandes entrées égales : créer un build autour d'un exotique, gérer ses loadouts, savoir si une arme et son roll valent le coup. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="common/base.css">
+<style>
+.marque{display:flex;align-items:center;gap:22px;padding-block:clamp(28px,5vw,58px) 30px}
+.marque svg{width:clamp(72px,10vw,112px);height:auto;flex:none}.marque .coeur{fill:var(--act)}
+.marque h1{font-size:clamp(42px,7vw,68px)}.marque p{margin:6px 0 0;font-size:clamp(17px,2vw,21px);color:var(--mut)}
+.parties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.parties a{--accent:var(--c);display:grid;grid-template-rows:230px 1fr;color:var(--ink);text-decoration:none;background:var(--panel);border:1px solid color-mix(in srgb,var(--c) 45%,#ffffff2e);transition:box-shadow .15s}
+.parties a:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
+.scene{display:grid;place-content:center;justify-items:center;gap:12px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 62%,#0d151b),color-mix(in srgb,var(--c) 16%,#0d151b) 85%)}
+.scene>span{display:flex;gap:8px;align-items:center}.scene .d-slot{cursor:inherit}
+.scene .colonnes{gap:26px}.colonnes>span{display:grid;gap:8px}
+.verdict{background:#1d5a3b;padding:4px 16px;font-weight:700}
+.texte{padding:20px;display:grid;align-content:start;gap:8px}.texte h2{display:flex;align-items:center;gap:10px;font-size:28px}.texte p{margin:0;color:var(--mut)}
+.compte{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-top:12px}.compte p{margin:4px 0 0;color:var(--mut);max-width:62ch}
+footer{padding-block:34px 44px;color:var(--mut);font-size:14px}
+@media(max-width:820px){.parties{grid-template-columns:minmax(0,1fr)}.parties a{grid-template-rows:200px auto}}
+</style></head><body>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js"></script>
+<main class="large">
+<header class="marque"><span id="logo" style="display:contents"></span><div><h1 id="nom">Catalyst</h1><p>Builds · Loadouts · Armes</p></div></header>
+<div class="parties" id="parties"></div>
+<section class="d-panneau compte" id="compte" hidden><div><h2>Ton compte Bungie</h2><p>Relie-le pour voir ici tes personnages et ton équipement. L'app lit seulement, elle ne modifie rien dans le jeu.</p></div><a class="d-btn go" id="lien-compte">Mon compte</a></section>
+</main>
+<footer class="large">Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes&nbsp;: © Bungie. Symboles&nbsp;: justrealmilk/destiny-icons (CC0).</footer>
+<script>{
+const $=i=>document.getElementById(i),s=(h,t,c='')=>`<span class="d-slot ${c}" style="--t:${t}px">${D2.icone(h)}</span>`;
+$('logo').innerHTML=D2.logo;$('nom').textContent=D2.NOM;
+const P=[
+ ['builds','Builds','solar','Choisis un exotique et ta classe&nbsp;: tu obtiens un build PvE complet, expliqué pièce par pièce.',
+  `<span>${s(1203306856,104,'exo')}</span><span>${[2747500761].map(h=>s(h,44,'nu')).join('')}${[2984351204,2984351205,362132288,362132300].map(h=>s(h,44)).join('')}</span>`],
+ ['loadouts','Loadouts','arc','Range tes équipements par classe et par activité&nbsp;: armes, armure, mods, doctrine, stats et artéfact.',
+  `<span class="colonnes"><span>${s(437854391,50)}${s(3293207827,50)}${s(3580904581,50,'exo')}</span>${D2.doctrine('arc',1,104)}<span>${[3938489430,2447449706,4188291233].map(h=>s(h,50)).join('')}</span></span>`],
+ ['rolls','Armes','void','Coche les attributs de ton arme&nbsp;: l\'app te dit si tu la gardes, et pourquoi.',
+  `<span>${s(3293207827,104)}</span><span>${s(3523296417,44,'nu')}${s(2890807135,44,'nu')}<b class="verdict">À garder</b></span>`]];
+$('parties').innerHTML=P.map(([id,t,c,x,art])=>`<a href="${D2.esc(D2.lien(id))}" style="--c:var(--${c})"><div class="scene" aria-hidden="true">${art}</div><div class="texte"><h2><i class="nv nv-${id}"></i>${t}</h2><p>${x}</p></div></a>`).join('');
+const c=D2.lien('compte');if(c){$('compte').hidden=false;$('lien-compte').href=c}
+}</script></body></html>

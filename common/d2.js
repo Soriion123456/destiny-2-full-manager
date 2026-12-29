@@ -7,11 +7,17 @@ const D2=(()=>{
  const STATS={weapons:['Armes','s2996146975'],health:['Santé','s392767087'],class:['Classe','s1943323491'],grenade:['Grenade','s1735777505'],super:['Super','s144602215'],melee:['Mêlée','s4244567218']};
  /* Emblème officiel de chaque doctrine, par classe */
  const DOCTRINES={arc:[2932390016,2328211300,3168997075],solar:[2550323932,2240888816,3941205951],void:[2842471112,2453351420,2849050827],stasis:[613647804,873720784,3291545503],strand:[242419885,3785442599,4204413574],prismatic:[1616346845,4282591831,3893112950]};
+ /* Nom de travail de l'app : à changer ici seulement */
+ const NOM='Catalyst';
+ const TRACE='<path fill="#f3f6f7" fill-rule="evenodd" d="M14.6 2.4 2.4 14.6 5.2 17.4 16 6.6 20.4 11 23.2 8.2 17.4 2.4Q16 1 14.6 2.4ZM17.4 29.6 29.6 17.4 26.8 14.6 16 25.4 11.6 21 8.8 23.8 14.6 29.6Q16 31 17.4 29.6Z"/><path class="coeur" fill="#7fe0d2" d="M16 9.5Q16.9 15.1 22.5 16 16.9 16.9 16 22.5 15.1 16.9 9.5 16 15.1 15.1 16 9.5Z"/>';
+ const logo=`<svg viewBox="0 0 32 32" aria-hidden="true">${TRACE}</svg>`;
  const PAGES=[
   ['builds','Builds','../builds/index.html','https://claude.ai/artifact/Jxd1TVjtvdsNVTWu1ZEUgo'],
-  ['rolls','Armes','../rolls/index.html','https://claude.ai/artifact/RoVDjsLQXPgRcBSg9zWGsx'],
   ['loadouts','Loadouts','../loadouts/index.html','https://claude.ai/artifact/6VEkgAABDmXX7XqWz6beUX'],
+  ['rolls','Armes','../rolls/index.html','https://claude.ai/artifact/RoVDjsLQXPgRcBSg9zWGsx'],
   ['compte','Mon compte','../compte/index.html',null]];
+ const ACCUEIL=['accueil','Accueil','../index.html','https://claude.ai/artifact/SbCMfXs3e1Eg5jT9wdiY6a'];
+ const lien=id=>{const p=[ACCUEIL,...PAGES].find(p=>p[0]===id);return!p?null:surClaude?p[3]:new URL(p[2],base).href};
  const surClaude=!!window.claude||/claudeusercontent\.com$|(^|\.)claude\.ai$/.test(location.hostname);
 
  /* Icônes : planches locales, position trouvée par le hash Bungie */
@@ -66,8 +72,11 @@ const D2=(()=>{
 
  /* Navigation : <nav class="d-nav" data-page="builds"></nav> placé avant ce script */
  function nav(n=document.querySelector('.d-nav')){if(!n)return;n.setAttribute('aria-label','Parties de l’app');
-  n.innerHTML='<ul>'+PAGES.map(([id,t,rel,url])=>{const u=surClaude?url:new URL(rel,base).href;return u||id===n.dataset.page?`<li><a href="${esc(id===n.dataset.page?'#':u)}"${id===n.dataset.page?' aria-current="page"':''}><i class="nv nv-${id}"></i>${t}</a></li>`:''}).join('')+'</ul>';
-  n.onclick=e=>{const a=e.target.closest('[aria-current]');if(a){e.preventDefault();scrollTo({top:0})}}}
+  const ici=PAGES.find(p=>p[0]===n.dataset.page);
+  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(n.dataset.page==='accueil'?'#':lien('accueil')||lien('builds'))}">${logo}${NOM}</a><ul>`+PAGES.map(([id,t,rel,url])=>{const u=surClaude?url:new URL(rel,base).href;return u||id===n.dataset.page?`<li><a href="${esc(id===n.dataset.page?'#':u)}"${id===n.dataset.page?' aria-current="page"':''}><i class="nv nv-${id}"></i>${t}</a></li>`:''}).join('')+'</ul></div>';
+  if(ici&&!document.title.includes(NOM))document.title=`${ici[1]}, ${NOM}`;
+  if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
+  n.onclick=e=>{const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
  nav();
- return{esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
+ return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
 })();
