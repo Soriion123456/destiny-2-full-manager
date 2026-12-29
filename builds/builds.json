@@ -10329,14 +10329,14 @@
    "name": "Poing de foudre",
    "activity": "",
    "archetype": {
-    "hash": 1687144140,
+    "hash": 4227065942,
     "name": {
-     "fr": "Escarmoucheur",
-     "en": "Skirmisher"
+     "fr": "Parangon",
+     "en": "Paragon"
     },
     "stats": [
-     "melee",
-     "weapons"
+     "super",
+     "melee"
     ]
    },
    "energie": {
@@ -11798,7 +11798,7 @@
    "officiel": true
   },
   "Embrasement": {
-   "texte": "",
+   "texte": "Une grande explosion solaire qui inflige des dégâts dans une zone autour de la cible.",
    "officiel": true
   },
   "Secousse": {
