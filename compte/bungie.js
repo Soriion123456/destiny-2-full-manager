@@ -122,7 +122,7 @@ window.D2Compte = (() => {
   }
 
   let refs;
-  const objets = () => refs ??= fetch(racine + 'data/objets.json?v=0204cc9e').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { refs = null; throw new Erreur('donnees', 'Le fichier des objets n’a pas pu être chargé.'); });
+  const objets = () => refs ??= fetch(racine + 'data/objets.json?v=52c1687f').then(r => { if (!r.ok) throw 0; return r.json(); }).catch(() => { refs = null; throw new Erreur('donnees', 'Le fichier des objets n’a pas pu être chargé.'); });
 
   function choisirProfil(m) {
     const l = m.destinyMemberships || [];
@@ -140,7 +140,7 @@ window.D2Compte = (() => {
   const actualiser = () => enCours ??= lectureComplete().finally(() => { enCours = null; });
   async function lectureComplete() {
     await pret;
-    const o = await objets(), p = await monProfil(), r = await lireProfil('100,102,200,201,205,206,300,304,305,310');
+    const o = await objets(), p = await monProfil(), r = await lireProfil('100,102,200,201,205,206,300,304,305,310,800');
     const avant = lireLS(K.eq), emis = Date.parse(r.responseMintedTimestamp) || 0;
     if (avant?.emis && emis && emis < avant.emis && avant.compte === p.membershipId) return habiller(avant, o); // réponse plus ancienne que la copie
     const brut = compacter(r, o);
@@ -284,6 +284,10 @@ window.D2Compte = (() => {
         if (opt.length) x.o = opt;
       }
       if (ARMURE.includes(empl) && sta[id]?.stats) x.v = Object.fromEntries(Object.entries(sta[id].stats).filter(([h]) => o.armorStats[h]).map(([h, v]) => [h, v.value]));
+      if (ARMURE.includes(empl) && soc[id]?.sockets) { // stats sans mod, pour comparer deux pièces
+        const b = {}; for (const k of [i.itemHash, ...soc[id].sockets.map(k => k.plugHash)]) for (const [h, v] of Object.entries(o.baseStats?.[k] || {})) b[h] = (b[h] || 0) + v;
+        if (Object.keys(b).length) x.b = b;
+      }
       items.push(x);
     });
     for (const [c, v] of Object.entries(r.characterEquipment.data)) add(v.items, 'equipped', c);
@@ -292,7 +296,19 @@ window.D2Compte = (() => {
     const persos = Object.values(r.characters.data).sort((a, b) => String(b.dateLastPlayed).localeCompare(String(a.dateLastPlayed)))
       .map(c => ({id: c.characterId, classType: c.classType, light: c.light, embleme: c.emblemBackgroundPath || '', stats: Object.fromEntries(Object.entries(c.stats || {}).filter(([h]) => o.armorStats[h]))}));
     const loadouts = Object.entries(r.characterLoadouts?.data || {}).flatMap(([c, v]) => (v.loadouts || []).map((l, i) => ({c, i, n: l.nameHash, it: (l.items || []).filter(k => k.itemInstanceId && k.itemInstanceId !== '0').map(k => [k.itemInstanceId, (k.plugItemHashes || []).filter(h => h && h !== VIDE)]), ...(l.iconHash && {ic: l.iconHash, co: l.colorHash})})));
-    return {items, persos, loadouts, coffreLu: !!r.profileInventory?.data, definitions: {}};
+    return {items, persos, loadouts, coffreLu: !!r.profileInventory?.data, definitions: {}, exo: collection(r, o)};
+  }
+  /** Exotiques débloqués : [hash du collectible, 1 si le jeu bloque sa récupération]. null si Bungie n'a pas donné les Collections. */
+  function collection(r, o) {
+    const compte = r.profileCollectibles?.data?.collectibles, persos = r.characterCollectibles?.data;
+    if (!compte || !persos || !o.collections) return null;
+    const res = [];
+    for (const [h, objets] of Object.entries(o.collections)) {
+      const cl = o.gear[objets[0]]?.[4], etats = [compte[h], ...Object.entries(persos).filter(([c]) => !(cl < 3) || r.characters.data[c]?.classType === cl).map(([, v]) => v.collectibles?.[h])];
+      const eus = etats.filter(e => e && !(e.state & 1)); // 1 = pas encore obtenu, 64 = récupération désactivée
+      if (eus.length) res.push([+h, eus.every(e => e.state & 64) ? 1 : 0]);
+    }
+    return res;
   }
   /** Objets plus récents que data/objets.json : leur fiche est demandée à Bungie, 40 au plus. */
   async function completer(b, o) {
@@ -304,6 +320,11 @@ window.D2Compte = (() => {
     b.items = b.items.filter(i => o.gear[i.h] || b.definitions[i.h]);
     return h.filter(x => !b.definitions[x]).length;
   }
+  function exotiques(b, o) {
+    if (!b.exo || !o.collections) return null;
+    const l = f => [...new Set(b.exo.filter(f).flatMap(([h]) => o.collections[h] || []))], ok = l(x => !x[1]);
+    return {exotiques: l(() => true), bloques: l(x => x[1]).filter(h => !ok.includes(h)), nombre: new Set(b.exo.map(([h]) => (o.collections[h] || []).join())).size, total: new Set(Object.values(o.collections).map(l => l.join())).size};
+  }
   function habiller(b, o) {
     const nom = d => ({fr: d[0], en: d[1] || d[0]});
     const plug = h => { const d = o.plugs[h]; return d && {hash: h, name: nom(d), icon: d[2] ? ICONES + d[2] : null, kind: d[3], base: d[4] || h}; };
@@ -313,7 +334,7 @@ window.D2Compte = (() => {
       const d = o.gear[i.h] || b.definitions[i.h];
       return {instanceId: i.id, hash: i.h, name: nom(d), icon: d[2] ? ICONES + d[2] : null, watermark: d[8] ? ICONES + d[8] : null, slot: d[3], classType: d[4], exotic: d[5] === 6, tier: d[5],
         type: typeof d[6] === 'number' ? o.types[d[6]] : d[6], element: d[7] || (ARMES.includes(d[3]) ? DEGATS[i.d] || null : null), location: i.l, characterId: i.c || null, power: i.p ?? null, gearTier: i.t || null,
-        locked: !!(i.s & 1), masterwork: !!(i.s & 4), crafted: !!(i.s & 8), set: o.sets[i.h] || null, stats: i.v || null, plugs: plugs(i.a), options: plugs(i.o)};
+        locked: !!(i.s & 1), masterwork: !!(i.s & 4), crafted: !!(i.s & 8), set: o.sets[i.h] || null, stats: i.v || null, statsBase: i.b || null, plugs: plugs(i.a), options: plugs(i.o)};
     });
     const par = new Map(items.map(i => [i.instanceId, i]));
     const ref = x => x && {hash: x.hash, name: x.name};
@@ -331,7 +352,7 @@ window.D2Compte = (() => {
       }
       return r;
     });
-    return {pseudo: b.pseudo, majA: b.majA, gardeEnMemoire: b.garde !== false, coffreLu: b.coffreLu, inconnus: b.inconnus || 0, armorStats: o.armorStats, loadouts, items,
+    return {pseudo: b.pseudo, majA: b.majA, gardeEnMemoire: b.garde !== false, coffreLu: b.coffreLu, inconnus: b.inconnus || 0, collections: exotiques(b, o), armorStats: o.armorStats, loadouts, items,
       characters: b.persos.map(p => ({...p, embleme: p.embleme ? BASE + p.embleme : null}))};
   }
   /** Hash à donner à evaluer() de app/rolls/verdict.js : attributs actifs et options, versions améliorées ramenées à la version normale. */

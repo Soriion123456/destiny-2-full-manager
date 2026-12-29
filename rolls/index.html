@@ -23,7 +23,7 @@ main{padding-bottom:40px}.d-tete p{font-size:18px}
 .armes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:16px;list-style:none;margin:0;padding:0}
 .armes>li{background:var(--panel);padding:6px}
 .une{color:inherit;text-decoration:none;width:100%;display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:18px;align-items:center;text-align:left;background:none;border:0;padding:10px;cursor:pointer}
-.une:hover,.ex button:hover{background:#ffffff14}.une d-ico,.tete d-ico.g{border:2px solid var(--leg)}
+.une:hover,.ex button:hover{background:#ffffff14}.une d-ico,.tete d-ico.g{border:2px solid var(--leg)}[data-x] d-ico,.tete d-ico.x{border-color:var(--exo)}
 .une b{display:block;font-size:18px;font-weight:600;line-height:1.25}.une small{display:block;color:var(--mut);font-size:15px;line-height:1.4;margin-top:3px}
 .une .una{display:grid;justify-items:center;gap:4px;font-size:15px;color:var(--mut)}
 .ex{list-style:none;margin:0;padding:0}.ex button{width:100%;display:grid;grid-template-columns:68px minmax(0,1fr);gap:18px;align-items:center;text-align:left;background:none;border:0;padding:10px;cursor:pointer;line-height:1.4}.ex .sc{justify-self:center}.ex small{display:block;color:var(--mut);font-size:15px}
@@ -34,6 +34,11 @@ main{padding-bottom:40px}.d-tete p{font-size:18px}
 .drop{border:2px dashed #ffffff59;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}.drop.over{border-color:#fff}.drop input{min-height:0;max-width:100%}
 summary{cursor:pointer;padding:12px 0;font-weight:600}
 /* Fiche */
+.voies{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px}.voies li{background:var(--panel);padding:16px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 24px;align-items:center}.voies b{font-weight:600;font-size:18px}.voies small{grid-column:1/-1;color:var(--mut);font-size:15px}
+.ext{font-weight:600}.ext.non{color:var(--ok)}.ext.oui{color:var(--moyen)}.ext.doute{color:var(--mut)}.srcs{margin:12px 0 0;color:var(--mut);font-size:15px}
+.usages{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.usages li{background:var(--panel);padding:16px 20px;display:grid;gap:10px}.usages b{font-weight:600}
+.effet{background:var(--panel);padding:20px 24px;margin-top:20px;display:grid;gap:8px}.effet p{margin:0;max-width:75ch;white-space:pre-line}
+.une .tag{display:inline-block;margin-top:4px;font-size:15px;font-weight:600}
 .retour{margin:24px 0 20px}#vueFiche>section{padding:0;margin-top:56px}#vueFiche h2+.info{margin:6px 0 0}
 .tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:28px;align-items:center;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 34%,#17222a),#17222a 75%);padding:28px 32px}
 .tete h2{font-size:clamp(28px,4vw,46px)}.tete p{margin:8px 0 0;color:#d3dde2;font-size:17px}
@@ -64,9 +69,10 @@ summary{cursor:pointer;padding:12px 0;font-weight:600}
 footer{padding-top:72px;padding-bottom:90px;color:var(--mut)}footer p,footer li{max-width:80ch}footer li{margin-bottom:10px}
 @media(max-width:1000px){.res{grid-template-columns:auto minmax(0,1fr)}.res>:last-child{grid-column:1/-1}}
 @media(max-width:860px){.tete{grid-template-columns:auto minmax(0,1fr)}.notes{grid-column:1/-1}.notes>div{grid-template-columns:auto auto;text-align:left;justify-items:start;align-items:center;gap:12px}.notes .nt{--n:52px}.gods,.cols{grid-template-columns:minmax(0,1fr)}.cols{gap:32px}.fins .cols{grid-template-columns:minmax(0,1fr)}.filtres{grid-template-columns:1fr 1fr}.filtres input{grid-column:1/-1}.filtres label:last-child{grid-column:1/-1}}
-@media(max-width:560px){#vueFiche>section{margin-top:44px}.seg{gap:22px}.seg button{font-size:18px}.barre{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(18px,3vw));padding-inline:max(18px,3vw);scrollbar-width:none}.barre button{flex:none}.tete{padding:20px;gap:16px}.tete d-ico.g{--t:76px!important}.notes{gap:20px}.res{padding:22px 20px;gap:12px;grid-template-columns:minmax(0,1fr)}.god{padding:20px 20px 22px}.god .gt b{font-size:26px}.autre summary{padding:12px 14px;gap:12px}.autre .ic d-ico{--t:32px!important}.autre>div{padding:4px 14px 18px}.une{gap:14px}.pk{gap:12px}}
+@media(max-width:860px){.usages{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.voies li{grid-template-columns:minmax(0,1fr)}#vueFiche>section{margin-top:44px}.seg{gap:22px}.seg button{font-size:18px}.barre{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(18px,3vw));padding-inline:max(18px,3vw);scrollbar-width:none}.barre button{flex:none}.tete{padding:20px;gap:16px}.tete d-ico.g{--t:76px!important}.notes{gap:20px}.res{padding:22px 20px;gap:12px;grid-template-columns:minmax(0,1fr)}.god{padding:20px 20px 22px}.god .gt b{font-size:26px}.autre summary{padding:12px 14px;gap:12px}.autre .ic d-ico{--t:32px!important}.autre>div{padding:4px 14px 18px}.une{gap:14px}.pk{gap:12px}}
 </style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js?v=00502f6f"></script>
-<header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Toutes les armes légendaires notées pour le PvE, avec tes rolls juste en dessous.</p></header>
+<header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Les armes légendaires et exotiques notées pour le PvE, avec tes rolls et où les récupérer.</p></header>
 <main class="large">
 <div id="vueListe"><div id="neuf" aria-live="polite"></div>
 <div id="contenu"></div></div>
@@ -78,10 +84,12 @@ footer{padding-top:72px;padding-bottom:90px;color:var(--mut)}footer p,footer li{
 <li><b>Perk :</b> trois losanges pour le meilleur choix sur cette arme, deux s'il est très bon, un s'il est bon dans certains combos seulement, aucun sinon.</li>
 <li><b>Note de ton roll, sur 100 :</b> 75 et plus, à garder ; de 40 à 74, correct ; en dessous, à démanteler. C'est notre calcul. Les deux perks principaux décident de la tranche. Dans la tranche, ils comptent pour 60 %, la force de l'arme pour 25 %, le canon et le chargeur conseillés pour 15 %.</li>
 <li><b>À garder :</b> les deux perks sont très bons, ou forment un combo recommandé. <b>Correct :</b> un seul est très bon, ou les deux sont seulement bons dans certains combos. Une arme classée D ou F ne dépasse pas « Correct ».</li>
+<li><b>Armes exotiques :</b> la note du tableau d'Aegis, qui compare les exotiques entre elles. Les losanges par usage et l'avis viennent du même tableau.</li>
+<li><b>Où récupérer une arme :</b> l'endroit vient de la colonne « Source » d'Aegis et des boutiques écrites dans les données du jeu. L'extension vient des conditions du jeu et de l'aide de Bungie. Sans confirmation, la fiche dit « non vérifiée ».</li>
 <li><b>God rolls :</b> le n°1 réunit le meilleur choix de chaque colonne. Le n°2 est le combo recommandé qui s'en éloigne le plus, par la situation ou par la façon de jouer. Les combos viennent d'Aegis, des listes de 48klocs et des vidéos citées. La situation et l'explication sont écrites par nous, à partir de l'effet officiel des perks.</li></ul></details>
 <p>Un « god roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, les vidéos de <span id="srcv"></span>, manifeste de Bungie pour les noms, les textes et la liste des perks possibles. Données lues le 29 décembre 2026.</p>
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
-<script src="../compte/bungie.js?v=49d75115"></script><!-- compte -->
+<script src="../compte/bungie.js?v=8ebfdd1f"></script><!-- compte -->
 <script src="verdict.js?v=c563df0a"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
 <script>
 {
@@ -89,7 +97,7 @@ const $=i=>document.getElementById(i),esc=x=>D2.esc(x).replace(/« /g,'«\u00a0'
 const KEY='d2fm.rolls',PTS={S:5,A:4,B:3,C:2,D:1,F:0};
 const ROLE={G:'Add clear',B:'DPS',S:'Survie',E:'Support',K:'Contrôle',A:'Compétences',M:'Munitions',D:'Mobilité',R:'Confort'},ICI={S:'meilleur choix',A:'très bon',B:'bon dans certains combos',C:'moyen sur cette arme',D:'faible sur cette arme',F:'faible sur cette arme'},NIV={S:[3,'Meilleur choix'],A:[2,'Très bon'],B:[1,'Bon dans certains combos']};
 const SY={G:'<circle cx="4" cy="11.5" r="2.4"/><circle cx="12" cy="11.5" r="2.4"/><circle cx="8" cy="4.5" r="2.4"/>',B:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.8"/>',C:'<path d="M8 1.5 14 4v4c0 3.4-2.4 5.4-6 6.5C4.4 13.4 2 11.4 2 8V4Z"/>',S:'<path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4Z"/>',E:'<circle cx="5.5" cy="5" r="2.5"/><circle cx="11.5" cy="6" r="2"/><path d="M1.5 14c0-6 8-6 8 0M11 10.500c2.5-.5 3.8 1 3.8 3.5"/>',K:'<path d="M8 1.500v13M2.4 4.750l11.2 6.500M13.6 4.750 2.4 11.250"/>',A:'<path d="M9.5 1.5 3 9h4l-.8 5.500L13 7H8.700Z"/>',M:'<path d="M5 14.500V6.500C5 4.5 6.5 2.5 8 1.500c1.5 1 3 3 3 5v8Z"/>',D:'<path d="m2 3 5 5-5 5M8.5 3l5 5-5 5"/>',R:'<path d="M13.5 8A5.5 5.5 0 1 1 11.8 4M12.3 1v3.400H8.9"/>'};
-let D,C,filt='toutes',max=24,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map();
+let D,C,filt='toutes',max=24,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map(),XO=[],OB=null,EX=null,exMoi=new Set();
 try{saved=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 const nm=w=>w.name.fr||w.name.en,P=h=>D.perks[h],pn=h=>nm(P(h)),fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
@@ -117,7 +125,11 @@ const carte=(w,ex=[],mode)=>`<li><button type="button" class="une" data-w="${num
 /* Réunit les armes du compte et les rolls gardés en mémoire, rangés par arme */
 function indexe(){const S=saved.map((s,i)=>{const w=D.weapons.find(w=>w.name.en===s.w),o=w&&s.p.map(h=>C.canon(h)??h),res=w&&evaluer(w,o,D.perks);return res&&{weapon:w,owned:o,res,i}}).filter(Boolean);
  MES=[...(inv?.items||[]),...S];PAR=new Map();for(const x of MES){if(!PAR.has(x.weapon))PAR.set(x.weapon,[]);PAR.get(x.weapon).push(x)}for(const l of PAR.values())l.sort((a,b)=>b.res.score-a.res.score)}
+const GX=['S','A','B','C','D','E','F',null];
 const VUE={miennes:()=>true,garder:x=>x.res.verdict=='garder',correct:x=>x.res.verdict=='correct',demanteler:x=>x.res.verdict=='demanteler',doublons:x=>PAR.get(x.weapon).length>1};
+const cartex=x=>`<li><button type="button" class="une" data-x="${XO.indexOf(x)}">${D2.icone(x.hashes[0],68)}<span><b>${esc(nm(x))}</b><small>${D2.element(x.element)} ${esc(x.type)}</small>${aMoi(x)?'<span class="tag">Tu l\'as</span>':''}</span><span class="una">${nt(x.notes.meta,'Note parmi les exotiques')}exo</span></button></li>`;
+const aMoi=x=>x.hashes.some(h=>exMoi.has(h))||exMoi.has(x.name.fr);
+const parNom=(x,q)=>!q||[x.name.en,x.name.fr].some(n=>fold(n).includes(q));
 function dessineListe(){
  if(!$('q')){$('contenu').innerHTML=`<div id="relie"></div><div class="seg" id="seg" role="group" aria-label="Armes à afficher"></div><div class="filtres"><input type="search" class="d-champ" id="q" autocomplete="off" aria-label="Chercher une arme ou un perk" placeholder="Chercher une arme ou un perk">
  <label><select class="d-champ" id="fg" aria-label="Type d'arme"><option value="">Tous types</option>${Object.entries(D.groupes).map(([k,v])=>`<option value="${k}">${maj(v)}</option>`).join('')}</select></label>
@@ -125,12 +137,14 @@ function dessineListe(){
  <label><select class="d-champ" id="ft" aria-label="Trier"></select></label></div><div class="barre" id="barre" role="group" aria-label="Filtrer mes armes"></div><p class="info" id="nb" aria-live="polite"></p><ul class="armes" id="grille"></ul><p class="plus"><button type="button" class="d-btn" id="plus">Afficher plus d'armes</button></p>`;
   $('q').value=F.q;$('fg').value=F.g;$('fe').value=F.e}
  const sans=inv?.sansAvis||[],n=k=>MES.filter(VUE[k]).length,ai=MES.length||sans.length;
- if(!ai)filt='toutes';if(F.t=='roll'&&!MES.length)F.t='meta';const mine=filt!='toutes';
- $('ft').innerHTML=[...(MES.length?[['roll','Tri : mes rolls']]:[]),['meta','Tri : méta'],['cat','Tri : type'],['nom','Tri : nom']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$('ft').value=F.t;
- $('seg').hidden=!ai;$('seg').innerHTML=[['toutes','Toutes les armes'],['miennes',`Mes armes (${MES.length+sans.length})`]].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${(k!='toutes')==mine}">${t}</button>`).join('');
+ if(!ai&&filt!='exos')filt='toutes';if(F.t=='roll'&&!MES.length)F.t='meta';const exos=filt=='exos',mine=filt!='toutes'&&!exos;
+ $('ft').innerHTML=[...(MES.length?[['roll','Tri : mes rolls']]:[]),['meta','Tri : méta'],...(exos?[]:[['cat','Tri : type']]),['nom','Tri : nom']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');if(exos&&F.t!='nom')F.t='meta';$('ft').value=F.t;
+ $('seg').hidden=!ai&&!XO.length;$('seg').innerHTML=[['toutes','Légendaires'],...(XO.length?[['exos','Exotiques']]:[]),...(ai?[['miennes',`Mes armes (${MES.length+sans.length})`]]:[])].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k==(mine?'miennes':filt)}">${t}</button>`).join('');
  $('barre').hidden=!mine;$('barre').innerHTML=[['miennes','Toutes'],...Object.entries(VERDICT).map(([k,t])=>[k,`<span class="pt" data-v="${k}"></span>${t} (${n(k)})`]),['doublons',`Doublons (${[...PAR.values()].filter(l=>l.length>1).length})`],...(sans.length?[['sans',`Sans verdict (${sans.length})`]]:[])].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${k==filt}">${t}</button>`).join('');
  relie();
  const q=fold(F.q.trim());
+ if(exos){const T=F.g&&new Set(D.weapons.filter(w=>w.groupe===F.g).map(w=>w.type)),l=XO.filter(x=>parNom(x,q)&&(!F.e||x.element===F.e)&&(!T||T.has(x.type))).sort((a,b)=>(F.t=='nom'?0:GX.indexOf(a.notes.meta)-GX.indexOf(b.notes.meta))||nm(a).localeCompare(nm(b),'fr')),k=l.filter(aMoi).length;
+  $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} exotique${l.length>1?'s':''}${k?`, dont ${k} que tu as`:''}. La note les compare entre elles, pas aux légendaires.`:'Aucune arme exotique trouvée.';$('grille').innerHTML=l.slice(0,max).map(cartex).join('');$('plus').hidden=l.length<=max;return}
  if(filt=='sans'){const l=[...sans].filter(x=>!q||fold(x.nom).includes(q)).sort((a,b)=>a.classee-b.classee||a.nom.localeCompare(b.nom,'fr'));$('plus').hidden=true;
   $('nb').textContent='Ces armes ne sont pas notées. Ça ne veut pas dire qu\'elles sont mauvaises : regarde-les sur light.gg avant de les démanteler.';
   $('grille').innerHTML=l.map(x=>`<li><a class="une" href="https://www.light.gg/db/items/${x.hash}/" target="_blank" rel="noopener">${D2.icone(x.hash,68)}<span><b>${esc(x.nom)}</b><small>${x.classee?'Perks non reconnus sur ce roll':'Absente des classements utilisés'}${lieu(x)?'<br>'+esc(lieu(x)):''}</small></span><small>light.gg</small></a></li>`).join('');return}
@@ -138,7 +152,8 @@ function dessineListe(){
  const r=w=>v(w.notes.meta)*10+v(w.notes.categorie)-w.rang/w.sur,c=w=>v(w.notes.categorie)*10-w.rang/w.sur,ex=w=>mine?(PAR.get(w)||[]).filter(VUE[filt]):PAR.get(w)||[],m=w=>(ex(w)[0]?.res.score??-9)*100+r(w);
  const l=D.weapons.filter(w=>(!mine||ex(w).length)&&(!F.g||w.groupe===F.g||w.groupe==='Other'&&w.type===D.weapons.find(x=>x.groupe===F.g).type&&F.g!=='Rocket_Sidearms')&&(!F.e||w.element===F.e)&&(!q||[w.name.en,w.name.fr].some(x=>fold(x).includes(q))||[...w.reco.t1,...w.reco.t2].some(h=>ids.has(h)))).sort(F.t==='nom'?(a,b)=>nm(a).localeCompare(nm(b),'fr'):F.t==='cat'?(a,b)=>c(b)-c(a):F.t==='roll'?(a,b)=>m(b)-m(a):(a,b)=>r(b)-r(a));
  const possede=mine?0:l.filter(w=>PAR.has(w)).length;
- $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''}${possede?`, dont ${possede} que tu as`:''}${ids.size?', avec celles où ce perk est conseillé':''}.${inv?.quand?` Compte lu à ${inv.quand}.`:''}`:mine?'Aucune arme ici.':'Aucune arme trouvée. Seules les armes légendaires sont notées.';
+ $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''}${possede?`, dont ${possede} que tu as`:''}${ids.size?', avec celles où ce perk est conseillé':''}.${inv?.quand?` Compte lu à ${inv.quand}.`:''}`:mine?'Aucune arme ici.':'Aucune arme légendaire trouvée.';
+ const xq=q&&!mine?XO.filter(x=>parNom(x,q)).length:0;if(xq)$('nb').textContent+=` ${xq} dans l'onglet Exotiques.`;
  $('grille').innerHTML=l.slice(0,max).map(w=>carte(w,ex(w),mine?'':'court')).join('');$('plus').hidden=l.length<=max}
 /* Bandeau : relier le compte, ou importer un fichier */
 function relie(){const enLigne=window.D2Compte?.statut().enLigne,z=$('relie');if(inv?.items){z.innerHTML='';return}
@@ -150,9 +165,25 @@ function dessineNeufs(){$('neuf').innerHTML=neufs.length?`<div class="neuf"><h2>
 /* ---- Fiche ---- */
 const connus=h=>P(h)&&P(h).effet!=null;
 /* Sans roll précisé, on montre le meilleur que tu as */
-function ouvrir(w,owned,origine){if($('vueFiche').hidden)posListe=scrollY;const x=owned?null:PAR.get(w)?.[0];if(x){owned=x.owned;origine=x}W=w;src=origine||null;sel=new Set((owned||[]).filter(connus));fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
+const extTxt=v=>v.ext==null?'<span class="ext doute">Extension non vérifiée</span>':v.ext.length?`<span class="ext oui">Extension requise : ${esc(v.ext.map(e=>OB.extensions[e].nom).join(' ou '))}</span>`:'<span class="ext non">Aucune extension requise</span>';
+const obtenir=w=>{const o=OB?.armes[w.hashes[0]];if(!o)return'';
+ return`<section class="ou"><h2>Où la récupérer</h2>${o.voies.length?`<ul class="voies">${o.voies.map(v=>`<li><b>${esc(v.ou)}</b>${extTxt(v)}${v.note?`<small>${esc(v.note)}</small>`:''}</li>`).join('')}</ul>`:`<p>On n'a pas trouvé de source sûre pour savoir où elle s'obtient aujourd'hui.${o.piste?` Le jeu indique seulement : ${esc(o.piste)}.`:''}</p>`}${o.src.length?`<p class="srcs">Données lues le ${new Date(OB.verifieLe+'T12:00').toLocaleDateString('fr-FR',{dateStyle:'long'})}. Sources : ${o.src.map(k=>`<a href="${OB.sources[k].url}" target="_blank" rel="noopener">${esc(OB.sources[k].nom)}</a>`).join(', ')}.</p>`:''}</section>`};
+const los=n=>`<span class="pp" role="img" aria-label="${n} sur 3">${[1,2,3].map(i=>`<i class="${i<=n?'p':''}"></i>`).join('')}</span>`;
+const MUN={primaire:'Munitions primaires',speciale:'Munitions spéciales',lourde:'Munitions lourdes'};
+function ouvrirExo(x){if($('vueFiche').hidden)posListe=scrollY;W=null;src=null;EX=x;$('vueListe').hidden=true;$('vueFiche').hidden=false;document.querySelector('.d-tete').hidden=true;document.body.style.setProperty('--accent',`var(--${x.element})`);
+ const U={vagues:'Add clear',boss:'DPS boss',survie:'Survie et GM',vitesse:'Speedrun'};
+ $('vueFiche').innerHTML=`<button type="button" class="d-btn retour" id="retour">Retour aux armes</button>
+ <div class="tete">${D2.icone(x.hashes[0],112).replace('<d-ico','<d-ico class="g x"')}<div><h2>${esc(nm(x))}</h2><p>${D2.element(x.element)} ${esc(x.type)} exotique<br>${MUN[x.munitions]?`${MUN[x.munitions]}<br>`:''}${nm(x)!=x.name.en?`<span lang="en">${esc(x.name.en)}</span>, `:''}<a href="https://www.light.gg/db/items/${x.hashes[0]}/" target="_blank" rel="noopener">voir sur light.gg</a></p>${aMoi(x)?'<span class="tag">Tu l\'as</span>':''}</div>
+ <div class="notes"><div>${nt(x.notes.meta,'Parmi les exotiques')}<span>Exotiques<small>comparées entre elles</small></span></div></div></div>
+ ${x.avis?`<div class="sousligne"><p class="role">${esc(x.avis)}</p></div>`:''}
+ ${obtenir(x)}
+ ${x.scores?`<section><h2>Ce qu'elle vaut en PvE</h2><ul class="usages">${Object.entries(U).map(([k,t])=>`<li><b>${t}</b>${los(x.scores[k])}</li>`).join('')}</ul></section>`:''}
+ ${x.effets?.length?`<section><h2>Ses perks</h2>${x.effets.map(f=>`<div class="effet"><b>${esc(f.nom)}</b><p>${esc(f.officiel)}</p>${f.varie?`<p class="info">${f.varie} perks possibles dans cette case.</p>`:''}</div>`).join('')}</section>`:''}
+ ${x.build?`<p class="plus"><a class="d-btn go" href="${D2.lien('builds')}#${encodeURIComponent(x.build)}">Voir ses builds</a></p>`:''}`;
+ scrollTo({top:0});try{history.replaceState(null,'','#w='+x.hashes[0])}catch{}}
+function ouvrir(w,owned,origine){EX=null;if($('vueFiche').hidden)posListe=scrollY;const x=owned?null:PAR.get(w)?.[0];if(x){owned=x.owned;origine=x}W=w;src=origine||null;sel=new Set((owned||[]).filter(connus));fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
 function prendre(x){if(W!==x.weapon)return ouvrir(x.weapon,x.owned,x);src=x;sel=new Set(x.owned.filter(connus));selection();try{history.replaceState(null,'',x.id?'#arme='+x.id:'#w='+W.hashes[0])}catch{}}
-function fermer(){W=null;$('vueFiche').hidden=true;$('vueListe').hidden=false;document.querySelector('.d-tete').hidden=false;document.body.style.removeProperty('--accent');try{history.replaceState(null,'',location.pathname+location.search)}catch{}dessineListe();scrollTo({top:posListe})}
+function fermer(){W=EX=null;$('vueFiche').hidden=true;$('vueListe').hidden=false;document.querySelector('.d-tete').hidden=false;document.body.style.removeProperty('--accent');try{history.replaceState(null,'',location.pathname+location.search)}catch{}dessineListe();scrollTo({top:posListe})}
 const ligne=(k,h)=>{const n=noterAttribut(W,k,h,D.perks).note,bon=n=='S'||n=='A';return`<button type="button" class="pk ${bon?'bon':''}" data-p="${h}" aria-pressed="${sel.has(h)}">${D2.icone(h,52)}<span><b>${esc(pn(h))}</b><small>${esc(P(h).effet)}</small></span>${pp(n)}</button>`};
 function colonne(k,t){const l=W.pool[k].map(h=>[h,noterAttribut(W,k,h,D.perks).note]),r=h=>{const i=W.reco[k].indexOf(h);return i<0?99:i};l.sort((a,b)=>PTS[b[1]]-PTS[a[1]]||r(a[0])-r(b[0])||pn(a[0]).localeCompare(pn(b[0]),'fr'));
  const b=l.filter(x=>PTS[x[1]]>=4),m=l.filter(x=>x[1]=='B'),a=l.filter(x=>PTS[x[1]]<3),L=(t,l)=>l.length?`<h4>${t}</h4>${l.map(x=>ligne(k,x[0])).join('')}`:'';
@@ -188,6 +219,7 @@ function fiche(){const w=W,g=D.groupes[w.groupe];$('vueListe').hidden=true;$('vu
  <div class="notes"><div>${nt(w.notes.categorie,'Dans son type')}<span>Type<small>${esc(g)}</small></span></div><div>${nt(w.notes.meta,'Méta')}<span>Méta<small>toutes les armes</small></span></div></div></div>
  <div class="sousligne">${w.priorite?`<p class="role">${w.priorite.choix==1?'Arme à avoir':'Bonne alternative'} : ${esc(w.priorite.role)}</p>`:''}${jumelle?`<button type="button" class="d-btn" data-w="${num(jumelle)}">Voir l'autre version de l'arme</button>`:''}<details><summary>Pourquoi ces notes ?</summary>${raisonNote()}</details></div>
  <section class="mes" id="mes"></section><div class="res" id="res" aria-live="polite" hidden></div>
+ ${obtenir(w)}
  ${G.length?`<section><h2>${G.length>1?'Les deux '+mot('god roll','god rolls'):'Le '+mot('god roll','god roll')}</h2><div class="gods">${G.map(c=>god(c,G.length>1)).join('')}</div>${A.length?`<div class="autres"><h3>${A.length>1?'Autres bons combos':'Autre bon combo'}</h3>${A.map(autre).join('')}</div>`:''}</section>`:''}
  <section><h2>Tous ses ${mot('perk','perks')}</h2><p class="aide"><span>Touche ceux de ton drop pour avoir sa note.</span><span>${pp('S')} meilleur choix</span><span>${pp('A')} très bon</span><span>${pp('B')} dans certains combos</span></p><div class="cols">${colonne('t1','Premier perk')}${colonne('t2','Deuxième perk')}</div><button type="button" class="mini" id="mini" hidden></button></section>
  <section class="fins"><h2>Canon, chargeur et origine</h2><p class="info">Des petits plus : ils changent un peu la note, jamais le verdict.</p><div class="cols">${fin('b','Canon')}${fin('m','Chargeur')}${fin('o','Perk d\'origine')}</div></section>
@@ -195,9 +227,9 @@ function fiche(){const w=W,g=D.groupes[w.groupe];$('vueListe').hidden=true;$('vu
  $('mes').hidden=!PAR.has(w);selection()}
 
 /* ---- Compte Bungie ---- */
-function recevoir(c,nouveaux){persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
+function recevoir(c,nouveaux){exMoi=new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr]).filter(Boolean));persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
  const ids=new Set([...(nouveaux||[]).map(i=>i.instanceId),...neufs.map(x=>x.id)]);neufs=inv.items.filter(x=>ids.has(x.id)).slice(0,6);indexe()}
-const parAdresse=()=>{const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x.owned,x);return true}return false};
+const parAdresse=()=>{const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}const x=XO.find(x=>x.hashes.includes(+m[2]));if(x){ouvrirExo(x);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x.owned,x);return true}return false};
 async function compte(){const B=window.D2Compte;if(!B||!B.statut().enLigne)return;try{const c=await B.lire();if(c)recevoir(c)}catch(e){console.error(e);inv={message:'Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer.'}}}
 addEventListener('d2compte:maj',e=>{if(!D)return;recevoir(e.detail.compte,e.detail.changements?.nouveaux);dessineNeufs();if(W){if(src?.id)src=inv.items.find(x=>x.id===src.id)||null;$('mes').hidden=!PAR.has(W);mes();resultat()}else dessineListe();if(!W)parAdresse()});
 addEventListener('hashchange',()=>D&&parAdresse());
@@ -205,9 +237,10 @@ async function load(f){if(!f)return;inv=evaluerExport(await f.text(),D);indexe()
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
  if(d.w)ouvrir(D.weapons[d.w]);
+ else if(d.x)ouvrirExo(XO[d.x]);
  else if(d.i)prendre(inv.items[d.i]);
  else if(d.s)prendre(MES.find(x=>x.i==d.s));
- else if(d.f){if(d.f=='toutes'){if(F.t=='roll')F.t='meta'}else if(filt=='toutes'&&F.t=='meta')F.t='roll';filt=d.f;max=24;dessineListe()}
+ else if(d.f){if(d.f=='toutes'||d.f=='exos'){if(F.t=='roll')F.t='meta'}else if((filt=='toutes'||filt=='exos')&&F.t=='meta')F.t='roll';filt=d.f;max=24;dessineListe()}
  else if(t.id=='plus'){max+=48;dessineListe()}
  else if(t.id=='retour')fermer();
  else if(t.id=='mini')$('res').scrollIntoView({block:'center'});
@@ -218,12 +251,12 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
 document.addEventListener('input',e=>{const k={q:'q',fg:'g',fe:'e',ft:'t'}[e.target.id];if(k){F[k]=e.target.value;max=24;dessineListe()}});
 document.addEventListener('change',e=>{if(e.target.id=='csv')load(e.target.files[0])});
 for(const t of['dragover','dragleave','drop'])document.addEventListener(t,e=>{const z=e.target.closest?.('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&W&&!document.querySelector('#d-bulle:not([hidden])'))fermer()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(W||EX)&&!document.querySelector('#d-bulle:not([hidden])'))fermer()});
 /* no-cache : le navigateur redemande toujours si le fichier a changé, sinon la page neuve peut recevoir d'anciennes données */
 const lireDonnees=async()=>{const d=await(await fetch('data/rolls.json?v=bd5d9ec7',{cache:'no-cache'})).json();if(!d.weapons?.[0]?.combos)throw Error('données anciennes');for(const k of['videos','situations','quand'])d[k]??={};return d};
 const panne=e=>{console.error(e);$('contenu').innerHTML='<p class="err">Les armes n\'ont pas pu s\'afficher.</p><p>Recharge la page avec Ctrl + F5. Si ça continue, attends dix minutes : le navigateur garde parfois une ancienne version.</p>'};
-const boot=async st=>{$('contenu').innerHTML='<p class="info">Chargement des armes…</p>';try{D=await lireDonnees();C=chercheur(D);if(st?.F)Object.assign(F,st.F);$('srcv').innerHTML=et(Object.entries(D.videos).map(([k,v])=>`<a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${esc(v.auteur)}</a>`));
- await compte();indexe();if(st?.filt)filt=st.filt;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()}catch(e){panne(e)}};
-const h=window.claude?.hot;h?.snapshot?.(()=>({F,filt,w:W?.hashes[0],p:[...sel]}));h?.ready?h.ready(boot):boot(h?.data);
+const boot=async st=>{$('contenu').innerHTML='<p class="info">Chargement des armes…</p>';try{const plusTard=u=>u.then(r=>r.ok?r.json():null).catch(()=>null);let xo;[D,OB,xo]=await Promise.all([lireDonnees(),plusTard(fetch('data/obtention.json?v=f8dcd37a',{cache:'no-cache'})),plusTard(fetch('data/exotiques.json?v=c5448841',{cache:'no-cache'}))]);XO=xo?.armes||[];C=chercheur(D);if(st?.F)Object.assign(F,st.F);$('srcv').innerHTML=et(Object.entries(D.videos).map(([k,v])=>`<a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${esc(v.auteur)}</a>`));
+ await compte();indexe();if(st?.filt)filt=st.filt;dessineListe();if(st?.w){const w=C.arme(st.w),x=XO.find(x=>x.hashes.includes(+st.w));if(w)ouvrir(w,st.p);else if(x)ouvrirExo(x)}else parAdresse()}catch(e){panne(e)}};
+const h=window.claude?.hot;h?.snapshot?.(()=>({F,filt,w:(W||EX)?.hashes[0],p:[...sel]}));h?.ready?h.ready(boot):boot(h?.data);
 }
 </script></body></html>
