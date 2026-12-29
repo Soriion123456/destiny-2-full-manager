@@ -19,7 +19,7 @@ window.D2Compte = (() => {
     1665: ['prive', 'Bungie refuse la lecture de ce profil à cause de ses réglages de confidentialité.'],
     1672: ['attente', 'Bungie demande de patienter un peu. Réessaie dans une minute.'],
     1623: ['absent', 'Objet introuvable. Actualise, il a peut-être été déplacé ou démantelé.'],
-    1634: ['lieu', 'Va en orbite ou dans un espace social, ou quitte le jeu, puis réessaie.'],
+    1634: ['lieu', 'Va en orbite ou à la Tour, ou quitte le jeu, puis réessaie.'],
     1637: ['plein', 'Il n’y a plus de place dans l’inventaire de ce personnage.'],
     1639: ['interdit', 'Ce personnage ne peut pas équiper cet objet.'],
     1640: ['interdit', 'Cet objet ne peut pas être équipé.'],
@@ -29,7 +29,7 @@ window.D2Compte = (() => {
     1660: ['fixe', 'Cet objet ne peut pas être déplacé.'],
     1663: ['interdit', 'Bungie n’autorise pas cette action sur cet objet.'],
     1666: ['droits', DROITS],
-    1671: ['lieu', 'Va en orbite ou dans un espace social, ou quitte le jeu, puis réessaie.'],
+    1671: ['lieu', 'Va en orbite ou à la Tour, ou quitte le jeu, puis réessaie.'],
     1675: ['cout', 'Ce changement coûte des matériaux : il se fait seulement dans le jeu.'],
     1676: ['regle', 'Le jeu refuse ce choix ici, par exemple par manque d’énergie ou parce qu’il est déjà utilisé.'],
     1677: ['absent', 'Cet emplacement n’existe pas sur cet objet.'],
@@ -340,4 +340,4 @@ window.D2Compte = (() => {
   return {pret, statut, adresses, config, reglerConfig, connexion, retour, deconnexion, toutEffacer, actualiser, lire, attributsPourVerdict, suivre, peutEcrire, ecriture, identites, chasses, Erreur};
 })();
 /* Pastille d'état et annonce des nouveaux objets, sur toutes les pages qui chargent ce fichier. */
-document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=c1b9d355', document.currentScript.src).href}));
+document.head.append(Object.assign(document.createElement('script'), {src: new URL('suivi.js?v=18a353e9', document.currentScript.src).href}));

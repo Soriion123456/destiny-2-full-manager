@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Mon compte Bungie</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=f6aaa6e1">
+<link rel="stylesheet" href="../common/base.css?v=a94db866">
 <style>
 main{padding-block:8px 80px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .d-tete{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
@@ -16,7 +16,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 .persos button[aria-pressed=true]{outline:3px solid var(--act);outline-offset:2px}
 .persos b{font-size:22px}.persos .lum{font-size:26px;font-weight:700;color:var(--exo)}
 #contenu{display:grid;gap:24px;margin-top:24px}.mut{color:var(--mut)}
-</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=18b70745"></script>
+</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=00502f6f"></script>
 <header class="large d-tete"><div><h1>Mon compte Bungie</h1><p id="etat" role="status">Ouverture…</p></div>
 <div class="barre"><button id="maj" class="d-btn go" hidden>Actualiser</button><button class="d-btn" id="reglages" hidden>Réglages</button><button class="d-btn" id="sortir" hidden>Déconnecter</button></div></header>
 <main class="large">
@@ -34,7 +34,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 <div id="compte" hidden><div id="persos" class="persos" role="group" aria-label="Personnage"></div><div id="contenu"></div></div>
 </main>
 <footer class="large mut" style="padding-block:20px;font-size:14px">Images et noms du jeu © Bungie. Site de fan, sans lien avec Bungie.</footer>
-<script src="bungie.js?v=4c2edfab"></script>
+<script src="bungie.js?v=49d75115"></script>
 <script>{
 const C=D2Compte,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CL=['Titan','Chasseur','Arcaniste'],EL={arc:'Cryo-électrique',solar:'Solaire',void:'Abyssal',stasis:'Stase',strand:'Filobscur',prismatic:'Prismatique',kinetic:'Cinétique'};
@@ -57,7 +57,7 @@ function compte(){if(!d.characters.some(c=>c.id===perso))perso=d.characters[0]?.
  const detail=i=>[i.type,i.element&&EL[i.element],i.power&&'puissance '+i.power].filter(Boolean).join(', ');
  $('contenu').innerHTML=`<section class="d-panneau"><h2 class="d-titre">Équipement porté</h2><div class="d-grille">${eq.map(i=>carte(i,detail(i))).join('')}</div></section>
  <section class="d-panneau"><h2 class="d-titre">Loadouts enregistrés dans le jeu</h2>${lo.length?`<div class="d-grille">${lo.map(l=>{const x=Object.values(l.armor).find(a=>a?.exotic),g=x?d.items.find(i=>i.instanceId===x.instanceId):d.items.find(i=>i.hash===l.subclass.hash);return D2.objet({hash:g?.hash,nom:l.name,type:'Loadout du jeu',rare:x?'exo':undefined,src:img(g?.icon)},[l.subclass.element&&EL[l.subclass.element],x&&x.name.fr,l.manquants&&(l.manquants>1?l.manquants+' objets introuvables':'1 objet introuvable')].filter(Boolean).join(', '))}).join('')}</div>`:'<p class="mut">Aucun loadout enregistré sur ce personnage.</p>'}</section>
- <section class="d-panneau"><h2 class="d-titre">Tout mon compte</h2><p>${arm.length} arme${arm.length>1?'s':''} et ${pa.length} pièce${pa.length>1?'s':''} d’armure lues, sur tes personnages${d.coffreLu?' et dans ton coffre':''}.</p><a class="d-btn" href="../rolls/index.html">Voir ce que valent mes armes</a>
+ <section class="d-panneau"><h2 class="d-titre">Tout mon compte</h2><p>${arm.length} arme${arm.length>1?'s':''} et ${pa.length} pièce${pa.length>1?'s':''} d’armure lues, sur tes personnages${d.coffreLu?' et dans ton coffre':''}.</p><a class="d-btn" href="../rolls/index.html">Voir ce que valent mes rolls</a>
  ${d.coffreLu?'':'<p>Le coffre n’a pas pu être lu. Vérifie l’autorisation de lecture de l’inventaire sur le portail Bungie.</p>'}${d.inconnus?`<p>${d.inconnus} modèle(s) d’objet non reconnu(s) ont été ignorés.</p>`:''}${d.gardeEnMemoire?'':'<p>Ce navigateur n’a pas pu garder la copie : les autres pages ne verront pas ton équipement.</p>'}</section>`}
 async function maj(){if(!C.statut().connecte)return aller();$('maj').disabled=true;$('etat').textContent='Lecture de ton équipement…';let e=null;try{d=await C.actualiser()}catch(x){e=x}$('maj').disabled=false;vue();dire(e&&(e.message||'Erreur inattendue.'))}
 $('persos').onclick=e=>{const b=e.target.closest('button');if(b){perso=b.dataset.p;compte();document.querySelector(`[data-p="${CSS.escape(perso)}"]`)?.focus()}};

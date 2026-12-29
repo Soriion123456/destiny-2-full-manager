@@ -4,7 +4,7 @@
    Limites de Bungie : personnage en orbite, dans un lieu social ou hors ligne. Artéfact non modifiable ici. */
 window.D2Appliquer = (() => {
   const ARMES = ['kinetic', 'energy', 'power'], ARMURE = ['helmet', 'arms', 'chest', 'legs', 'classItem'], TOUS = [...ARMES, ...ARMURE];
-  const NOMS = {kinetic: 'Arme cinétique', energy: 'Arme énergétique', power: 'Arme puissante', helmet: 'Casque', arms: 'Gantelets', chest: 'Torse', legs: 'Jambes', classItem: 'Objet de classe'};
+  const NOMS = {kinetic: 'Arme cinétique', energy: 'Arme énergétique', power: 'Arme lourde', helmet: 'Casque', arms: 'Gantelets', chest: 'Torse', legs: 'Jambes', classItem: 'Objet de classe'};
   /* Emplacements vides (manifeste Bungie) : mod général, mods par pièce, ajustement, fragments, aspects */
   const VIDE = {general: [1980618587], ajustement: [2121121504], helmet: [1078080765], arms: [3820147479], chest: [1803434835], legs: [2269836811], classItem: [3200810407],
     fragments: [3251563851, 1372656116, 424005861, 1826298670, 2111549310, 2808665197],
@@ -135,7 +135,7 @@ window.D2Appliquer = (() => {
         for (const [liste, vides] of [[M.general, VIDE.general], [ctx.jeu.ajustements, VIDE.ajustement], [M[k], VIDE[k]]]) {
           const w = veut.filter(h => liste.includes(h)), S = cs.filter(c => !pris.has(c.index) && (liste.includes(c.plugHash) || vides.includes(c.plugHash) || (c.choix || []).some(h => liste.includes(h)))); S.forEach(c => pris.add(c.index));
           const r = affecter(S, w, vides[0], cout); poses.push(...r.poses);
-          for (const h of r.reste) echecs.push({quoi: `${NOMS[k]} : ${nom(h)}`, raison: liste === ctx.jeu.ajustements ? 'cette pièce n’a pas d’emplacement d’ajustement (palier 5 seulement)' : 'cette pièce n’a pas assez d’emplacements'});
+          for (const h of r.reste) echecs.push({quoi: `${NOMS[k]} : ${nom(h)}`, raison: liste === ctx.jeu.ajustements ? 'cette pièce n’a pas d’emplacement d’ajustement (armure T5 seulement)' : 'cette pièce n’a pas assez d’emplacements'});
         }
         for (const p of poses.sort((a, b) => a.delta - b.delta)) { await poser(id, p, p.v ? `${NOMS[k]} : retirer un ancien mod` : `${NOMS[k]} : ${nom(p.h)}`); }
       }

@@ -2,7 +2,7 @@
 const VERDICT = {garder: 'À garder', correct: 'Correct', demanteler: 'À démanteler'};
 const POINTS = {S: 5, A: 4, B: 3, C: 2, D: 1, F: 0}, LETTRES = 'FDCBAS';
 
-/** Note d'un attribut sur une arme précise. col : 't1' ou 't2'. h : clé de data.perks. */
+/** Note d'un perk sur une arme précise. col : 't1' ou 't2'. h : clé de data.perks. */
 function noterAttribut(w, col, h, perks) {
   const i = w.reco[col].indexOf(h);
   if (i === 0) return {note: 'S', raison: 'premier choix'};
@@ -16,7 +16,19 @@ function noterAttribut(w, col, h, perks) {
   return {note: {S: 'C', A: 'C', B: 'C', C: 'D', F: 'F'}[t] || 'D', raison: 'pas conseillé ici'};
 }
 
-/** weapon : entrée de rolls.json. owned : hash des attributs présents. perks : data.perks. Renvoie null si aucun attribut n'est reconnu. */
+/** Note sur 100 d'un exemplaire. L'avis fixe la tranche (75 à 100, 40 à 74, 0 à 39). Dans la tranche : les deux perks comptent pour 60 %, la force de l'arme pour 25 %, canon et chargeur pour 15 %. */
+function sur100(w, p, verdict, owned) {
+  const force = (POINTS[w.notes.meta] ?? POINTS[w.notes.categorie] ?? 2) / 5;
+  const connus = ['b', 'm'].filter(k => w.reco[k].length && w.pool[k].some(h => owned.includes(h)));
+  const petits = connus.length ? connus.filter(k => w.reco[k].some(h => owned.includes(h))).length / connus.length : null;
+  const perks = verdict === 'garder' ? p - 4 : verdict === 'correct' ? Math.min(1, (p - 2) / 2) : p / 2;
+  // canon et chargeur inconnus : on ne les compte pas
+  const x = petits === null ? (.6 * perks + .25 * force) / .85 : .6 * perks + .25 * force + .15 * petits;
+  const [bas, haut] = {garder: [75, 100], correct: [40, 74], demanteler: [0, 39]}[verdict];
+  return Math.round(bas + (haut - bas) * Math.max(0, Math.min(1, x)));
+}
+
+/** weapon : entrée de rolls.json. owned : hash des perks présents. perks : data.perks. Renvoie null si aucun perk n'est reconnu. */
 function evaluer(w, owned, perks) {
   const have = [...new Set(owned)].filter(h => perks[h] && 'effet' in perks[h] && perks[h].effet !== null);
   const orig = new Set(w.pool.o), cols = {t1: [], t2: []}, reste = [];
@@ -42,7 +54,7 @@ function evaluer(w, owned, perks) {
   const cat = w.notes.categorie, faible = cat === 'D' || cat === 'F';
   let verdict = 'SA'.includes(note) ? 'garder' : 'BC'.includes(note) ? 'correct' : 'demanteler';
   if (verdict === 'garder' && faible) verdict = 'correct';
-  return {verdict, note, points: p, choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche};
+  return {verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche};
 }
 
 /** Lecture d'un CSV (guillemets, virgules et retours à la ligne compris). */
@@ -89,7 +101,7 @@ function chercheur(data) {
 function classer(items) {
   const g = new Map();
   for (const x of items) { const k = x.weapon.hashes[0]; if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
-  for (const l of g.values()) { const m = Math.max(...l.map(x => x.res.points)); for (const x of l) { x.exemplaires = l.length; x.meilleur = l.length > 1 && x.res.points === m; } }
+  for (const l of g.values()) { const m = Math.max(...l.map(x => x.res.score)); for (const x of l) { x.exemplaires = l.length; x.meilleur = l.length > 1 && x.res.score === m; } }
   return items;
 }
 
@@ -124,4 +136,4 @@ function evaluerExport(text, data) {
   if (rows.length > exotiques && !connus) return {erreur: 'langue'};
   return {items: classer(items), absentes, sansAvis, exotiques, total: rows.length};
 }
-if (typeof module !== 'undefined') module.exports = {evaluer, noterAttribut, evaluerExport, evaluerCompte, chercheur, lireCsv, VERDICT};
+if (typeof module !== 'undefined') module.exports = {evaluer, sur100, noterAttribut, evaluerExport, evaluerCompte, chercheur, lireCsv, VERDICT};

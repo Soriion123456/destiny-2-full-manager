@@ -44,6 +44,17 @@ const D2=(()=>{
  const donnees=o=>`data-bulle data-nom="${esc(o.nom)}" data-type="${esc(o.type)}" data-texte="${esc(o.texte)}" data-en="${esc(o.en&&o.en!==o.nom?o.en:'')}" data-rare="${esc(o.rare)}"`;
  const slot=(o,taille)=>o?`<button type="button" class="d-slot ${esc(o.rare)} ${esc(o.forme)}" ${donnees(o)} aria-label="${esc(o.nom)}"${taille?` style="--t:${+taille}px"`:''}>${icone(o.hash,0,o.src)}</button>`:`<span class="d-slot vide"${taille?` style="--t:${+taille}px"`:''}></span>`;
  const objet=(o,sous)=>`<button type="button" class="d-objet ${esc(o.rare)}" ${donnees(o)}><span class="d-slot ${esc(o.rare)} ${esc(o.forme)}">${icone(o.hash,0,o.src)}</span><span><b>${esc(o.nom)}</b><small>${esc(sous??o.type)}</small></span></button>`;
+ /* Note d'une arme ou d'un exotique (S A B C D E F), et note d'un roll sur 100 */
+ const note=(l,titre)=>{const n=String(l||'').toUpperCase(),ok='SABCDEF'.includes(n)&&n.length===1;return `<b class="d-nt${ok?' nt-'+n.toLowerCase():''}" role="img" aria-label="${esc((titre?titre+' : ':'')+(ok?n:'pas de note'))}">${ok?n:'?'}</b>`};
+ const verdict=n=>n>=75?['haut','À garder']:n>=40?['milieu','Correct']:['bas','À démanteler'];
+ const score=n=>`<span class="d-score ${verdict(n)[0]}"><b>${Math.round(n)}</b><small>/100</small></span>`;
+ /* Mots expliqués au survol ou au toucher : D2.mot('perk','perks') ; D2.mots(texte) souligne les mots connus d'un texte */
+ let lexique={},formes=new Map(),motif=null;
+ const mot=(cle,affiche)=>`<span class="d-mot" role="button" tabindex="0" data-bulle data-mot="${esc(cle)}">${esc(affiche??cle)}</span>`;
+ const mots=(texte,dejaVus=new Set())=>motif?String(texte??'').split(motif).map((x,i)=>{if(i%2===0)return esc(x);const c=formes.get(x.toLowerCase());if(!c||dejaVus.has(c))return esc(x);dejaVus.add(c);return mot(c,x)}).join(''):esc(texte);
+ const pretMots=fetch(base+'mots.json?v=9f246219').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{lexique=j;
+  for(const c in j)for(const f of j[c].formes)formes.set(f.toLowerCase(),c);
+  const l=[...formes.keys()].sort((a,b)=>b.length-a.length).map(f=>f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));motif=new RegExp(`(?<![\\p{L}\\d])(${l.join('|')})(?![\\p{L}\\d])`,'giu')}).catch(()=>{});
  const stats=l=>`<ul class="d-stats">${l.map(s=>{const [n,h]=STATS[s.stat]||[s.stat,''],v=s.valeur;return `<li>${icone(h)}<span>${esc(n)}</span>${v==null?'<span></span><span></span>':`<span class="barre-stat"><i style="width:${Math.max(0,Math.min(100,v/2))}%"></i></span><span class="n">${+v}</span>`}${s.texte?`<small>${esc(s.texte)}</small>`:''}</li>`}).join('')}</ul>`;
 
  /* Choix de classe : D2.classes(noeud, classe ou null, rappel, {tous:true}) */
@@ -55,13 +66,13 @@ const D2=(()=>{
  /* Infobulle unique pour toute la page */
  let bulle,source,fixe=false;
  function ferme(){if(source){source.removeAttribute('aria-expanded');source.removeAttribute('aria-describedby')}source=null;fixe=false;if(bulle)bulle.hidden=true}
- function ouvre(n){if(source===n)return;ferme();const d=n.dataset;
+ function ouvre(n){if(source===n)return;ferme();let d=n.dataset;if(d.mot!==undefined){const m=lexique[d.mot];if(!m)return;d={nom:d.mot[0].toUpperCase()+d.mot.slice(1),type:m.type,texte:m.texte+(m.officiel?`\n\nDans le jeu : ${m.officiel}`:''),en:m.en||''}}
   if(!bulle){bulle=document.createElement('div');bulle.id='d-bulle';bulle.setAttribute('role','tooltip');document.body.append(bulle)}
   bulle.className='d-bulle '+(d.rare||'');bulle.innerHTML=`<header><b>${esc(d.nom)}</b>${d.type?`<span>${esc(d.type)}</span>`:''}</header>${d.texte?`<p>${esc(d.texte)}</p>`:''}${d.en?`<div class="en"${d.texte?'':' style="padding-top:12px"'}>En anglais : <span lang="en">${esc(d.en)}</span></div>`:''}`;
   const hote=n.closest('dialog[open]')||document.body;if(bulle.parentNode!==hote)hote.append(bulle);
   bulle.hidden=false;source=n;n.setAttribute('aria-expanded','true');n.setAttribute('aria-describedby','d-bulle');
   const r=(n.querySelector('.d-slot')||n).getBoundingClientRect(),w=bulle.offsetWidth,h=bulle.offsetHeight,W=document.documentElement.clientWidth,H=innerHeight;
-  let x=r.right+12,y=r.top;if(x+w>W-12){x=r.left-w-12;if(x<12){x=Math.max(12,Math.min(W-w-12,r.left));y=r.bottom+10;if(y+h>H-12)y=r.top-h-10}}
+  let x=r.right+12,y=r.top;if(n.dataset.mot!==undefined){x=Math.max(12,Math.min(W-w-12,r.left));y=r.bottom+10;if(y+h>H-12)y=r.top-h-10}else if(x+w>W-12){x=r.left-w-12;if(x<12){x=Math.max(12,Math.min(W-w-12,r.left));y=r.bottom+10;if(y+h>H-12)y=r.top-h-10}}
   bulle.style.left=x+'px';bulle.style.top=Math.max(12,Math.min(H-h-12,y))+'px'}
  const cible=e=>e.target.closest?.('[data-bulle]');
  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||fixe)return;const n=cible(e);if(n)ouvre(n);else if(source&&!e.target.closest?.('#d-bulle'))ferme()});
@@ -78,5 +89,5 @@ const D2=(()=>{
   if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
   n.onclick=e=>{const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
  nav();
- return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
+ return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
 })();
