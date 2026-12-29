@@ -122,7 +122,7 @@ function dessineMax() {
     const r = n.querySelector('input'), i = +r.dataset.st, v = E.cibles[i], m = maxima[i], o = n.querySelector('output'), x = n.querySelector('.max');
     r.value = v; r.style.setProperty('--v', v / 2 + '%'); r.style.setProperty('--m', (m?.max ?? 200) / 2 + '%'); r.setAttribute('aria-valuetext', v ? String(v) : 'pas d’objectif'); o.textContent = v || 'libre'; o.className = v ? '' : 'non';
     const juste = !R?.resultats?.[0] || !Calcul.manque(R.resultats[0].s, E.cibles); // objectifs trop hauts : le maximum n'a de sens qu'en disant que les autres sont gardés
-    x.textContent = m?.max == null || (!juste && !m.tient) ? '' : juste ? `max ${m.max}` : `max ${m.max} si le reste tient`; x.className = 'max' + (m?.max != null && m.max < v ? ' court' : ''); x.title = m?.tient ? 'Le plus haut possible en gardant tes autres objectifs' : 'Le plus haut possible sans trop perdre sur tes autres objectifs';
+    x.textContent = m?.max == null || (!juste && !m.tient) ? '' : juste ? `max ${m.max}` : `${m.max} au plus si tu gardes tes autres objectifs`; x.className = 'max' + (m?.max != null && m.max < v ? ' court' : ''); x.title = m?.tient ? 'Le plus haut possible en gardant tes autres objectifs' : 'Le plus haut possible sans trop perdre sur tes autres objectifs';
   }
 }
 

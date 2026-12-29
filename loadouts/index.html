@@ -75,7 +75,7 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);wid
 <dialog id="pick" aria-labelledby="pick-h"><div class="ptop"><h2 id="pick-h"></h2><button class="d-btn" id="pick-x">Fermer</button></div><p id="pick-n" style="margin:0;color:var(--mut)"></p>
 <input id="pick-q" type="search" placeholder="Chercher un nom ou un effet" aria-label="Chercher dans la liste"><label class="fav" id="pick-ml" hidden><input type="checkbox" id="pick-m">Seulement ce que je possède</label><div id="pick-l"></div></dialog>
 
-<footer class="large" style="color:var(--mut);font-size:15px;padding-bottom:40px"><p>Noms, icônes et explications : base officielle de Bungie.net, <span id="ver"></span>. Bonus de stats au-delà de 100 : <a href="https://www.pcgamer.com/games/fps/destiny-2-armour-3-0-stats-archetypes">PC Gamer</a> et <a href="https://shatteredvault.com/kb/armour-buildcrafting/">Shattered Vault</a>. Images © Bungie. Projet de fan, sans lien avec Bungie.</p></footer>
+<footer class="large" style="color:var(--mut);font-size:15px;padding-bottom:40px"><p>Noms, icônes et explications : base officielle de Bungie.net, <span id="ver"></span>. Bonus de stats au-delà de 100 : <a href="https://www.pcgamer.com/games/fps/destiny-2-armour-3-0-stats-archetypes">PC Gamer</a> et <a href="https://shatteredvault.com/kb/armour-buildcrafting/">Shattered Vault</a>.</p><p data-credits>Projet de fan, sans lien avec Bungie. Images © Bungie.</p></footer>
 <datalist id="dl-act"></datalist>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

@@ -44,12 +44,12 @@ footer{padding-block:56px 40px;color:var(--mut);font-size:15px}
 <div id="liste"></div>
 <div id="methode"></div></section></main>
 <div id="build" tabindex="-1" hidden></div>
-<footer class="large" id="pied"></footer>
+<footer class="large" id="pied"><p data-credits></p></footer>
 <div id="dit" role="status" hidden></div>
 <script>
 (async()=>{
 try{history.scrollRestoration='manual'}catch{}
-const VERSION='5.5.2',$=i=>document.getElementById(i),{esc}=D2;let D;
+const VERSION='5.5.3',$=i=>document.getElementById(i),{esc}=D2;let D;
 try{const r=await fetch('builds.json?v=4cb0c48d'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
 await D2.pret;
 const O=D.objets,CLE='d2fm.builds.classe',PAS=24;
@@ -225,6 +225,5 @@ liste();lire();addEventListener('hashchange',lire);addEventListener('popstate',l
 if(window.D2Compte){try{compte(await D2Compte.lire())}catch{}addEventListener('d2compte:maj',e=>compte(e.detail.compte))}
 const nb=o=>D.builds.filter(b=>b.origine===o).length;
 $('methode').innerHTML=`<details class="d-plus methode"><summary>D’où viennent ces builds <small>${D.builds.length} builds, ${D.exotiques.filter(aBuild).length} exotiques</small></summary><div><ul style="margin:0;padding-left:20px;display:grid;gap:8px"><li>${nb('video')} viennent d’une vidéo YouTube. ${D.builds.filter(b=>b.avant).length} datent d’avant la mise à jour du 9 juin 2026 : c’est écrit en haut de leur boucle de gameplay.</li><li>${nb('guide')} viennent d’un guide écrit.</li><li>${D.exotiques.filter(e=>!aBuild(e)).length} exotiques n’ont pas encore de build. Ils sont à la fin de la liste, et leur fiche dit pourquoi.</li></ul><p>Niveau dans la liste : pour une arme, c’est la moyenne de cinq listes récentes, la même que dans la page Armes. Pour une armure, c’est l’avis d’une seule source, <a href="${AEGIS}" target="_blank" rel="noopener">Destiny 2: Endgame Analysis, par Aegis</a>.</p><p>Noms, coûts et emplacements contrôlés dans les données de Bungie le ${jour(D.verifieLe)}. Aucun build n’a été testé en jeu par l’appli.</p></div></details>`;
-$('pied').innerHTML='Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).';
 })()
 </script></body></html>
