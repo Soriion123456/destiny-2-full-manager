@@ -82,7 +82,7 @@ footer{padding-top:52px;padding-bottom:90px;color:var(--mut);font-size:15px}foot
 <p>Un « bon roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, les vidéos de <span id="srcv"></span>, manifeste de Bungie pour les noms, les textes et la liste des attributs possibles. Données lues le 29 décembre 2026.</p>
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
 <script src="../compte/bungie.js"></script><!-- compte -->
-<script src="verdict.js"></script>
+<script src="verdict.js?v=3"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
 <script>
 {
 const $=i=>document.getElementById(i),esc=x=>D2.esc(x).replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1'),USE={adds:'nettoyer les groupes',coriaces:'ennemis coriaces',boss:'dégâts sur les boss',utilitaire:'soutien et contrôle'};
@@ -219,8 +219,11 @@ document.addEventListener('input',e=>{const k={q:'q',fg:'g',fe:'e',ft:'t'}[e.tar
 document.addEventListener('change',e=>{if(e.target.id=='csv')load(e.target.files[0])});
 for(const t of['dragover','dragleave','drop'])document.addEventListener(t,e=>{const z=e.target.closest?.('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&W&&!document.querySelector('#d-bulle:not([hidden])'))fermer()});
-const boot=async st=>{try{D=await(await fetch('data/rolls.json')).json()}catch(e){console.error(e);$('contenu').innerHTML='<p class="err">Le fichier des armes n\'a pas pu être lu. Recharge la page.</p>';return}
- C=chercheur(D);if(st?.F)Object.assign(F,st.F);$('srcv').innerHTML=et(Object.entries(D.videos).map(([k,v])=>`<a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${esc(v.auteur)}</a>`));await compte();indexe();if(st?.filt)filt=st.filt;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()};
+/* no-cache : le navigateur redemande toujours si le fichier a changé, sinon la page neuve peut recevoir d'anciennes données */
+const lireDonnees=async()=>{const d=await(await fetch('data/rolls.json',{cache:'no-cache'})).json();if(!d.weapons?.[0]?.combos)throw Error('données anciennes');for(const k of['videos','situations','quand'])d[k]??={};return d};
+const panne=e=>{console.error(e);$('contenu').innerHTML='<p class="err">Les armes n\'ont pas pu s\'afficher.</p><p>Recharge la page avec Ctrl + F5. Si ça continue, attends dix minutes : le navigateur garde parfois une ancienne version.</p>'};
+const boot=async st=>{$('contenu').innerHTML='<p class="info">Chargement des armes…</p>';try{D=await lireDonnees();C=chercheur(D);if(st?.F)Object.assign(F,st.F);$('srcv').innerHTML=et(Object.entries(D.videos).map(([k,v])=>`<a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${esc(v.auteur)}</a>`));
+ await compte();indexe();if(st?.filt)filt=st.filt;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()}catch(e){panne(e)}};
 const h=window.claude?.hot;h?.snapshot?.(()=>({F,filt,w:W?.hashes[0],p:[...sel]}));h?.ready?h.ready(boot):boot(h?.data);
 }
 </script></body></html>
