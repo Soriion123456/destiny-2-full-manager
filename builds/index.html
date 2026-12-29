@@ -10,7 +10,7 @@
 .tuile{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 10px 14px;border:0;background:var(--panel);color:var(--ink);font-size:16px;line-height:1.3;text-align:center;cursor:pointer}
 .tuile .d-slot{--t:72px;pointer-events:none}.tuile:hover{background:var(--panel2);box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
 .tuile.abs .d-slot{filter:grayscale(1);opacity:.55}
-.suite{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}.mut{color:var(--mut)}
+.voir-plus{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:24px}.mut{color:var(--mut)}
 .d-plus.methode{margin-top:32px}
 .tuile .d-niv{pointer-events:none;margin-top:auto}.tuile .d-niv{text-align:center}.tuile .d-niv b{font-weight:600}
 .retour{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:24px}
@@ -30,10 +30,10 @@ footer{padding-block:56px 40px;color:var(--mut);font-size:15px}
 .avis{margin:16px 0 0;padding:14px 20px;border-left:3px solid var(--c-or,#d9b54a);background:rgba(255,255,255,.04);max-width:72ch}.avis b{margin-right:8px}
 .tris{display:flex;flex-wrap:wrap;gap:12px 28px;margin-bottom:20px}#miens{margin-bottom:20px}#elem button{padding:10px 13px;justify-content:center}#elem button:first-child{padding-inline:18px}@media(max-width:680px){#elem{flex:1 1 100%;flex-wrap:nowrap;gap:4px}#elem button{flex:1 1 0;padding:10px 0}#elem button:first-child{flex:0 0 auto;padding-inline:12px}#mis button,#miens button{padding-inline:14px}.d-icones{column-gap:6px}}.bilan p{margin:0}.bilan p+p{margin-top:6px}.bilan.ok{border-left-color:var(--c-ok,#6fc28b)}
 </style></head>
-<body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js?v=5747b440"></script>
+<body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js?v=2d39c6af"></script>
 <script src="../compte/bungie.js?v=d745532d"></script>
 <script src="remplacer.js?v=60b41937"></script>
-<div id="choix">
+<main id="choix">
 <header class="large d-tete"><h1>Choisis ton exotique</h1><p>Prends ta classe, puis un exotique. Chaque build PvE vient d’un créateur ou d’un guide.</p></header>
 <section class="large" aria-label="Choix de l’exotique">
 <div id="classes"></div>
@@ -42,15 +42,15 @@ footer{padding-block:56px 40px;color:var(--mut);font-size:15px}
 <div class="d-onglets" id="elem" role="group" aria-label="Doctrine"></div></div>
 <div class="d-onglets" id="miens" role="group" aria-label="Ton équipement" hidden></div>
 <div id="liste"></div>
-<div id="methode"></div></section></div>
+<div id="methode"></div></section></main>
 <div id="build" tabindex="-1" hidden></div>
 <footer class="large" id="pied"></footer>
 <div id="dit" role="status" hidden></div>
 <script>
 (async()=>{
 try{history.scrollRestoration='manual'}catch{}
-const VERSION='5.5',$=i=>document.getElementById(i),{esc}=D2;let D;
-try{const r=await fetch('builds.json?v=f896bfde'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
+const VERSION='5.5.2',$=i=>document.getElementById(i),{esc}=D2;let D;
+try{const r=await fetch('builds.json?v=4cb0c48d'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
 await D2.pret;
 const O=D.objets,CLE='d2fm.builds.classe',PAS=24;
 let classe=null,mission=null,genre='armure',elem=null,tri='',cpt=null,poss=null,coll=null,bloc=null,ARM=null,rolls=null,vus=PAS,exo=null,ici=null,haut=0;
@@ -67,6 +67,7 @@ const bonus=o=>o.stats?`(${Object.entries(o.stats).map(([s,n])=>sig(n)+' '+NS[s]
 const ligne=(k,type,extra,plus)=>{const o=typeof k==='string'?O[k]:k,s=[o.effet||o.officiel||'',plus].filter(Boolean).join(' ');return D2.objet(obj(k,type,typeof k==='string'?extra:{texte:'',...extra}),s||type)};
 const MISSIONS={vagues:['Add clear','Nettoyer vite les groupes d’ennemis'],boss:['DPS boss','Un maximum de dégâts pendant la phase de DPS'],survie:['Survie et GM','Rester en vie quand tout tape très fort']};
 const ORIGINE={video:['Build d’une vidéo','Le build vient de la vidéo citée, sauf ce qui est indiqué plus bas.'],guide:['Build d’un guide','Les choix principaux viennent du guide cité.'],'guide partiel':['Inspiré d’un guide','La base vient d’un guide, j’ai complété le reste.'],adapte:['Guide adapté','La doctrine vient d’un guide ou d’une vidéo. L’arme, les stats et les mods sont adaptés à cette activité.'],compose:['Theorycraft','Aucun guide récent et complet trouvé : build monté à partir des effets officiels, pas testé en jeu.']};
+const CASE={Principale:'Primaire',Puissance:'Lourde'},nomCase=a=>CASE[a.slot]||a.slot;
 const PIECES={helmet:'Casque',arms:'Gantelets',chest:'Torse',legs:'Jambes',classItem:'Objet de classe'};
 const AEGIS='https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY/edit';
 const RANG='SABCDEF',rang=n=>{const i=RANG.indexOf(n||'?');return i<0?9:i};
@@ -118,7 +119,7 @@ function liste(){
  $('elem').innerHTML=[['','Toutes'],...['arc','solar','void','stasis','strand','prismatic'].map(k=>[k,D2.ELEMENTS[k]])].map(([k,t])=>`<button type="button" data-elem="${k}" aria-pressed="${(elem||'')===k}"${k?` title="${t}" aria-label="${t}"`:''}>${k?D2.element(k):t}</button>`).join('');
  $('miens').hidden=!poss;$('miens').innerHTML=poss?[['','Tous les exotiques'],['miens','Mes exotiques'],...(sait()?[['jouable','Builds que je peux monter']]:[])].map(([k,t])=>`<button type="button" data-tri="${k}" aria-pressed="${tri===k}">${t}</button>`).join(''):'';
  $('liste').innerHTML=(l.length?`<p class="mut">${ailleurs?'Trouvé en dehors de ta classe ou de tes filtres. ':''}${mission?MISSIONS[mission][1]+'. ':''}${tri==='jouable'?'Tu as l’exotique et les armes, ou une remplaçante sûre. ':''}Le niveau compare les exotiques entre eux en PvE. Les meilleurs d’abord.${poss?(coll?' En gris : pas encore débloqué.':' En gris : pas trouvé sur ton compte.'):''}</p><div class="tuiles">${vis.map(([e])=>`<button type="button" class="tuile${poss&&!aMoi(e)?' abs':''}" data-exo="${esc(e.id)}"><span class="d-slot exo">${D2.icone(O[e.id].hash)}</span>${esc(fr(e.id))}${aBuild(e)?D2.niveau(niv(e),{petit:true}):'<small class="mut">Pas encore de build</small>'}</button>`).join('')}</div>`:'<p>Aucun exotique ne correspond. Change la recherche ou les filtres.</p>')
-  +(l.length>vus?`<div class="suite"><button type="button" class="d-btn" id="plus">Voir plus</button><span class="mut">${vis.length} sur ${l.length}</span></div>`:'');
+  +(l.length>vus?`<div class="voir-plus"><button type="button" class="d-btn" id="plus">Voir plus</button><span class="mut">${vis.length} sur ${l.length}</span></div>`:'');
 }
 /* Armes de remplacement : tes armes d'abord, puis ce qui est mieux classé */
 const carte=(x,plus)=>`${D2.objet({hash:x.arme.h[0],nom:x.arme.n.fr,en:x.arme.n.en,type:`${x.arme.t}, ${D2.ELEMENTS[x.arme.el]||''}`,rare:x.arme.exo?'exo':'leg',texte:[x.raisons.length?'Pourquoi : '+x.raisons.join(', ')+'.':'',ouEst(x.arme.ob)].filter(Boolean).join('\n\n')},`${x.arme.t}, ${D2.ELEMENTS[x.arme.el]||''}. ${plus||''}`)}`;
@@ -136,19 +137,19 @@ function choixArmes(b,i){const n=b.armes[i].besoin;if(!ARM||!n)return'';if(n.piv
  const corps=avis+(a.length?bloc('Dans ton équipement',a,x=>carte(x,roll(x)+dire(x.raisons))):'<p>Pas d’arme équivalente trouvée sur ton compte.</p>')+bloc('À obtenir',m,x=>{const e=x.arme.exo?etat({hash:x.arme.h[0],name:x.arme.n}):null;return carte(x,dire(x.raisons)+' '+(e==='collections'||e==='bloque'?ETAT[e]+'.':ouEst(x.arme.ob)))});
  return corps}
 /* armes.json, puis la note de tes rolls si un compte est relié. Chargés seulement à l'ouverture du panneau des armes */
-let charge=null;const chargerArmes=()=>charge??=(async()=>{const r=await fetch('armes.json?v=e8c6a922'+VERSION);if(!r.ok)throw 0;ARM=await r.json()})().catch(()=>{charge=null});
+let charge=null;const chargerArmes=()=>charge??=(async()=>{const r=await fetch('armes.json?v=ae7983b4'+VERSION);if(!r.ok)throw 0;ARM=await r.json()})().catch(()=>{charge=null});
 async function noterRolls(){if(rolls||!window.D2Compte)return;try{if(typeof evaluerCompte!=='function')await new Promise((ok,ko)=>document.head.append(Object.assign(document.createElement('script'),{src:'../rolls/verdict.js?v=be57ec0c',onload:ok,onerror:ko})));
  const d=await(await fetch('../rolls/data/rolls.json?v=6a04b37e')).json();rolls=Object.fromEntries(evaluerCompte(cpt.items,d,D2Compte.attributsPourVerdict).items.map(x=>[x.id,x.res.score]))}catch{rolls=null}}
 /* Panneau des armes : perks à chercher, où l'obtenir, remplaçantes */
-const htmlArmes=b=>b.armes.map((a,i)=>`<h3>${esc(a.slot)}</h3>${a.choix.length?a.choix.map(c=>D2.objet(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg'}))).join(''):'<p><b>Au choix</b></p>'}${a.note&&!(a.note==='Au choix'&&!a.choix.length)?`<p class="mut">${esc(a.note)}.</p>`:''}${ouIci(a)}${a.attributs.length?`<h4>Perk${a.attributs.length>1?'s':''} à chercher</h4>${a.attributs.map(t=>ligne(t,'Perk',{forme:'nu'})).join('')}`:''}${choixArmes(b,i)}`).join('')+(b.alternative?`<h3>Si tu n’as pas tout</h3><p>${esc(b.alternative)}</p>`:'')+(ARM?`<h3>Comment ce classement est fait</h3><p class="mut">Une remplaçante a la même case, le même type et le même élément que l’arme du build, et une bonne note chez Aegis. L’ordre est un calcul de l’appli. ${rolls?'Pour tes armes, ton roll compte pour un quart.':''}</p>`:'');
+const htmlArmes=b=>b.armes.map((a,i)=>`<h3>${esc(nomCase(a))}</h3>${a.choix.length?a.choix.map(c=>D2.objet(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg'}))).join(''):'<p><b>Au choix</b></p>'}${a.note&&!(a.note==='Au choix'&&!a.choix.length)?`<p class="mut">${esc(a.note)}.</p>`:''}${ouIci(a)}${a.attributs.length?`<h4>Perk${a.attributs.length>1?'s':''} à chercher</h4>${a.attributs.map(t=>ligne(t,'Perk',{forme:'nu'})).join('')}`:''}${choixArmes(b,i)}`).join('')+(b.alternative?`<h3>Si tu n’as pas tout</h3><p>${esc(b.alternative)}</p>`:'')+(ARM?`<h3>Comment ce classement est fait</h3><p class="mut">Une remplaçante a la même case, le même type et le même élément que l’arme du build, et une bonne note dans les listes PvE récentes. L’ordre est un calcul de l’appli. ${rolls?'Pour tes armes, ton roll compte pour un quart.':''}</p>`:'');
 let pan=null;async function ouvreArmes(b){if(!ARM){await chargerArmes()}if(cpt&&!rolls)await noterRolls();if(ici===b)pan=D2.panneau(htmlArmes(b),'Tes armes pour ce build')}
 const redessine=()=>{if(ici&&pan?.open)D2.panneau(htmlArmes(ici),'Tes armes pour ce build')};
-const ic=(l,cl='')=>`<div class="d-icones${cl}">${l.map(([k,ty,x])=>`<div>${D2.slot(k?.hash&&!k.name?k:obj(k,ty,x||{}),52)}<span lang="fr">${esc(typeof k==='string'?fr(k):k.name.fr||k.name.en)}</span></div>`).join('')}</div>`;
+const ic=(l,cl='',libres=0)=>`<div class="d-icones${cl}">${l.map(([k,ty,x])=>`<div>${D2.slot(k?.hash&&!k.name?k:obj(k,ty,x||{}),52)}<span lang="fr">${esc(typeof k==='string'?fr(k):k.name.fr||k.name.en)}</span></div>`).join('')}${`<div>${D2.slot(null,52)}<span>Au choix</span></div>`.repeat(libres)}</div>`;
 const infos=k=>[O[k].effet,bonus(O[k])].filter(Boolean).join(' ')+(O[k].officiel&&O[k].officiel!==O[k].effet?(O[k].effet?'\n\n':'')+'Texte officiel : '+O[k].officiel:'');
 const cap=(k,ty)=>[k,ty,{texte:infos(k)}];
 const ETAT2={oui:'Tu l’as',collections:'Dans tes Collections',bloque:'Débloqué',non:'Pas débloqué'};
 const possede=c=>{const e=c.exotique?etat({hash:c.hash,name:c.name}):cpt?cpt.items.some(i=>i.name?.en===c.name.en)?'oui':'non':null;return!e?'':e==='non'?(c.exotique&&coll?ETAT2.non:'Pas trouvé sur ton compte'):ETAT2[e]};
-const rangArme=a=>{const c=a.choix[0];if(!c)return`<div class="d-ligne au">${D2.slot(null,56)}<span><b>Au choix</b><small>${esc(a.slot)}</small></span></div>`;
+const rangArme=a=>{const c=a.choix[0];if(!c)return`<div class="d-ligne au">${D2.slot(null,56)}<span><b>Au choix</b><small>${esc(nomCase(a))}</small></span></div>`;
  const p=possede(c),txt=[c.exotique?O['h'+c.hash]?.effet||Object.values(O).find(o=>o.hash===c.hash)?.effet||'':'',a.attributs.length?'Perks à chercher : '+a.attributs.map(t=>t.name.fr).join(', ')+'.':'',a.choix.length>1?'Sinon : '+a.choix.slice(1).map(x=>x.name.fr).join(', ')+'.':''].filter(Boolean).join('\n\n');
  return`<div class="d-ligne${c.exotique?' exo':''}">${D2.slot(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg',texte:txt}),56)}<span><b>${esc(c.name.fr)}</b><small>${D2.element(c.element)||''} ${esc(c.type)}</small>${p?`<small>${p}</small>`:''}</span></div>`};
 function fiche(b){
@@ -158,13 +159,13 @@ function fiche(b){
  const lo=D2.lien('loadouts')||'',site=lo.startsWith('https://claude.ai')?null:lo,og=ORIGINE[b.origine]||ORIGINE.compose,n=b.notes||{},pe=e.id?e:D.exotiques.find(x=>x.id===b.principal),vids=b.videos||[];
  const sources=[...(b.sources||[]),...vids].filter((s,i,a)=>a.findIndex(y=>y.url===s.url)===i),lien=s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.nom)}</a>${s.date?` (${jour(s.date)})`:''}`;
  const arm=b.exotiques[0],ae=D.exotiques.find(x=>x.id===arm),ea=etat(arm),art=art_(b),pl=k=>D.statistiques[k];
- $('build').innerHTML=`<div class="large retour"><button type="button" class="d-btn" id="retour">← Tous les exotiques</button><div class="d-onglets ong" role="group" aria-label="Type d’activité">${pr.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===b}">${MISSIONS[x.mission][0]}</button>`).join('')}</div></div>
+ $('build').innerHTML=`<div class="large retour"><button type="button" class="d-btn" id="retour">← Tous les exotiques</button>${pr.length>1?`<div class="d-onglets ong" role="group" aria-label="Type d’activité">${pr.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===b}">${MISSIONS[x.mission][0]}</button>`).join('')}</div>`:`<span class="mut">${MISSIONS[b.mission][0]}</span>`}</div>
 <main class="large">
 <div class="d-haut">${D2.slot(obj(exo,'Exotique',{rare:'exo',texte:O[exo].effet||O[exo].officiel||''}),104)}<div><h1>${esc(fr(exo))}</h1><p class="meta"><span>${D2.classe(b.classType)} ${D2.CLASSES[b.classType]}</span><span>${D2.element(b.element)} ${E}</span><span class="og">${og[0]}${b.suppose?.some(x=>/mon choix|j’ai|j'ai|ma proposition/.test(x))?', complété par l’appli':''}</span></p><p class="idee">${esc(b.idee)}</p></div>${D2.niveau(niv(pe),{sous:'Exotique en PvE'})}</div>
 <h2>Boucle de gameplay</h2><ol class="d-boucle">${b.boucle.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol>${b.avant?`<p class="avis"><b>Vidéo du ${jour(b.avant)}</b> Elle date d’avant la mise à jour du 9 juin 2026. Tout existe encore dans le jeu, mais l’équilibrage a pu changer.</p>`:''}${b.avis?`<p class="avis"><b>À savoir</b> ${esc(b.avis)}</p>`:''}
 ${htmlBilan(b)}
 <h2>Le build</h2><div class="d-trois">
-<div class="d-bloc"><h3>Super et compétences</h3>${ic([cap(b.super,'Super'),cap(b.melee,'Mêlée'),cap(b.grenade,'Grenade'),cap(b.classe,'Compétence de classe')])}<h3>Aspects</h3>${ic(b.aspects.map(k=>cap(k,'Aspect')))}<h3>Fragments</h3>${ic(b.fragments.map(k=>cap(k,'Fragment')))}</div>
+<div class="d-bloc"><h3>Super et compétences</h3>${ic([cap(b.super,'Super'),cap(b.melee,'Mêlée'),cap(b.grenade,'Grenade'),cap(b.classe,'Compétence de classe')])}<h3>Aspects</h3>${ic(b.aspects.map(k=>cap(k,'Aspect')))}<h3>Fragments</h3>${ic(b.fragments.map(k=>cap(k,'Fragment')),'',b.fragmentsLibres)}</div>
 <div class="d-bloc"><h3>Armes</h3>${b.armes.map(rangArme).join('')}<button type="button" class="d-btn sous-armes" id="armes">${b.armes.some(a=>a.choix.some(c=>!c.exotique))?'Perks et remplaçantes':'Détail des armes'}</button></div>
 <div class="d-bloc"><h3>Armure exotique</h3><div class="d-ligne exo">${D2.slot(obj(arm,ae?.slot||'Armure exotique',{rare:'exo',texte:O[arm].effet||O[arm].officiel||''}),56)}<span><b>${esc(fr(arm))}</b><small>${esc(ae?.slot||'Armure')}</small>${ea?`<small>${ea==='non'&&!coll?'Pas trouvé sur ton compte':ETAT2[ea]}</small>`:''}</span></div><h3>Stats, dans cet ordre</h3>${b.stats.map(([k])=>`<div class="d-ligne">${D2.icone('s'+pl(k).hash,30)}<span>${esc(pl(k).nom)}</span></div>`).join('')}${b.set.length?`<h3>Set d’armure</h3>${b.set.map(s=>`<div class="d-ligne"><span>${esc(s.name.fr)}<small>${s.pieces} pièces</small></span></div>`).join('')}`:''}</div></div>
 <div class="actions">${site?`<a class="d-btn go" href="${esc(site)}#build=${encodeURIComponent(b.id)}">Utiliser dans Loadouts</a>`:'<button type="button" class="d-btn go" id="copie">Copier pour Loadouts</button>'}<button type="button" class="d-btn" id="partage">Partager</button><button type="button" class="d-btn" id="texte">Copier en texte</button></div>
@@ -188,7 +189,7 @@ ${autres.length?`<h3>Autres builds avec cet exotique</h3><div class="d-onglets">
 }
 function enTexte(b){const l=a=>a.map(fr).join(', '),a_=art_(b);
  return[`${b.titre}, ${MISSIONS[b.mission][0]} (${D2.CLASSES[b.classType]}, ${D2.ELEMENTS[b.element]}, PvE)`,b.idee,'','Exotiques : '+l(b.exotiques),'Super : '+fr(b.super),`Compétences : ${l([b.melee,b.grenade,b.classe])}`,'Aspects : '+l(b.aspects),'Fragments : '+l(b.fragments),'Stats : '+b.stats.map(s=>NS[s[0]]).join(' > '),
- ...b.armes.map(a=>`${a.slot} : ${a.choix.map(c=>c.name.fr).join(' ou ')||'au choix'}${a.attributs.length?' ('+a.attributs.map(t=>t.name.fr).join(', ')+')':''}`),...Object.entries(b.mods).map(([k,m])=>`${PIECES[k]} : ${l(m)}, +${b.modStat[k].bonus} ${NS[b.modStat[k].stat]}`),
+ ...b.armes.map(a=>`${nomCase(a)} : ${a.choix.map(c=>c.name.fr).join(' ou ')||'au choix'}${a.attributs.length?' ('+a.attributs.map(t=>t.name.fr).join(', ')+')':''}`),...Object.entries(b.mods).map(([k,m])=>`${PIECES[k]} : ${l(m)}, +${b.modStat[k].bonus} ${NS[b.modStat[k].stat]}`),
  a_?`Artéfact : ${a_.name.fr}${a_.perks.length?' ('+a_.perks.map(p=>p.name.fr).join(', ')+')':''}`:'',...b.set.map(s=>`Ensemble : ${s.name.fr} x${s.pieces}`),'','Boucle de gameplay :',...b.boucle.map((x,i)=>`${i+1}. ${x}`),'',b.sources.length?'Source : '+b.sources.map(s=>s.nom+' '+s.url).join(', '):'Theorycraft, pas testé en jeu.'].filter((x,i,a)=>x||a[i-1]).join('\n')}
 let tm;async function copier(t,ok){let r=ok;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();if(!document.execCommand('copy'))r='La copie est bloquée par ton navigateur.';a.remove()}
  const d=$('dit');d.textContent=r;d.hidden=false;clearTimeout(tm);tm=setTimeout(()=>d.hidden=true,3500)}
@@ -224,6 +225,6 @@ liste();lire();addEventListener('hashchange',lire);addEventListener('popstate',l
 if(window.D2Compte){try{compte(await D2Compte.lire())}catch{}addEventListener('d2compte:maj',e=>compte(e.detail.compte))}
 const nb=o=>D.builds.filter(b=>b.origine===o).length;
 $('methode').innerHTML=`<details class="d-plus methode"><summary>D’où viennent ces builds <small>${D.builds.length} builds, ${D.exotiques.filter(aBuild).length} exotiques</small></summary><div><ul style="margin:0;padding-left:20px;display:grid;gap:8px"><li>${nb('video')} viennent d’une vidéo YouTube. ${D.builds.filter(b=>b.avant).length} datent d’avant la mise à jour du 9 juin 2026 : c’est écrit en haut de leur boucle de gameplay.</li><li>${nb('guide')} viennent d’un guide écrit.</li><li>${D.exotiques.filter(e=>!aBuild(e)).length} exotiques n’ont pas encore de build. Ils sont à la fin de la liste, et leur fiche dit pourquoi.</li></ul><p>Niveau dans la liste : pour une arme, c’est la moyenne de cinq listes récentes, la même que dans la page Armes. Pour une armure, c’est l’avis d’une seule source, <a href="${AEGIS}" target="_blank" rel="noopener">Destiny 2: Endgame Analysis, par Aegis</a>.</p><p>Noms, coûts et emplacements contrôlés dans les données de Bungie le ${jour(D.verifieLe)}. Aucun build n’a été testé en jeu par l’appli.</p></div></details>`;
-$('pied').innerHTML='<p>Icônes et textes du jeu © Bungie. Page de fan, sans lien avec Bungie.</p>';
+$('pied').innerHTML='Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).';
 })()
 </script></body></html>

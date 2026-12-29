@@ -45,7 +45,7 @@ footer{padding-top:56px;padding-bottom:80px;color:var(--mut);font-size:15px}
 .une>article>.armes>li:nth-child(n+3){display:none}.rang li{grid-template-columns:minmax(0,1fr)}.d-pan .armes{margin:0 -18px}.d-pan .arme{padding-inline:18px}.seg{gap:22px}.seg button{font-size:17.5px}}
 @media(max-width:560px){.deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}.secteurs{grid-template-columns:minmax(0,1fr);gap:10px}.secteurs .vue{height:152px}.fin{font-size:17px}}
 @media(max-width:360px){.seg{gap:14px}.seg button{font-size:16px}}
-</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=5747b440"></script>
+</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=2d39c6af"></script>
 <header class="d-tete large"><h1>On farme quoi en ce moment ?</h1><p>Ce qui tourne dans le jeu, le meilleur loot à y prendre, et quand ça change.</p></header>
 <main class="large">
 <div class="seg" role="tablist" aria-label="Rotations" id="onglets"></div>
@@ -160,7 +160,7 @@ function vueCompte(xurLa){
 
 /* Nombre de builds par exotique, compté dans la page Builds pour ne jamais être périmé */
 let NB=null,demandeNB=false;
-function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=f896bfde',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
+function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=4cb0c48d',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
 function vueMarchands(){compteBuilds();const x=R.xur(D,now());return vueXur()+vueCompte(x.la)}
 function vueXur(){const x=R.xur(D,now()),u=D2.lien('builds');
  const tete=`<section class="d-section xur"><div class="vue">${img('xur')}<span class="lab">Agent des Neuf</span><h3>${x.la?'Xûr est à la Tour':'Xûr n’est pas là'}</h3><p>${x.la?`Au Bazar, ${jusque(x.depart)}`:`Il revient ${quand(x.arrivee)}`} (<span data-fin="${x.la?x.depart:x.arrivee}">${duree((x.la?x.depart:x.arrivee)-now())}</span>)</p></div></section>`;

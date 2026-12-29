@@ -90,6 +90,13 @@ const Calcul = (() => {
     const somme = b => b.reduce((x, y) => x + y, 0);
     for (let n = 4; n >= 0; n--) { for (let i = 0; i < 6; i++) haut[n][i] = haut[n + 1][i] + Math.max(...M[n].map(p => p.b[i])); hp[n] = hp[n + 1] + Math.max(...M[n].map(pts)); ht[n] = ht[n + 1] + Math.max(...M[n].map(p => somme(p.b))); }
     const reste = sets.map((x) => { const r = [0, 0, 0, 0, 0, 0]; for (let n = 4; n >= 0; n--) r[n] = r[n + 1] + (M[n].some(p => p.set === x.set) ? 1 : 0); return r; });
+    /* Bornes linéaires : chaque stat a un prix entre sa valeur au-delà et en dessous de l'objectif. Une pièce devient un seul nombre, donc l'élimination est rapide et serrée */
+    const but = [0, 1, 2, 3, 4, 5].filter(i => P.T[i] > 0), bas = Math.min(...but.map(i => P.w[i]));
+    const prix = [P.g, ...(but.length ? [P.g.map((g, i) => P.T[i] > 0 ? bas : g), P.g.map((g, i) => P.T[i] > 0 ? P.w[i] : g)] : [])];
+    const lin = prix.map(l => { const m = Math.max(...l), v = b => b.reduce((n, x, i) => n + x * l[i], 0); let c = v(bonus);
+      for (let i = 0; i < 6; i++) c += Math.max(val(P, i, P.T[i]) - l[i] * P.T[i], val(P, i, MAX) - l[i] * MAX);
+      const pc = M.map(q => q.map(p => v(p.b) + pts(p) * m)), apres = [0, 0, 0, 0, 0, 0]; for (let n = 4; n >= 0; n--) apres[n] = apres[n + 1] + Math.max(...pc[n]);
+      return {c, pc, apres}; });
     let top = [], seuil = -Infinity, essais = 0; const vus = new Map();
     const garde = r => {
       const k = Array.from(r.s).join(), a = vus.get(k); if (a) { if (r.v <= a.v) return; top.splice(top.indexOf(a), 1); }
@@ -98,25 +105,33 @@ const Calcul = (() => {
     };
     const S = Array.from({length: 6}, () => new Float64Array(6)), choisies = Array(5), compte = sets.map(() => 0), x = new Float64Array(6);
     S[0].set(bonus);
-    const aller = (n, ex, p0) => {
-      for (const p of M[n]) {
+    let fini = false; // maximum d'une stat : 200 atteint avec tous les autres objectifs, rien ne peut faire mieux
+    const aller = (n, ex, p0, v0, v1, v2) => {
+      const Mn = M[n];
+      for (let q = 0; q < Mn.length; q++) {
+        const p = Mn[q];
+        if (fini) return;
         if (p.ex && ex) continue;
+        const a0 = v0 + lin[0].pc[n][q]; if (a0 + lin[0].apres[n + 1] <= seuil) continue;
+        let a1 = 0, a2 = 0;
+        if (lin.length > 1) { a1 = v1 + lin[1].pc[n][q]; if (a1 + lin[1].apres[n + 1] <= seuil) continue; a2 = v2 + lin[2].pc[n][q]; if (a2 + lin[2].apres[n + 1] <= seuil) continue; }
         const s = S[n + 1], a = S[n]; for (let i = 0; i < 6; i++) s[i] = a[i] + p.b[i];
         const pt = p0 + pts(p); let ok = true;
         for (let k = 0; k < sets.length; k++) { if (p.set === sets[k].set) compte[k]++; if (compte[k] + reste[k][n + 1] < sets[k].n) ok = false; }
         if (ok) {
-          if (n === 4) { if (borne(P, s, pt) > seuil) { essais++; choisies[4] = p; const r = regler(P, s, choisies, false); if (r.v > seuil) garde({...r, base: Float64Array.from(s), pieces: choisies.slice()}); } }
+          if (n === 4) { if (borne(P, s, pt) > seuil) { essais++; choisies[4] = p; const r = regler(P, s, choisies, false); if (r.v > seuil) { garde({...r, base: Float64Array.from(s), pieces: choisies.slice()}); if (o.prio != null && r.s.every((x, i) => x >= P.T[i])) fini = true; } } }
           else {
             let bon = borne(P, s, pt + hp[n + 1] + ht[n + 1]) > seuil;
             if (bon) { for (let i = 0; i < 6; i++) x[i] = s[i] + haut[n + 1][i]; bon = borne(P, x, pt + hp[n + 1]) > seuil; }
-            if (bon) { choisies[n] = p; aller(n + 1, ex || p.ex, pt); }
+            if (bon) { choisies[n] = p; aller(n + 1, ex || p.ex, pt, a0, a1, a2); }
           }
         }
         for (let k = 0; k < sets.length; k++) if (p.set === sets[k].set) compte[k]--;
-        if (n === 0) o.avance?.((M[0].indexOf(p) + 1) / M[0].length);
+        if (n === 0) o.avance?.((q + 1) / M[0].length);
       }
     };
-    aller(0, false, 0);
+    for (const l of o.depart || []) { const p = ordre.map(i => l[i]), s = p.reduce((x, y) => x.map((v, i) => v + y.b[i]), bonus.slice()); garde({...regler(P, s, p, false), base: Float64Array.from(s), pieces: p}); } // combinaisons déjà trouvées : un bon point de départ
+    aller(0, false, 0, lin[0].c, lin[1]?.c, lin[2]?.c);
     const resultats = top.map(r => { const f = regler(P, r.base, r.pieces, true), pieces = Array(5); r.pieces.forEach((p, n) => { pieces[ordre[n]] = p; }); return finir(f, pieces, r.base); });
     return {resultats, essais, possibles};
   }
@@ -166,7 +181,7 @@ if (typeof WorkerGlobalScope !== 'undefined' && self instanceof WorkerGlobalScop
   const avance = x => { if (Date.now() - dernier > 100) { dernier = Date.now(); postMessage({n: d.n, type: 'avance', x}); } };
   const r = Calcul.chercher(d.emplacements, {...d.options, avance});
   postMessage({n: d.n, type: 'resultats', ...r, ms: Date.now() - t, farmer: r.resultats[0] ? Calcul.aFarmer(r.resultats[0], d.options, d.archetypes) : null});
-  if (r.resultats.length) for (let i = 0; i < 6; i++) postMessage({n: d.n, type: 'maximum', i, ...(Calcul.maximum(d.emplacements, d.options, i) || {max: null})});
+  if (r.resultats.length) for (let i = 0; i < 6; i++) postMessage({n: d.n, type: 'maximum', i, ...(Calcul.maximum(d.emplacements, {...d.options, depart: r.resultats.map(x => x.pieces)}, i) || {max: null})});
   postMessage({n: d.n, type: 'fini'});
 };
 if (typeof module !== 'undefined') module.exports = Calcul;

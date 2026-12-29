@@ -138,6 +138,8 @@ window.D2Appliquer = (() => {
           if (k === 'fragments') for (const c of cs.filter(c => c.actif === false && veut.includes(c.plugHash))) if (c.vide || v || VIDE.fragments[0]) try { await E.insererPlug({instanceId: id, characterId, socketIndex: c.index, plugHash: c.vide || v || VIDE.fragments[0]}); } catch (e) { if (BLOQUE.includes(e.code)) throw e; }
           const r = affecter(S, veut, v);
           if (k === 'aspects' && r.poses.length) ouvert = true;
+          /* Build qui laisse un fragment au choix : celui déjà en place reste */
+          if (k === 'fragments' && l.fragLibre) r.poses = r.poses.filter(p => !p.v);
           for (const p of r.poses) await poser(id, p, p.v ? `Libérer un emplacement de ${k === 'aspects' ? 'l’aspect' : 'fragment'}` : `Mettre ${nom(p.h)}`);
           for (const h of r.reste) echecs.push({quoi: `Mettre ${nom(h)}`, raison: 'pas assez d’emplacements'});
         }
