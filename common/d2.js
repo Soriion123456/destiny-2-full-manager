@@ -12,7 +12,7 @@ const D2=(()=>{
  const TRACE='<path fill="#f3f6f7" fill-rule="evenodd" d="M14.6 2.4 2.4 14.6 5.2 17.4 16 6.6 20.4 11 23.2 8.2 17.4 2.4Q16 1 14.6 2.4ZM17.4 29.6 29.6 17.4 26.8 14.6 16 25.4 11.6 21 8.8 23.8 14.6 29.6Q16 31 17.4 29.6Z"/><path class="coeur" fill="#7fe0d2" d="M16 9.5Q16.9 15.1 22.5 16 16.9 16.9 16 22.5 15.1 16.9 9.5 16 15.1 15.1 16 9.5Z"/>';
  const logo=`<svg viewBox="0 0 32 32" aria-hidden="true">${TRACE}</svg>`;
  /* Page pas encore en ligne : visible en local et sur elle-même seulement. La retirer de cette liste le jour de la mise en ligne */
- const BIENTOT=['rotations'];
+ const BIENTOT=[];
  const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
  const PAGES=[
   ['inventaire','Inventaire','../inventaire/index.html',null],

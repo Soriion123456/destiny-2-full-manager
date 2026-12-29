@@ -10,7 +10,8 @@ body{--voy-x:200px;--voy-y:-250px}
 .marque h1{font-size:clamp(42px,6.4vw,64px);line-height:1.1}.marque p{margin:10px 0 0;font-size:clamp(18px,2vw,21px);color:var(--mut)}
 .parties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .parties a{--accent:var(--c);display:grid;grid-template-rows:220px 1fr;color:var(--ink);text-decoration:none;background:var(--panel);transition:box-shadow .15s}
-.parties:has(a:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.coffre{display:grid!important;grid-template-columns:repeat(4,auto)}
+.parties:has(a:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}.parties:has(a:nth-child(5)) a{grid-column:span 2}.parties:has(a:nth-child(5)) a:nth-child(-n+2){grid-column:span 3}
+.scene.photo{background:linear-gradient(#0d151b4d,#0d151b99),var(--i) center/cover}.photo b{font-size:19px;text-shadow:0 1px 8px #000}.coffre{display:grid!important;grid-template-columns:repeat(4,auto)}
 .parties a:hover{box-shadow:0 0 0 2px var(--bg),0 0 0 4px #fff}
 .scene{display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 58%,#0d151b),color-mix(in srgb,var(--c) 14%,#0d151b) 85%)}
 .scene>span{display:flex;gap:10px;align-items:center}.scene .d-slot{cursor:inherit}
@@ -20,9 +21,9 @@ body{--voy-x:200px;--voy-y:-250px}
 .compte{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between;background:var(--panel);padding:30px 32px}.compte p{margin:8px 0 0;color:var(--mut);max-width:56ch}
 .persos{display:flex;flex-wrap:wrap;gap:14px 36px;list-style:none;margin:16px 0 0;padding:0}.persos li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px}.persos .cl{width:30px;height:30px}
 footer{padding-block:var(--espace) 48px;color:var(--mut);font-size:15px}
-@media(max-width:900px){.parties,.parties:has(a:nth-child(4)){grid-template-columns:minmax(0,1fr)}.parties a{grid-template-rows:200px auto}.marque{gap:18px}.compte{padding:24px 20px}.texte{padding:24px 20px 28px}}
+@media(max-width:900px){.parties,.parties:has(a:nth-child(5)){grid-template-columns:minmax(0,1fr)}.parties:has(a:nth-child(5)) a:nth-child(n){grid-column:auto}.parties a{grid-template-rows:200px auto}.marque{gap:18px}.compte{padding:24px 20px}.texte{padding:24px 20px 28px}}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=c438e330"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=c23117f1"></script>
 <main class="large">
 <header class="marque"><span id="logo" style="display:contents"></span><div><h1 id="nom">Catalyst</h1><p id="phrase">Tes builds, tes loadouts et tes rolls au même endroit.</p></div></header>
 <div class="parties" id="parties"></div>
@@ -40,8 +41,9 @@ const P=[
  ['loadouts','Loadouts','arc',site?'Tes loadouts du jeu, et autant d’autres que tu veux.':'Autant de loadouts que tu veux.',
   `<span class="colonnes"><span>${s(437854391,50)}${s(3293207827,50)}${s(3580904581,50,'exo')}</span>${D2.doctrine('arc',1,104)}<span>${[3938489430,2447449706,4188291233].map(h=>s(h,50)).join('')}</span></span>`],
  ['rolls','Armes','void','Le roll à viser, et ce que vaut ton drop.',
-  `<span>${s(3293207827,104)}</span><span>${s(3523296417,44,'nu')}${s(2890807135,44,'nu')}${D2.niveau(4,{petit:1})}</span>`]];
-$('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,t,c,x,art])=>`<a href="${D2.esc(D2.lien(id))}" style="--c:var(--${c})"><div class="scene" aria-hidden="true">${art}</div><div class="texte"><h2><i class="nv nv-${id}"></i>${t}</h2><p>${x}</p></div></a>`).join('');
+  `<span>${s(3293207827,104)}</span><span>${s(3523296417,44,'nu')}${s(2890807135,44,'nu')}${D2.niveau(4,{petit:1})}</span>`],
+ ['rotations','Rotations','arc','Raids, donjons, secteurs oubliés et Xûr&nbsp;: quoi farmer, et jusqu’à quand.','<b>Raids à la une, donjons, Xûr</b>','rotations/img/raid-kings-fall.webp']];
+$('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,t,c,x,art,img])=>`<a href="${D2.esc(D2.lien(id))}" style="--c:var(--${c})"><div class="scene${img?' photo':''}"${img?` style="--i:url(${img})"`:''} aria-hidden="true">${art}</div><div class="texte"><h2><i class="nv nv-${id}"></i>${t}</h2><p>${x}</p></div></a>`).join('');
 /* Compte Bungie : seulement sur le site, la version Claude ne peut pas s'y connecter */
 if(site){$('compte').hidden=false;$('lien-compte').href=site;
  const montre=c=>{if(!c?.characters?.length)return;$('titre-compte').textContent='Tes Gardiens';$('texte-compte').hidden=true;$('lien-compte').textContent='Mon compte';$('lien-compte').classList.remove('go');$('persos').hidden=false;
