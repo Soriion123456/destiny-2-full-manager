@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Builds par exotique</title>
+<meta name="claude:search" content="Créateur de builds Destiny 2 en français, orienté PvE. On choisit une arme ou une armure exotique et la page affiche un build complet : doctrine, aspects, fragments, mods, statistiques, armes et boucle de jeu expliquée. Page sombre avec un grand bandeau à la couleur de la doctrine. Guide de builds, buildcrafting, loadout.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Saira+Semi+Condensed:wght@600&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:22px 18px}header h1{font-size:32px}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+.f input{flex:1 1 220px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 14px}
+.f select{flex:1 1 130px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:0 10px}
+#liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin:0;padding:0;list-style:none}
+#liste button{width:100%;height:100%;text-align:left;background:var(--panel);border:1px solid transparent;border-radius:4px;padding:9px 12px;cursor:pointer;line-height:1.25}
+#liste button:hover{background:var(--panel2)}
+#liste button[aria-pressed=true]{border-color:var(--exo);background:var(--panel2)}
+#liste b{display:block;color:var(--exo);font-weight:600}#liste span{color:var(--mut);font-size:14px}
+#hero{background:var(--c);color:#10191d;overflow:hidden;position:relative}
+#hero .w{padding-block:34px 30px;position:relative}
+#hero svg{position:absolute;right:-30px;top:50%;height:135%;transform:translateY(-50%);opacity:.18;pointer-events:none}
+#hero h2{font-size:clamp(34px,5.4vw,54px);max-width:16ch}#hero p{margin:8px 0 0;max-width:58ch;position:relative}
+#hero .idee{font-size:19px;line-height:1.45;font-weight:500}
+.tabs,.act{display:flex;flex-wrap:wrap;gap:8px;position:relative}.tabs{margin-bottom:18px}.act{margin-top:20px}
+#hero button{border:2px solid #10191d;background:transparent;border-radius:4px;padding:6px 16px;font-weight:600;cursor:pointer}
+#hero button[aria-pressed=true],#hero .act button:first-child{background:#10191d;color:#fff}
+#hero :focus-visible{outline-color:#10191d}
+section{padding-block:34px 0}section h2{margin-bottom:14px}
+#boucle{list-style:none;counter-reset:n;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px}
+#boucle li{counter-increment:n;border-top:3px solid var(--c);padding-top:10px}
+#boucle li::before{content:counter(n);font:600 30px/1 "Saira Semi Condensed",sans-serif;color:var(--c);display:block;margin-bottom:6px}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:0 48px}
+dl{margin:0}dl div{padding:10px 0;border-bottom:1px solid var(--line)}dt{font-weight:600}dd{margin:2px 0 0;color:var(--mut)}
+.en{color:var(--mut);font-weight:400;font-size:14px}.exo{color:var(--exo)}
+h3{margin:20px 0 4px}
+.st{display:grid;gap:14px}.st .bar{height:12px;background:var(--panel2);border-radius:2px}.st i{display:block;height:100%;background:var(--c);border-radius:2px}
+.st p{margin:0 0 4px}.st span{color:var(--mut)}
+#mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:24px 28px}
+#mods dd{font-size:15px;line-height:1.4}
+.note{background:var(--panel);margin-top:38px;padding-block:28px 40px}.note ul{padding-left:20px;max-width:75ch}.note p{max-width:75ch}
+#txt{width:100%;height:200px;background:var(--bg);border:1px solid var(--line);margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:600px){#hero svg{right:-110px}#liste{grid-template-columns:repeat(2,minmax(0,1fr))}#liste button{padding:8px 10px}}
+</style></head><body>
+<header class="w"><h1>Choisis ton exotique</h1>
+<div class="f"><input id="q" type="search" placeholder="Nom français ou anglais" aria-label="Chercher un exotique"><select id="cl" aria-label="Classe"><option value="">Toutes les classes</option><option value="0">Titan</option><option value="1">Chasseur</option><option value="2">Arcaniste</option></select><select id="ty" aria-label="Type"><option value="">Armes et armures</option><option value="armure">Armures</option><option value="arme">Armes</option></select></div>
+<ul id="liste"></ul><p id="vide" hidden>Aucun exotique traité ne correspond. Cette première version en couvre 16.</p></header>
+<main id="m" hidden>
+<div id="hero"><div class="w"><div id="glyph"></div><div class="tabs" id="tabs"></div><h2 id="titre"></h2><p id="meta"></p><p class="idee" id="idee"></p><div class="act"><button id="cp">Copier le build</button><button id="cl2">Copier pour mes loadouts</button></div><p id="ok" role="status"></p><textarea id="txt" readonly hidden aria-label="Texte à copier"></textarea></div></div>
+<div class="w">
+<section><h2>Pourquoi ça marche</h2><dl id="exo"></dl></section>
+<section><h2>Comment jouer</h2><ol id="boucle"></ol></section>
+<section><h2>Doctrine</h2><div class="deux"><div><h3>Capacités</h3><dl id="cap"></dl><h3>Aspects</h3><dl id="asp"></dl></div><div><h3>Fragments</h3><dl id="fra"></dl></div></div></section>
+<section class="deux"><div><h2>Statistiques à viser</h2><div class="st" id="st"></div></div><div><h2>Armes</h2><dl id="ar"></dl></div></section>
+<section><h2>Mods d'armure</h2><div id="mods"></div></section>
+<section class="deux"><div><h2>Ensemble d'armure</h2><p id="set"></p></div><div><h2>Artefact</h2><p id="art"></p></div></section>
+</div>
+<div class="note"><div class="w"><h2>Si tu n'as pas tout</h2><p id="alt"></p><h2>Ce que j'ai supposé</h2><ul id="hyp"></ul><p>Source du build : <span id="src"></span>.</p><p>Effets des attributs vérifiés dans la base <a href="https://www.d2clarity.com/">Clarity</a>. Noms français tirés des données officielles de Bungie. Builds vérifiés sur les sources le <span id="date"></span>, pas testés en jeu.</p></div></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CL=['Titan','Chasseur','Arcaniste'],EL={solar:'Solaire',arc:'Cryo-électrique',void:'Abyssal',stasis:'Stase',strand:'Filobscur',prismatic:'Prismatique'};
+const ST={weapons:'Armes',health:'Santé',class:'Classe',grenade:'Grenade',super:'Super',melee:'Mêlée'},PI={helmet:'Casque',arms:'Gantelets',chest:'Torse',legs:'Jambières',classItem:'Objet de classe'};
+const G={solar:'<circle cx="50" cy="50" r="20"/>'+[...Array(12)].map((_,i)=>`<path d="M45 24L50 2L55 24Z" transform="rotate(${i*30} 50 50)"/>`).join(''),
+arc:'<path d="M62 0L22 56H46L36 100L80 40H54Z"/>',
+void:'<path fill-rule="evenodd" d="M50 2a48 48 0 1 0 .1 0ZM50 16a34 34 0 1 1-.1 0Z"/><circle cx="50" cy="50" r="19"/>',
+stasis:'<path d="M50 0L68 30L50 62L32 30Z"/><path d="M27 36L44 66L30 98L10 70Z"/><path d="M73 36L90 70L70 98L56 66Z"/>',
+prismatic:'<path d="M50 0L93 25L50 50Z"/><path d="M96 30V75L54 52Z"/><path d="M91 80L50 100V56Z"/><path d="M45 100L7 80L45 56Z"/><path d="M4 75V30L46 52Z"/><path d="M7 25L46 0V48Z"/>'};
+let D,cur,ex;
+const nom=k=>{const n=D.objets[k].name;return n.fr||n.en};
+const html=k=>{const o=D.objets[k],n=o.name;return `<span${D.exotiques.some(e=>e.id===k)?' class="exo"':''}>${esc(n.fr||n.en)}</span>${n.fr&&n.fr!==n.en?` <span class="en" lang="en">${esc(n.en)}</span>`:''}`};
+const ligne=(k,t)=>`<div><dt>${html(k)}</dt><dd>${esc(t||D.objets[k].effet)}</dd></div>`;
+const pour=id=>D.builds.filter(b=>b.exotiques.includes(id));
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f’']/g,'').toLowerCase();
+const slug=k=>D.objets[k].name.en.toLowerCase().replace(/'/g,'').replace(/[^a-z]+/g,'-');
+function liste(){
+ const q=norm($('q').value.trim()),c=$('cl').value,t=$('ty').value;
+ const r=D.exotiques.filter(e=>{const n=D.objets[e.id].name;return norm((n.fr||'')+' '+n.en).includes(q)&&(!t||e.type===t)&&(!c||pour(e.id).some(b=>b.classType==c))});
+ $('liste').innerHTML=r.map(e=>`<li><button data-e="${e.id}" aria-pressed="${e.id===ex}"><b>${esc(nom(e.id))}</b><span>${esc(e.classType===null?e.slot:e.slot+', '+CL[e.classType])}</span></button></li>`).join('');
+ $('vide').hidden=r.length>0;
+}
+function montre(id,b){
+ ex=id;const L=pour(id);cur=b||L.find(x=>x.classType==$('cl').value)||L[0];b=cur;
+ $('m').hidden=false;$('m').style.setProperty('--c',`var(--${b.element})`);
+ $('glyph').innerHTML=`<svg viewBox="0 0 100 100" fill="#10191d" aria-hidden="true">${G[b.element]}</svg>`;
+ $('tabs').hidden=L.length<2;$('tabs').innerHTML=L.map(x=>`<button data-b="${x.id}" aria-pressed="${x===b}">${CL[x.classType]} : ${esc(x.titre)}</button>`).join('');
+ $('titre').textContent=b.titre;$('meta').textContent=`${CL[b.classType]} ${EL[b.element]}. ${b.usage}. Difficulté : ${b.difficulte.toLowerCase()}.`;$('idee').textContent=b.idee;
+ $('exo').innerHTML=b.exotiques.map(k=>ligne(k)).join('');
+ $('boucle').innerHTML=b.boucle.map(t=>`<li>${esc(t)}</li>`).join('');
+ $('cap').innerHTML=[['Super',b.super],['Mêlée',b.melee],['Grenade',b.grenade],['Capacité de classe',b.classe]].map(([l,k])=>`<div><dt>${html(k)}</dt><dd>${l}</dd></div>`).join('');
+ $('asp').innerHTML=b.aspects.map(k=>ligne(k)).join('');$('fra').innerHTML=b.fragments.map(k=>ligne(k)).join('');
+ $('st').innerHTML=b.stats.map(([k,t],i)=>`<div><p><b>${i+1}. ${ST[k]}</b> <span>${esc(t)}</span></p><div class="bar"><i style="width:${100-i*17}%"></i></div></div>`).join('')+'<p><span>Les barres montrent la priorité, pas une valeur exacte.</span></p>';
+ $('ar').innerHTML=b.armes.map(([l,t])=>`<div><dt>${l}</dt><dd>${esc(t)}</dd></div>`).join('');
+ $('mods').innerHTML=Object.entries(b.mods).map(([p,v])=>{const u=[...new Set(v)];return `<div><h3>${PI[p]}</h3><dl>${u.map(k=>{const n=v.filter(x=>x===k).length;return `<div><dt>${html(k)}${n>1?' × '+n:''}</dt><dd>${esc(D.objets[k].effet)}</dd></div>`}).join('')}</dl></div>`}).join('');
+ $('set').textContent=b.set+'.';$('art').textContent=b.artefact+'.';$('alt').textContent=b.alternative;
+ $('hyp').innerHTML=b.suppose.map(t=>`<li>${esc(t)}</li>`).join('');
+ $('src').innerHTML=b.sources.map(s=>`<a href="${esc(s.url)}">${esc(s.nom)}</a>`).join(', ');
+ $('ok').textContent='';$('txt').hidden=true;liste();
+}
+const texte=b=>[`${b.titre} (${CL[b.classType]} ${EL[b.element]}, PvE)`,b.idee,'',`Exotiques : ${b.exotiques.map(nom).join(', ')}`,`Super : ${nom(b.super)}`,`Mêlée : ${nom(b.melee)}`,`Grenade : ${nom(b.grenade)}`,`Classe : ${nom(b.classe)}`,`Aspects : ${b.aspects.map(nom).join(', ')}`,`Fragments : ${b.fragments.map(nom).join(', ')}`,`Statistiques : ${b.stats.map(s=>ST[s[0]]).join(' > ')}`,...b.armes.map(a=>`${a[0]} : ${a[1]}`),...Object.entries(b.mods).map(([p,v])=>`${PI[p]} : ${v.map(nom).join(', ')}`),`Ensemble : ${b.set}`,`Artefact : ${b.artefact}`,'',...b.boucle.map((t,i)=>`${i+1}. ${t}`)].join('\n');
+async function copie(t,msg){try{await navigator.clipboard.writeText(t);$('ok').textContent=msg;$('txt').hidden=true}catch{$('txt').value=t;$('txt').hidden=false;$('txt').select();$('ok').textContent='La copie automatique est bloquée. Copie ce texte à la main.'}}
+$('cp').onclick=()=>copie(texte(cur),'Build copié.');
+$('cl2').onclick=()=>copie(JSON.stringify({name:cur.name,classType:cur.classType,activity:cur.activity,loadout:cur.loadout}),'Copié. Dans la page des loadouts, ouvre « Importer / exporter » et colle.');
+$('liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s='#'+slug(b.dataset.e);if(location.hash===s)montre(b.dataset.e);else location.hash=s;$('hero').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)montre(ex,D.builds.find(x=>x.id===b.dataset.b))};
+for(const i of['q','cl','ty'])$(i).addEventListener('input',()=>{liste();sauve()});
+const sauve=()=>{try{localStorage.setItem('d2fm.builds.filtres',JSON.stringify([$('cl').value,$('ty').value]))}catch{}};
+const route=()=>{const e=D.exotiques.find(e=>'#'+slug(e.id)===location.hash)||D.exotiques[0];montre(e.id)};
+fetch('builds.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;try{const f=JSON.parse(localStorage.getItem('d2fm.builds.filtres'));if(f){$('cl').value=f[0];$('ty').value=f[1]}}catch{}
+ $('date').textContent=d.verifieLe.split('-').reverse().join('/');route();addEventListener('hashchange',route)}).catch(()=>{$('vide').hidden=false;$('vide').textContent='Les builds n’ont pas pu être chargés. Recharge la page.'});
+}
+</script></body></html>

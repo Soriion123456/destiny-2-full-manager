@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Mon compte Bungie</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../common/base.css">
+<style>
+main{padding-block:8px 80px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+.d-tete{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+#msg{border-left:4px solid var(--bad);background:var(--panel);padding:12px 16px;margin:0}#msg.ok{border-color:var(--act)}
+ol{padding-left:24px;display:grid;gap:18px;margin:18px 0}
+label{display:grid;gap:4px;max-width:520px}form{display:grid;gap:14px}
+table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;padding:8px 12px 8px 0;border-top:1px solid var(--line);font-weight:400}th{color:var(--mut);width:34%}
+code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}td button{margin-left:8px;min-height:36px;padding:4px 10px}
+.persos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.persos button{min-height:84px;max-width:474px;width:100%;padding:12px 16px 12px 92px;display:flex;align-items:center;justify-content:space-between;background:var(--panel2) left/cover no-repeat;border:1px solid var(--line);text-align:left;text-shadow:0 1px 4px #000;cursor:pointer}
+.persos button[aria-pressed=true]{outline:3px solid var(--act);outline-offset:2px}
+.persos b{font-size:22px}.persos .lum{font-size:26px;font-weight:700;color:var(--exo)}
+#contenu{display:grid;gap:24px;margin-top:24px}.mut{color:var(--mut)}
+</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js"></script>
+<header class="large d-tete"><div><h1>Mon compte Bungie</h1><p id="etat" role="status">Ouverture…</p></div>
+<div class="barre"><button id="maj" class="d-btn go" hidden>Actualiser</button><button class="d-btn" id="reglages" hidden>Réglages</button><button class="d-btn" id="sortir" hidden>Déconnecter</button></div></header>
+<main class="large">
+<p id="msg" role="alert" hidden></p>
+<section id="horsligne" class="d-panneau" hidden><h2>Disponible sur la version en ligne</h2><p>Bungie n’accepte la connexion que depuis un vrai site internet. Ouvre l’app à son adresse en ligne pour relier ton compte.</p></section>
+<section id="config" class="d-panneau" hidden><h2>Relier l’app à Bungie</h2><p>À faire une seule fois par navigateur. Compte environ cinq minutes.</p>
+<ol><li>Ouvre le <a href="https://www.bungie.net/en/Application" target="_blank" rel="noopener">portail des applications Bungie</a>, connecte-toi, puis choisis « Create New App ».</li>
+<li>Remplis le formulaire avec ces valeurs :<table><tbody id="valeurs"></tbody></table></li>
+<li>Dans les autorisations (Scope), coche seulement la lecture de l’inventaire et du coffre Destiny. L’app ne peut alors rien modifier ni supprimer.</li>
+<li>Valide, puis recopie ici les deux valeurs affichées par Bungie. Elles restent dans ce navigateur.</li></ol>
+<form id="f"><label for="cle">API Key<input class="d-champ" id="cle" autocomplete="off" spellcheck="false" required></label><label for="cid">OAuth client_id<input class="d-champ" id="cid" inputmode="numeric" autocomplete="off" required></label>
+<div class="barre"><button class="d-btn go">Enregistrer et se connecter</button><button type="button" class="d-btn" id="annuler" hidden>Annuler</button><button type="button" class="d-btn" id="oublier" hidden>Oublier ces réglages</button></div></form></section>
+<section id="connecter" class="d-panneau" hidden><h2>Se connecter</h2><p>Tu vas passer par le site de Bungie. Ton mot de passe n’est jamais transmis à cette app. La connexion dure une heure, et ton équipement reste consultable ensuite.</p><button id="go" class="d-btn go">Se connecter avec Bungie</button></section>
+<div id="compte" hidden><div id="persos" class="persos" role="group" aria-label="Personnage"></div><div id="contenu"></div></div>
+</main>
+<footer class="large mut" style="padding-block:20px;font-size:14px">Images et noms du jeu © Bungie. Site de fan, sans lien avec Bungie.</footer>
+<script src="bungie.js"></script>
+<script>{
+const C=D2Compte,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const CL=['Titan','Chasseur','Arcaniste'],EL={arc:'Cryo-électrique',solar:'Solaire',void:'Abyssal',stasis:'Stase',strand:'Filobscur',prismatic:'Prismatique',kinetic:'Cinétique'};
+const ORDRE=['subclass','kinetic','energy','power','helmet','arms','chest','legs','classItem'];
+let d=null,perso=null,reglage=false;
+const dire=(t,ok)=>{$('msg').hidden=!t;$('msg').textContent=t||'';$('msg').className=ok?'ok':''};
+const quand=t=>new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+function vue(){const s=C.statut(),pret=s.enLigne;
+ $('horsligne').hidden=pret;$('config').hidden=!pret||(s.configure&&!reglage);
+ $('connecter').hidden=!pret||!s.configure||s.connecte||reglage;$('go').textContent=d?'Se reconnecter pour actualiser':'Se connecter avec Bungie';
+ $('maj').hidden=!s.connecte;$('reglages').hidden=!s.configure||reglage;$('sortir').hidden=!s.connecte&&!d;$('annuler').hidden=$('oublier').hidden=!s.configure;
+ $('etat').textContent=d?`${d.pseudo}, lu le ${quand(d.majA)}`:s.connecte?'Connecté':'Aucun compte relié';
+ $('compte').hidden=!d||reglage;if(d)compte()}
+const img=u=>u&&u.replace('https://www.bungie.net','');
+const carte=(i,sous)=>D2.objet({hash:i.hash,nom:i.name.fr,en:i.name.en,type:i.type,rare:i.exotic?'exo':i.tier===5?'leg':undefined,src:img(i.icon)},sous);
+function compte(){if(!d.characters.some(c=>c.id===perso))perso=d.characters[0]?.id;
+ $('persos').innerHTML=d.characters.map(c=>`<button data-p="${esc(c.id)}" aria-pressed="${c.id===perso}" ${c.embleme?`style="background-image:url('${esc(encodeURI(c.embleme))}')"`:''}><b>${D2.classe(c.classType)} ${CL[c.classType]||'Gardien'}</b><span class="lum" aria-label="Puissance ${c.light}">${c.light}</span></button>`).join('');
+ const eq=d.items.filter(i=>i.location==='equipped'&&i.characterId===perso&&ORDRE.includes(i.slot)).sort((a,b)=>ORDRE.indexOf(a.slot)-ORDRE.indexOf(b.slot));
+ const lo=d.loadouts.filter(l=>l.characterId===perso),arm=d.items.filter(i=>['kinetic','energy','power'].includes(i.slot)),pa=d.items.filter(i=>['helmet','arms','chest','legs','classItem'].includes(i.slot));
+ const detail=i=>[i.type,i.element&&EL[i.element],i.power&&'puissance '+i.power].filter(Boolean).join(', ');
+ $('contenu').innerHTML=`<section class="d-panneau"><h2 class="d-titre">Équipement porté</h2><div class="d-grille">${eq.map(i=>carte(i,detail(i))).join('')}</div></section>
+ <section class="d-panneau"><h2 class="d-titre">Loadouts enregistrés dans le jeu</h2>${lo.length?`<div class="d-grille">${lo.map(l=>{const x=Object.values(l.armor).find(a=>a?.exotic),g=x?d.items.find(i=>i.instanceId===x.instanceId):d.items.find(i=>i.hash===l.subclass.hash);return D2.objet({hash:g?.hash,nom:l.name,type:'Loadout du jeu',rare:x?'exo':undefined,src:img(g?.icon)},[l.subclass.element&&EL[l.subclass.element],x&&x.name.fr,l.manquants&&(l.manquants>1?l.manquants+' objets introuvables':'1 objet introuvable')].filter(Boolean).join(', '))}).join('')}</div>`:'<p class="mut">Aucun loadout enregistré sur ce personnage.</p>'}</section>
+ <section class="d-panneau"><h2 class="d-titre">Tout mon compte</h2><p>${arm.length} arme${arm.length>1?'s':''} et ${pa.length} pièce${pa.length>1?'s':''} d’armure lues, sur tes personnages${d.coffreLu?' et dans ton coffre':''}.</p><a class="d-btn" href="../rolls/index.html">Voir ce que valent mes armes</a>
+ ${d.coffreLu?'':'<p>Le coffre n’a pas pu être lu. Vérifie l’autorisation de lecture de l’inventaire sur le portail Bungie.</p>'}${d.inconnus?`<p>${d.inconnus} modèle(s) d’objet non reconnu(s) ont été ignorés.</p>`:''}${d.gardeEnMemoire?'':'<p>Ce navigateur n’a pas pu garder la copie : les autres pages ne verront pas ton équipement.</p>'}</section>`}
+async function maj(){$('maj').disabled=true;$('etat').textContent='Lecture de ton équipement…';let e=null;try{d=await C.actualiser()}catch(x){e=x}$('maj').disabled=false;vue();dire(e&&(e.message||'Erreur inattendue.'))}
+$('persos').onclick=e=>{const b=e.target.closest('button');if(b){perso=b.dataset.p;compte();document.querySelector(`[data-p="${CSS.escape(perso)}"]`)?.focus()}};
+$('maj').onclick=maj;
+const aller=()=>{try{C.connexion()}catch(e){dire(e.message)}};$('go').onclick=aller;
+$('reglages').onclick=()=>{reglage=true;const c=C.config();$('cle').value=c.cle;$('cid').value=c.clientId;vue()};
+$('annuler').onclick=()=>{reglage=false;dire('');vue()};
+$('oublier').onclick=()=>{C.toutEffacer();d=null;reglage=false;$('f').reset();vue();dire('Réglages et copie de l’équipement effacés de ce navigateur.',true)};
+$('sortir').onclick=()=>{C.deconnexion();d=null;reglage=false;vue();dire('Déconnecté. La copie de ton équipement est effacée de ce navigateur.',true)};
+$('f').onsubmit=e=>{e.preventDefault();try{C.reglerConfig($('cle').value,$('cid').value);reglage=false;aller()}catch(x){dire(x.message)}};
+const a=C.adresses();
+$('valeurs').innerHTML=[['Application Name','Mon gestionnaire Destiny 2'],['Website',a.retour],['OAuth Client Type','Public',1],['Redirect URL',a.retour],['Origin Header',a.origine]].map(([k,v,n])=>`<tr><th scope="row">${k}</th><td><code>${esc(v)}</code>${n?'':`<button type="button" class="d-btn" data-v="${esc(v)}">Copier</button>`}</td></tr>`).join('');
+$('valeurs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.v);b.textContent='Copié'}catch{b.textContent='Sélectionne le texte'}setTimeout(()=>b.textContent='Copier',1800)};
+(async()=>{let neuf=false;try{neuf=await C.retour()}catch(e){dire(e.message)}try{d=await C.lire()}catch(e){dire(e.message)}vue();if(neuf)maj()})();
+}</script></body></html>
