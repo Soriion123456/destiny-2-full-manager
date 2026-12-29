@@ -22,10 +22,10 @@ window.D2Appliquer = (() => {
       const o = (ARMES.includes(s) ? l.weapons : l.armor)[s]; if (!o) continue;
       const h = new Set([o.hash, ...ctx.memes(o.hash)].filter(Boolean)), tous = items.filter(i => h.has(i.hash) && portable(i, s, classe));
       const libres = tous.filter(i => !(i.characterId && i.characterId !== characterId && (i.location === 'equipped' || i.location === 'postmaster')));
-      const note = i => (i.instanceId === choix[s] ? 1e8 : 0) + (i.instanceId === o.instanceId ? 1e7 : 0) + valeur(i) + (i.location === 'equipped' ? 1 : 0);
+      const note = i => (i.instanceId === choix[s] ? 1e8 : 0) + (i.instanceId === o.instanceId ? 1e7 : 0) + (ARMES.includes(s) ? (ctx.roll?.(i.instanceId) || 0) * 1e4 : 0) + valeur(i) + (i.location === 'equipped' ? 1 : 0);
       libres.sort((a, b) => note(b) - note(a));
       if (libres.length) pieces.push({slot: s, nom: NOMS[s], voulu: o, item: libres[0], autres: libres});
-      else { const raison = tous.length ? 'porté ou au courrier d’un autre personnage' : 'pas trouvé sur ton compte'; manque.push({slot: s, nom: NOMS[s], voulu: o, raison}); }
+      else { const raison = tous.length ? 'porté ou au courrier d’un autre personnage' : ctx.collection?.(o.hash) || 'pas trouvé sur ton compte'; manque.push({slot: s, nom: NOMS[s], voulu: o, raison}); }
     }
     /* Un seul exotique par groupe : si l'ancien est ailleurs, une pièce non exotique prend sa place */
     for (const g of [ARMES, ARMURE]) {
@@ -39,7 +39,7 @@ window.D2Appliquer = (() => {
       }
       if (manque.some(m => m.bloque && m.slot === exo.slot)) pieces.splice(pieces.indexOf(exo), 1);
     }
-    const d = ctx.jeu.doctrines[classe]?.[l.subclass.element], s = l.subclass, veutDoctrine = !!(s.super || s.aspects.length || s.fragments.length || s.grenade || s.melee || s.classAbility || s.jump);
+    const d = ctx.jeu.doctrines[classe]?.[l.subclass.element], s = l.subclass, veutDoctrine = !!(s.super || s.aspects.length || s.fragments.length || s.grenade || s.melee || s.classAbility || s.jump || l.vider?.some(k => k in s));
     const doctrine = veutDoctrine && d ? items.find(i => i.slot === 'subclass' && i.hash === d.hash && i.characterId === characterId) : null;
     if (veutDoctrine && !doctrine) manque.push({slot: 'subclass', nom: 'Doctrine', voulu: null, raison: `${d?.name || 'cette doctrine'} n’est pas disponible sur ce personnage`});
     const plan = {l, characterId, classe, pieces, manque, doctrine, d, place: [], artefact: !!l.artifact?.item};
@@ -115,7 +115,7 @@ window.D2Appliquer = (() => {
           if (!c) echecs.push({quoi: `Mettre ${nom(h)}`, raison: 'emplacement introuvable'}); else if (c.plugHash !== h) await poser(id, {index: c.index, h}, `Mettre ${nom(h)}`);
         }
         for (const k of ['aspects', 'fragments']) {
-          const veut = s[k].map(o => o.hash); if (!veut.length) continue;
+          const veut = s[k].map(o => o.hash); if (!veut.length && !l.vider?.includes(k)) continue;
           if (k === 'fragments') cs = await lire();
           const S = de(cs, d[k], VIDE[k]).filter(c => k === 'aspects' || c.actif !== false), v = S.map(c => c.plugHash).find(h => VIDE[k].includes(h)) || S.flatMap(c => c.choix || []).find(h => VIDE[k].includes(h));
           /* Un fragment voulu peut dormir dans une châsse fermée : on la vide d'abord. Un refus ici n'est pas grave, la pose dira la suite */
@@ -127,7 +127,7 @@ window.D2Appliquer = (() => {
       } catch (e) { echecs.push({quoi: 'Lire la doctrine', raison: e.message}); if (BLOQUE.includes(e.code)) arret = e; }
     }
     /* Mods : sur les pièces portées à la fin. On retire d'abord ce qui coûte le plus, pour ne jamais dépasser l'énergie */
-    const cibles = ARMURE.filter(k => plan.mods[k].length).map(k => { const p = plan.pieces.find(x => x.slot === k && !rates.has(x)); return {k, id: (p?.item || plan.porte?.(k) || ctx.porte(k, characterId))?.instanceId}; }).filter(x => x.id);
+    const cibles = ARMURE.filter(k => plan.mods[k].length || l.vider?.includes(k)).map(k => { const p = plan.pieces.find(x => x.slot === k && !rates.has(x)); return {k, id: (p?.item || plan.porte?.(k) || ctx.porte(k, characterId))?.instanceId}; }).filter(x => x.id);
     if (cibles.length && !arret) try {
       const lu = await D2Compte.chasses(cibles.map(x => x.id)), M = ctx.jeu.mods, cout = h => ctx.cout(h);
       for (const {k, id} of cibles) {

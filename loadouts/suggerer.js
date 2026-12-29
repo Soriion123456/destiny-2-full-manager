@@ -1,0 +1,57 @@
+/* Suggestions d'équipement pour un loadout, sans interface. Armes : classement de app/builds/remplacer.js, rolls notés par app/rolls/verdict.js.
+   Armures : calcul de l'appli sur les stats hors mods, selon les stats que le build demande. Ce n'est pas l'avis d'un joueur. */
+window.D2Suggerer = (() => {
+  const MUNI = {Principale: 1, Spéciale: 2, Lourde: 3}, EMPL = {Cinétique: 'kinetic', Énergie: 'energy', Puissance: 'power'};
+  const mission = l => /gm|nuit noire|solo/i.test(l.activity || '') ? 'survie' : /raid|donjon|panth/i.test(l.activity || '') ? 'boss' : 'vagues';
+  /* Ce que le personnage peut prendre : pas ce qu'un autre personnage porte ou a au courrier */
+  const prenables = (compte, perso) => compte ? compte.items.filter(i => !(i.characterId && i.characterId !== perso && (i.location === 'equipped' || i.location === 'postmaster'))) : [];
+
+  /** Le build qui sert de référence et la ligne de ses armes pour cette case. Sans build : élément du loadout et munitions qui manquent. */
+  function besoin(l, k, build, muniDe) {
+    let i = (build?.armes || []).findIndex(a => EMPL[a.slot] === k);
+    if (i < 0) { const libres = (build?.armes || []).map((a, n) => [a, n]).filter(([a]) => !EMPL[a.slot]); i = (k === 'kinetic' ? libres[0] : k === 'energy' ? libres[1] : null)?.[1] ?? -1; }
+    if (i >= 0 && build.armes[i].besoin) return {b: build, i};
+    const autre = k === 'kinetic' ? 'energy' : 'kinetic', m = muniDe(l.weapons[autre]);
+    const muni = k === 'power' ? 3 : m === 1 ? 2 : m === 2 ? 1 : k === 'kinetic' ? 1 : 2, el = l.subclass.element;
+    return {b: {mission: build?.mission || mission(l), armes: [{choix: [], besoin: {empl: k, muni, el: el === 'prismatic' ? null : el, types: [], perks: []}}]}, i: 0};
+  }
+  /** {miennes, mieux} pour une case. Une arme portée par un autre personnage n'est ni proposée, ni annoncée « à obtenir ». */
+  function arme(l, k, o) {
+    const x = choisir(l, k, o), ai = new Set(), noms = new Set();
+    for (const i of o.compte?.items || []) if (i.slot === k) { ai.add(i.hash); noms.add(i.name?.en); }
+    return {...x, mieux: x.mieux.filter(m => !m.arme.h.some(h => ai.has(h)) && !noms.has(m.arme.n.en)).slice(0, 3)};
+  }
+  /* `voulu` : arme déjà choisie, pour ne montrer que mieux qu'elle. `remplace` : l'exotique du build manque. */
+  function choisir(l, k, {compte, perso, armes, scores, build, muniDe, voulu, remplace}) {
+    const {b, i} = besoin(l, k, build, muniDe); let liste = remplace ? D2Remplacer.exotiques(b, i, armes) : D2Remplacer.classer(b, i, armes);
+    const items = prenables(compte, perso).filter(x => x.slot === k); let r = D2Remplacer.pourMoi(liste, items, scores, 40);
+    if (voulu && !remplace) {
+      let a = liste.find(x => x.arme.h.includes(voulu.hash)), fiche = null;
+      if (!a) { // l'arme choisie n'a pas les munitions prévues : on compare avec les siennes
+        const m = muniDe(voulu); if (!m) return {miennes: [], mieux: [], actuelle: null};
+        const c = {...b, armes: [{choix: [], besoin: {...b.armes[i].besoin, muni: m, empl: k, types: [], perks: [], oblige: false, pivot: false}}]};
+        liste = D2Remplacer.classer(c, 0, armes); r = D2Remplacer.pourMoi(liste, items, scores, 40); a = liste.find(x => x.arme.h.includes(voulu.hash));
+      }
+      if (!a) return {miennes: [], mieux: [], actuelle: null};
+      fiche = r.miennes.find(x => x.arme === a.arme); const s = scores[voulu.instanceId] ?? fiche?.roll ?? null, total = s === null ? a.points : Math.round(.75 * a.points + .25 * s);
+      return {miennes: r.miennes.filter(x => x.arme !== a.arme && x.total > total).slice(0, 2), mieux: liste.filter(x => x.points > a.points && !r.miennes.some(y => y.arme === x.arme)), actuelle: {...a, roll: s, total}};
+    }
+    return {miennes: r.miennes.slice(0, 3), mieux: r.mieux, actuelle: null};
+  }
+
+  /** Stats à favoriser, avec leur poids : celles du build, sinon les objectifs du loadout, sinon aucune. */
+  function priorites(l, build, stats) {
+    const ordre = build?.stats?.length ? build.stats.map(s => s[0]) : Object.entries(l.stats || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k]) => k);
+    return ordre.slice(0, 3).map((k, n) => ({s: stats.find(x => x.key === k), p: [3, 2, 1][n]})).filter(x => x.s);
+  }
+  /** Armures légendaires possédées, la meilleure d'abord. Une pièce dont Bungie n'a pas donné les stats n'est pas classée. */
+  function armure(l, k, {compte, perso, build, stats}) {
+    const pr = priorites(l, build, stats), sets = new Set((build?.set || []).map(s => s.name.fr));
+    return prenables(compte, perso).filter(i => i.slot === k && !i.exotic && (i.classType === l.classType || i.classType === 3) && i.statsBase).map(i => {
+      const v = h => i.statsBase[h] || 0, total = Object.values(i.statsBase).reduce((a, b) => a + b, 0);
+      const ens = sets.has(i.set);
+      return {item: i, points: pr.reduce((n, x) => n + x.p * v(x.s.hash), 0) + total * .5 + (ens ? 25 : 0), total, ens, vues: (pr.length ? pr.map(x => x.s) : [...stats].sort((a, b) => v(b.hash) - v(a.hash)).slice(0, 2)).map(s => ({nom: s.name, v: v(s.hash)}))};
+    }).sort((a, b) => b.points - a.points || (b.item.power || 0) - (a.item.power || 0));
+  }
+  return {arme, armure, priorites, MUNI};
+})();
