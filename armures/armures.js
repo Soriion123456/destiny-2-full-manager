@@ -15,7 +15,7 @@ const ARTIFICE = [2322202118, 199176566, 539459624, 617569843, 3160845295, 25076
 const nomSt = i => D2.STATS[K[i]][0], icoSt = (i, t) => D2.icone(D2.STATS[K[i]][1], t), pl = (n, s) => n > 1 ? s + 's' : s;
 const CLE = 'd2fm.armures', lireLS = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, ecrire = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const memo = lireLS(CLE) || {};
-let compte = null, J = null, B = null, classe = 0, E = null, R = null, vu = 0, maxima = [], worker = null, tour = 0, empreinte = '', minut = 0, plusDe = 6, PIECES = null, AJ = null, GEN = null, ARCH = [];
+let compte = null, J = null, B = null, classe = 0, E = null, R = null, ouvert = null, maxima = [], worker = null, tour = 0, empreinte = '', minut = 0, plusDe = 10, PIECES = null, AJ = null, GEN = null, ARCH = [];
 const neuf = () => ({exo: null, copie: null, cibles: [0, 0, 0, 0, 0, 0], sets: [], build: null, taille: 10, maitre: true, frag: true});
 const etat = c => { const x = {...neuf(), ...(memo[c] || {})}; if (!Array.isArray(x.cibles) || x.cibles.length !== 6) x.cibles = neuf().cibles; x.sets = Array.isArray(x.sets) ? x.sets : []; return x; };
 const garder = () => { memo[classe] = E; ecrire(CLE, memo); ecrire('d2fm.classe', classe); };
@@ -58,7 +58,7 @@ function fragments() {
 /* ---- Calcul ---- */
 function lancer(vite) { clearTimeout(minut); garder(); minut = setTimeout(calculer, vite ? 0 : 180); }
 function calculer() {
-  const n = ++tour; worker?.terminate(); worker = null; maxima = []; vu = 0; plusDe = 6;
+  const n = ++tour; worker?.terminate(); worker = null; maxima = []; if (ouvert >= 0) ouvert = null; plusDe = 10;
   if (!E.cibles.some(x => x)) { R = null; dessineRes(); dessineMax(); return; }
   if (E.exo > 0 && !prenables().some(memeExo)) { E.exo = E.copie = null; garder(); dessineChoix(); } // exotique démantelé ou parti ailleurs
   if (E.copie && !prenables().some(i => i.instanceId === E.copie)) E.copie = null;
@@ -75,7 +75,7 @@ function calculer() {
   worker.onmessage = ({data: d}) => {
     if (d.n !== tour) return;
     if (d.type === 'avance') { const b = $('prog'); if (b) b.style.width = d.x * 100 + '%'; }
-    if (d.type === 'resultats') { R = {...d, frag: f, sans, vides: SLOTS.filter((s, k) => !l[k].length)}; R.resultats.forEach(varier); document.body.classList.remove('calcul'); dessineRes(); }
+    if (d.type === 'resultats') { R = {...d, frag: f, sans, vides: SLOTS.filter((s, k) => !l[k].length)}; R.resultats.forEach(varier); document.body.classList.remove('calcul'); dessineRes(); dessineMax(); }
     if (d.type === 'maximum') { maxima[d.i] = d; dessineMax(); }
     if (d.type === 'fini') { worker?.terminate(); worker = null; }
   };
@@ -106,24 +106,28 @@ function exoHtml() {
 }
 function dessineChoix() {
   const b = build(), nb = buildsDe().length;
-  $('corps').innerHTML = `<div class="deux"><div class="choix">
-<section class="bloc"><h2>Exotique</h2><button type="button" class="gros" id="b-exo">${exoHtml()}<em>Changer</em></button></section>
-<section class="bloc"><h2>Stats à atteindre</h2>${K.map((k, i) => `<div class="st">${icoSt(i)}<span class="d-mot" role="button" tabindex="0" data-bulle data-nom="${nomSt(i)}" data-type="Stat d’armure" data-texte="${esc(`De 1 à 100 : ${EFFETS[k][0]}\n\nDe 101 à 200 : ${EFFETS[k][1]}`)}">${nomSt(i)}</span><input type="range" min="0" max="200" step="5" value="${E.cibles[i]}" data-st="${i}" aria-label="Objectif de ${nomSt(i)}"><output></output><button type="button" class="max" data-max="${i}"></button></div>`).join('')}
-<div class="pied">${b && E.manqueExo ? `<span class="note" style="margin:0;color:var(--moyen)">Ce build demande ${esc(obj(armureDe(b)?.hash)?.fr)}, que tu n’as pas sur ce personnage ni au coffre.</span>` : ''}${b ? `<span class="note" style="margin:0">Stats du build « ${esc(b.titre)} », dans son ordre. Les nombres sont un point de départ de Catalyst.</span><button type="button" class="lien" id="b-sans">Ne plus suivre ce build</button>` : ''}${nb ? `<button type="button" class="lien" id="b-build">${b ? 'Changer de build' : `Partir d’un build (${nb})`}</button>` : ''}${E.cibles.some(x => x) ? '<button type="button" class="lien gris" id="b-zero">Tout remettre à zéro</button>' : ''}</div></section>
-<section class="bloc"><h2>Set d’armure</h2><button type="button" class="gros" id="b-set"><span>${E.sets.length ? E.sets.map(s => `<b>${esc(s.set)}</b><small>${s.n} pièces</small>`).join('') : '<b>Peu importe</b><small>Un bonus de set imposé réduit les stats possibles</small>'}</span><em>Changer</em></button></section>
-<details class="d-plus reg" id="reg"${memo.reg ? ' open' : ''}><summary>Réglages</summary><div><h3>Mods de stat</h3><div class="d-onglets" id="taille">${[[10, '+10'], [5, '+5'], [0, 'Aucun']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${E.taille === v}">${t}</button>`).join('')}</div><p class="note">Un mod +10 coûte 3 d’énergie, un mod +5 en coûte 1.${b ? ' L’énergie des mods du build est déjà mise de côté.' : ''}</p>
-<label class="case"><input type="checkbox" id="maitre"${E.maitre ? ' checked' : ''}><span>Compter mes pièces en masterwork<small>+5 dans les trois stats de base vides. Les pièces à monter sont signalées.</small></span></label>
-<label class="case"><input type="checkbox" id="frag"${E.frag ? ' checked' : ''}><span>Compter les fragments<small>${b ? 'Ceux du build.' : 'Ceux que tu portes en ce moment.'}</small></span></label></div></details>
+  $('corps').innerHTML = `<div class="deux"><div class="choix"><div id="classes"></div>
+<section class="bloc"><button type="button" class="gros" id="b-exo">${exoHtml()}<em>Changer</em></button></section>
+<section class="bloc"><h2 class="d-bar">Stats à atteindre${E.cibles.some(x => x) ? '<button type="button" class="lien gris" id="b-zero">Effacer</button>' : ''}</h2>${K.map((k, i) => `<div class="st">${icoSt(i, 20)}<span class="d-mot" role="button" tabindex="0" data-bulle data-nom="${nomSt(i)}" data-type="Stat d’armure" data-texte="${esc(`De 1 à 100 : ${EFFETS[k][0]}\n\nDe 101 à 200 : ${EFFETS[k][1]}`)}">${nomSt(i)}</span><input type="range" min="0" max="200" step="5" value="${E.cibles[i]}" data-st="${i}" aria-label="Objectif de ${nomSt(i)}"><output></output><button type="button" class="max" data-max="${i}"></button></div>`).join('')}
+<p class="info" id="aide-max" hidden>En jaune : le maximum si tu gardes tes autres objectifs.</p>
+${b ? `<p class="info">${E.manqueExo ? `<span class="jaune">Ce build demande ${esc(obj(armureDe(b)?.hash)?.fr)}, que tu n’as pas sur ce personnage ni au coffre.</span> ` : ''}Ordre du build « ${esc(b.titre)} ». Les nombres sont un point de départ de Catalyst.</p>` : ''}
+${nb || b ? `<div class="pied">${nb ? `<button type="button" class="lien" id="b-build">${b ? 'Changer de build' : `Partir d’un build (${nb})`}</button>` : ''}${b ? '<button type="button" class="lien gris" id="b-sans">Ne plus le suivre</button>' : ''}</div>` : ''}</section>
+<section class="bloc"><button type="button" class="gros" id="b-set"><span>${E.sets.length ? E.sets.map(s => `<b>${esc(s.set)}</b><small>${s.n} pièces</small>`).join('') : '<b>Set d’armure</b><small>Peu importe</small>'}</span><em>Changer</em></button></section>
+<details class="d-plus reg" id="reg"${memo.reg ? ' open' : ''}><summary>Réglages</summary><div><h3>Mods de stat</h3><div class="d-onglets" id="taille">${[[10, '+10'], [5, '+5'], [0, 'Aucun']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${E.taille === v}">${t}</button>`).join('')}</div><p class="info">+10 coûte 3 d’énergie, +5 en coûte 1.${b ? ' L’énergie des mods du build est mise de côté.' : ''}</p>
+<label class="case"><input type="checkbox" id="maitre"${E.maitre ? ' checked' : ''}><span>Compter mes pièces en masterwork<small>+5 dans les trois stats de base vides</small></span></label>
+<label class="case"><input type="checkbox" id="frag"${E.frag ? ' checked' : ''}><span>Compter les fragments<small>${b ? 'Ceux du build' : 'Ceux que tu portes'}</small></span></label></div></details>
 </div><div id="res" aria-live="polite"></div></div>`;
-  dessineMax();
+  classes(); dessineMax();
 }
 function dessineMax() {
+  /* Objectifs trop hauts : le maximum d'une stat n'a de sens qu'en gardant les autres, on le dit sous les curseurs */
+  const juste = !R?.resultats?.[0] || !Calcul.manque(R.resultats[0].s, E.cibles); let jaune = false;
   for (const n of document.querySelectorAll('.st')) {
-    const r = n.querySelector('input'), i = +r.dataset.st, v = E.cibles[i], m = maxima[i], o = n.querySelector('output'), x = n.querySelector('.max');
-    r.value = v; r.style.setProperty('--v', v / 2 + '%'); r.style.setProperty('--m', (m?.max ?? 200) / 2 + '%'); r.setAttribute('aria-valuetext', v ? String(v) : 'pas d’objectif'); o.textContent = v || 'libre'; o.className = v ? '' : 'non';
-    const juste = !R?.resultats?.[0] || !Calcul.manque(R.resultats[0].s, E.cibles); // objectifs trop hauts : le maximum n'a de sens qu'en disant que les autres sont gardés
-    x.textContent = m?.max == null || (!juste && !m.tient) ? '' : juste ? `max ${m.max}` : `${m.max} au plus si tu gardes tes autres objectifs`; x.className = 'max' + (m?.max != null && m.max < v ? ' court' : ''); x.title = m?.tient ? 'Le plus haut possible en gardant tes autres objectifs' : 'Le plus haut possible sans trop perdre sur tes autres objectifs';
+    const r = n.querySelector('input'), i = +r.dataset.st, v = E.cibles[i], m = maxima[i], o = n.querySelector('output'), x = n.querySelector('.max'), vu = m?.max != null && (juste || m.tient), court = vu && !juste;
+    r.value = v; r.style.setProperty('--v', v / 2 + '%'); r.style.setProperty('--m', (vu ? m.max : 200) / 2 + '%'); r.setAttribute('aria-valuetext', v ? String(v) : 'pas d’objectif'); o.textContent = v || '–'; o.className = v ? '' : 'non';
+    x.textContent = vu ? `max ${m.max}` : ''; x.className = 'max' + (court ? ' court' : ''); x.title = 'Le plus haut possible en gardant tes autres objectifs. Clique pour le viser.'; if (court) jaune = true;
   }
+  if ($('aide-max')) $('aide-max').hidden = !jaune;
 }
 
 /* ---- Dessin : résultat ---- */
@@ -136,27 +140,46 @@ function modsHtml(m) {
   return l.map(([h, t]) => `<span>${D2.icone(h, 32)}${esc(t)}</span>`).join('');
 }
 const setsDe = r => { const q = {}; for (const p of r.pieces) if (p.set) q[p.set] = (q[p.set] || 0) + 1; return Object.entries(q).filter(([, n]) => n >= 2).flatMap(([s, n]) => { const e = J.ensembles.find(x => x.name === s); return (e?.perks || []).filter(p => p.n <= n).map(p => ({s, ...p})); }); };
-const borneSt = x => Math.max(0, Math.min(200, x));
+const borneSt = x => Math.max(0, Math.min(200, x)), somme = l => l.reduce((a, b) => a + b, 0);
+/* Une ligne du tableau : cinq pièces, six stats, total, boutons. n = -1 pour l'armure portée */
+function ligne(n, items, st, act, detail) {
+  const ouv = ouvert === n, t = somme(st), porte = n < 0;
+  const ecart = (v, a) => { if (porte || a == null) return ''; const d = v - a; return `<em class="${d > 0 ? 'plus' : d < 0 ? 'moins' : ''}">${d > 0 ? '+' + d : d || '='}</em>`; };
+  return `<li class="lg${porte ? ' porte' : ''}${ouv ? ' ouv' : ''}"><div class="rg"><span class="im">${items.map(i => i ? `<span class="${i.exotic ? 'x' : ''}">${D2.icone(i.hash, 40, src(i))}</span>` : '<span class="rien"></span>').join('')}</span><span class="nb">${K.map((k, i) => `<span class="${E.cibles[i] && st[i] < E.cibles[i] && !porte ? 'bas' : E.cibles[i] ? 'vise' : ''}" title="${nomSt(i)}">${icoSt(i, 18)}<b>${st[i]}</b>${ecart(st[i], act?.[i])}</span>`).join('')}</span><span class="tt"><small>Total</small><b>${t}</b></span><span class="ag">${porte ? '<span class="info">Porté</span>' : `<button type="button" class="d-btn${n ? '' : ' go'}" data-eq="${n}">Équiper</button>`}<button type="button" class="d-btn" data-voir="${n}" aria-expanded="${ouv}">${ouv ? 'Fermer' : 'Voir'}</button></span></div>${ouv ? `<div class="dt">${detail()}</div>` : ''}</li>`;
+}
+const pieceHtml = (i, sous, mods) => `<li><span class="d-slot ${i.exotic ? 'exo' : ''}">${D2.icone(i.hash, 44, src(i))}</span><span><b class="${i.exotic ? 'exo' : ''}">${esc(i.name.fr)}</b><small>${sous}</small></span><span class="mods">${mods}</span></li>`;
+const setsHtml = sets => sets.length ? `<ul class="sets">${sets.map(s => `<li><b>${esc(s.name)}</b> <small>${esc(s.s)}, ${s.n} pièces. ${esc(s.d)}</small></li>`).join('')}</ul>` : '';
+const infos = (i, arch, vieux) => [i.gearTier ? 'T' + i.gearTier : '', arch || (vieux ? 'Ancienne armure' : ''), i.location === 'equipped' ? 'Équipé' : lieu(i)].filter(Boolean).map(esc).join(' · ');
+const portees = () => { const p = perso(); return SLOTS.map(s => compte.items.find(i => i.slot === s && i.location === 'equipped' && i.characterId === p.id)); };
+const statsPortees = () => { const a = perso().stats || {}; return HASH.every(h => a[h] != null) ? HASH.map(h => a[h]) : null; };
+function lignePortee() {
+  const l = portees(), st = statsPortees(); if (!st || !l.some(Boolean)) return '';
+  return ligne(-1, l, st, null, () => `<ul class="pcs">${l.filter(Boolean).map(i => pieceHtml(i, infos(i, i.plugs.find(p => p.kind === 'archetype')?.name.fr), i.plugs.filter(p => p.kind === 'mod').map(p => `<span>${D2.icone(p.hash, 24, p.icon?.replace('https://www.bungie.net', ''))}${esc(p.name.fr)}</span>`).join(''))).join('')}</ul>${setsHtml(setsDe({pieces: l.filter(i => i && !i.exotic)}))}`);
+}
+const entete = () => `<div class="rg tete" aria-hidden="true"><span>Pièces</span><span class="nb">${K.map((k, i) => `<span>${icoSt(i, 18)}${nomSt(i)}</span>`).join('')}</span><span class="tt">Total</span><span></span></div>`;
+function detailRes(r) {
+  const monter = r.pieces.filter(p => !p.fini && E.maitre).length, art = r.mods.some(x => x.art !== null);
+  return `<ul class="pcs">${r.pieces.map((p, n) => { const i = PIECES.get(p.id).i; return pieceHtml(i, infos(i, p.arch, !p.v3) + (!p.fini && E.maitre ? '<br><span class="jaune">À monter en masterwork</span>' : ''), modsHtml(r.mods[n])); }).join('')}</ul>${setsHtml(setsDe(r))}
+<div class="bas"><button type="button" class="d-btn" data-lo="${ouvert}">Garder dans mes loadouts</button><p class="info">${build() ? 'La doctrine, les armes et les autres mods viennent du build.' : 'Ta doctrine, tes armes et tes autres mods ne changent pas.'}${monter ? ` Les stats comptent ${monter} ${pl(monter, 'pièce')} pas encore en masterwork.` : ''}${art ? ' Le mod d’artifice se pose en jeu.' : ''}</p></div>`;
+}
 function dessineRes() { dessineRes_(); rappel(); }
 function dessineRes_() {
   const z = $('res'); if (!z) return;
-  if (!E.cibles.some(x => x)) { z.innerHTML = '<div class="avis"><h2>Quelles stats veux-tu ?</h2><p>Monte un ou plusieurs curseurs, ou pars d’un build. Le résultat apparaît ici et se met à jour tout de suite.</p></div>'; return; }
-  if (R?.erreur) { z.innerHTML = '<div class="avis"><h2>Le calcul n’a pas démarré</h2><p>Recharge la page. Si ça continue, dis-le-moi avec le nom de ton navigateur.</p></div>'; return; }
-  if (!R) { z.innerHTML = '<div class="barre-c"><i id="prog"></i></div><div class="avis"><h2>Calcul en cours…</h2></div>'; return; }
-  const r = R.resultats[vu];
-  if (!r) { z.innerHTML = `<div class="avis"><h2>Aucune combinaison possible</h2><p>${R.vides.length ? `Tu n’as aucune pièce utilisable pour : ${esc(R.vides.map(s => NOMS[s].toLowerCase()).join(', '))}.` : E.sets.length ? 'Tu n’as pas assez de pièces de ce set avec cet exotique. Choisis un autre set, ou laisse « Peu importe ».' : 'Change d’exotique pour essayer.'}</p></div>`; return; }
-  const m = Calcul.manque(r.s, E.cibles), act = perso().stats || {}, rates = K.map((k, i) => [i, E.cibles[i] - r.s[i]]).filter(([, d]) => d > 0), sets = setsDe(r), monter = r.pieces.filter(p => !p.fini && E.maitre).length, art = r.mods.some(x => x.art !== null);
-  const F = vu === 0 && R.farmer, fa = F && ARCH[F.archetype];
-  z.innerHTML = `<div class="barre-c"><i id="prog"></i></div><div class="verdict ${m ? 'pas' : 'ok'}"><h2>${m ? 'Le plus proche de tes objectifs' : 'Objectifs atteints'}</h2><span>${R.possibles.toLocaleString('fr-FR')} combinaisons possibles</span><p>${m ? `Il manque ${rates.map(([i, d]) => `${d} en ${nomSt(i)}`).join(', ')}.` : 'Les points qui restent vont d’abord dans les stats que tu as choisies.'}</p></div>
-<div class="res"><ul class="bars">${K.map((k, i) => { const v = borneSt(r.s[i]), t = E.cibles[i], d = act[HASH[i]] != null ? v - act[HASH[i]] : null; return `<li>${icoSt(i)}<span>${nomSt(i)}</span><span class="jauge"><i class="${v < t ? 'rate' : ''}" style="width:${v / 2}%"></i>${t ? `<u style="left:${t / 2}%"></u>` : ''}</span><b>${v}</b><em class="${d > 0 ? 'plus' : d < 0 ? 'moins' : ''}">${d ? (d > 0 ? '+' : '') + d : d === 0 ? '=' : ''}</em></li>`; }).join('')}</ul>
-<p class="leg"><u></u>Ton objectif. À droite, l’écart avec ce que tu portes maintenant.</p>
-<ul class="pcs">${r.pieces.map((p, n) => { const i = PIECES.get(p.id).i; return `<li><span class="d-slot ${i.exotic ? 'exo' : ''}">${D2.icone(i.hash, 54, src(i))}</span><span><b class="${i.exotic ? 'exo' : ''}">${esc(i.name.fr)}</b><small>${[i.gearTier ? 'T' + i.gearTier : '', p.arch || (p.v3 ? '' : 'Ancienne armure'), lieu(i)].filter(Boolean).map(esc).join(' · ')}</small>${!p.fini && E.maitre ? '<small class="faire">À monter en masterwork</small>' : ''}</span><span class="mods">${modsHtml(r.mods[n])}</span></li>`; }).join('')}</ul>
-${sets.length ? `<ul class="sets">${sets.map(s => `<li><b>${esc(s.name)}</b> <small>${esc(s.s)}, ${s.n} pièces. ${esc(s.d)}</small></li>`).join('')}</ul>` : ''}
-<div class="boutons"><button type="button" class="d-btn go" id="b-eq">Équiper en jeu</button><button type="button" class="d-btn" id="b-lo">Garder dans mes loadouts</button></div>
-<p class="note">${build() ? 'La doctrine, les armes et les autres mods viennent du build.' : 'Ta doctrine, tes armes et tes autres mods ne changent pas.'}${monter ? ` Les stats affichées comptent ${monter} ${pl(monter, 'pièce')} pas encore en masterwork.` : ''}${art ? ' Le mod d’artifice se pose en jeu.' : ''}</p></div>
-${F ? `<div class="ferme">${D2.icone(fa.hash, 56)}<div><h3>La pièce à farmer</h3><p>${NOMS[SLOTS[F.n]]} T5, archétype <b>${esc(fa.name)}</b> (${nomSt(fa.st[0])}, ${nomSt(fa.st[1])}), avec ${nomSt(F.troisieme)} en troisième stat${r.pieces[F.n].set && E.sets.some(s => s.set === r.pieces[F.n].set) ? `, du set ${esc(r.pieces[F.n].set)}` : ''}.</p><small>${F.manque ? `Il ne manquerait plus que ${F.manque} ${pl(F.manque, 'point')}, au lieu de ${m}.` : 'Tous tes objectifs seraient atteints.'} Le mod de Spectre « Armurier ${esc(fa.name.toLowerCase())} » donne environ une chance sur deux d’avoir cet archétype.</small></div></div>` : ''}
-${R.resultats.length > 1 ? `<section style="margin-top:36px"><h2>Autres combinaisons</h2><div class="autres">${R.resultats.slice(0, plusDe).map((x, n) => `<button type="button" class="autre" data-vu="${n}" aria-pressed="${n === vu}" aria-label="Combinaison ${n + 1}"><span class="nb">${K.map((k, i) => `<span class="${x.s[i] < E.cibles[i] ? 'bas' : ''}">${icoSt(i)}${borneSt(x.s[i])}</span>`).join('')}</span><span class="im">${x.pieces.map(p => { const i = PIECES.get(p.id).i; return D2.icone(i.hash, 36, src(i)); }).join('')}</span></button>`).join('')}</div>${R.resultats.length > plusDe ? '<button type="button" class="lien" id="b-plus">Voir plus</button>' : ''}</section>` : ''}
-<details class="d-plus" style="margin-top:24px"><summary>En savoir plus</summary><div><p>Catalyst compare toutes les combinaisons de tes armures, avec un seul exotique, un mod de stat par pièce et les mods d’ajustement des pièces T5. Quand tout ne rentre pas, la stat avec le plus gros objectif passe d’abord.</p><p>${R.frag.noms.length ? `Fragments comptés : ${esc(R.frag.noms.join(', '))}.` : 'Aucun fragment compté ne change tes stats.'} Les bonus temporaires, comme ceux d’un exotique ou d’un set, ne sont pas ajoutés aux stats.</p>${R.sans ? `<p>${R.sans} ${pl(R.sans, 'pièce')} sans stats lisibles chez Bungie : pas ${R.sans > 1 ? 'comptées' : 'comptée'}.</p>` : ''}<p>L’idée de farm ne compte pas le mod d’ajustement de la pièce, tiré au sort.</p><p>Règles vérifiées le 29 décembre 2026 : données officielles de Bungie et code de Destiny Item Manager. Effets des stats : shatteredvault.com et lightbearersaga.com.</p></div></details>`;
+  const cadre = (cl, titre, petit, corps) => `<div class="barre-c"><i id="prog"></i></div><h2 class="d-bar ${cl}">${titre}${petit ? `<small>${petit}</small>` : ''}</h2>${corps}`, table = l => `${entete()}<ul class="table">${l}</ul>`;
+  if (!E.cibles.some(x => x)) {
+    const l = buildsDe().slice(0, 12);
+    z.innerHTML = cadre('', 'Ce que tu portes', '', table(lignePortee()) + `<p class="info debut">Monte un curseur${l.length ? ', ou pars d’un build' : ''} : les meilleures combinaisons de tes armures apparaissent ici.</p>${l.length ? `<h2 class="d-bar">Partir d’un build${buildsDe().length > 12 ? '<button type="button" class="lien" id="b-build2">Tous les builds</button>' : ''}</h2><div class="bl deux-c">${l.map(boutonBuild).join('')}</div>` : ''}`).replace('class="d-bar "', 'class="d-bar"');
+    return;
+  }
+  if (R?.erreur) { z.innerHTML = cadre('pas', 'Le calcul n’a pas démarré', '', '<p>Recharge la page. Si ça continue, essaie avec un autre navigateur.</p>'); return; }
+  if (!R) { z.innerHTML = cadre('', 'Calcul en cours…', '', table(lignePortee())); return; }
+  const tete = R.resultats[0];
+  if (!tete) { z.innerHTML = cadre('pas', 'Aucune combinaison possible', '', `<p class="debut">${R.vides.length ? `Tu n’as aucune pièce utilisable pour : ${esc(R.vides.map(s => NOMS[s].toLowerCase()).join(', '))}.` : E.sets.length ? 'Pas assez de pièces de ce set avec cet exotique. Choisis un autre set, ou « Peu importe ».' : 'Change d’exotique pour essayer.'}</p>` + table(lignePortee())); return; }
+  const m = Calcul.manque(tete.s, E.cibles), act = statsPortees(), rates = K.map((k, i) => [i, E.cibles[i] - tete.s[i]]).filter(([, d]) => d > 0), F = R.farmer, fa = F && ARCH[F.archetype];
+  z.innerHTML = cadre(m ? 'pas' : 'ok', m ? `Au plus près : il manque ${rates.map(([i, d]) => `${d} en ${nomSt(i)}`).join(', ')}` : 'Objectifs atteints', `${R.possibles.toLocaleString('fr-FR')} combinaisons possibles`,
+    table(lignePortee() + R.resultats.slice(0, plusDe).map((r, n) => ligne(n, r.pieces.map(p => PIECES.get(p.id).i), r.s.map(borneSt), act, () => detailRes(r))).join('')) + (R.resultats.length > plusDe ? '<button type="button" class="lien" id="b-plus">Voir plus de combinaisons</button>' : '')
+    + (F ? `<h2 class="d-bar">La pièce à farmer</h2><div class="ferme">${D2.icone(fa.hash, 44)}<div><p>${NOMS[SLOTS[F.n]]} T5, archétype <b>${esc(fa.name)}</b> (${nomSt(fa.st[0])}, ${nomSt(fa.st[1])}), avec ${nomSt(F.troisieme)} en troisième stat${tete.pieces[F.n].set && E.sets.some(s => s.set === tete.pieces[F.n].set) ? `, du set ${esc(tete.pieces[F.n].set)}` : ''}.</p><p class="info">${F.manque ? `Il ne manquerait plus que ${F.manque} ${pl(F.manque, 'point')}, au lieu de ${m}.` : 'Tous tes objectifs seraient atteints.'} Le mod de Spectre « Armurier ${esc(fa.name.toLowerCase())} » donne environ une chance sur deux d’avoir cet archétype.</p></div></div>` : '')
+    + `<details class="d-plus" id="savoir"><summary>En savoir plus</summary><div><p>Catalyst compare toutes les combinaisons de tes armures, avec un seul exotique, un mod de stat par pièce et les mods d’ajustement des pièces T5. Quand tout ne rentre pas, la stat avec le plus gros objectif passe d’abord. Les points en trop vont d’abord dans les stats que tu as choisies. Sous chaque stat : l’écart avec ce que tu portes.</p><p>${R.frag.noms.length ? `Fragments comptés : ${esc(R.frag.noms.join(', '))}.` : 'Aucun fragment compté ne change tes stats.'} Les bonus temporaires, comme ceux d’un exotique ou d’un set, ne sont pas ajoutés aux stats.</p>${R.sans ? `<p>${R.sans} ${pl(R.sans, 'pièce')} sans stats lisibles chez Bungie : pas ${R.sans > 1 ? 'comptées' : 'comptée'}.</p>` : ''}<p>L’idée de farm ne compte pas le mod d’ajustement de la pièce, tiré au sort.</p><p>Règles vérifiées le 29 décembre 2026 : données officielles de Bungie et code de Destiny Item Manager. Effets des stats : shatteredvault.com et lightbearersaga.com.</p></div></details>`);
 }
 
 /* ---- Panneaux ---- */
@@ -185,8 +208,9 @@ function choixSet() {
 /* Builds de l'exotique choisi, sinon tous ceux de la classe */
 const armureDe = b => SLOTS.map(s => b.loadout.armor[s]).find(o => o && obj(o.hash)?.exo);
 const buildsDe = () => (B?.builds || []).filter(b => b.classType === classe && b.stats.length && (!(E.exo > 0) || armureDe(b)?.hash === E.exo || obj(armureDe(b)?.hash)?.en === obj(E.exo)?.en));
+const boutonBuild = b => { const a = armureDe(b); return `<button type="button" data-b="${esc(b.id)}">${a ? D2.icone(a.hash, 40) : `<i class="cl cl${classe}"></i>`}<span><b>${esc(b.titre)}</b><small>${esc(D2.ELEMENTS[b.element])} · ${esc(b.stats.map(([k]) => D2.STATS[k][0]).join(', puis '))}</small></span></button>`; };
 function choixBuild() {
-  const l = buildsDe(), p = D2.panneau(`<div class="bl">${l.map(b => `<button type="button" data-b="${esc(b.id)}"><b>${esc(b.titre)}</b><small>${esc(D2.ELEMENTS[b.element])} · ${esc(b.stats.map(([k]) => D2.STATS[k][0]).join(', puis '))}</small></button>`).join('')}</div>`, 'Partir d’un build');
+  const l = buildsDe(), p = D2.panneau(`<div class="bl">${l.map(boutonBuild).join('')}</div>`, 'Partir d’un build');
   p.onclick = e => { const b = e.target.closest('[data-b]'); if (!b) return; suivreBuild(l.find(x => x.id === b.dataset.b)); p.close(); dessineChoix(); dessineRes(); lancer(true); };
 }
 /* L'ordre des stats vient du build. Les nombres sont un point de départ : 200 si le texte du build le dit, sinon 150, 100 et 50 */
@@ -200,8 +224,8 @@ function suivreBuild(b) {
 }
 
 /* ---- Envoi vers Loadouts ---- */
-function envoyer(equiper) {
-  const r = R.resultats[vu], ref = h => ({hash: h, name: {fr: obj(h).fr, en: obj(h).en}}), b = build(), armor = {}, mods = {};
+function envoyer(n, equiper) {
+  const r = R.resultats[n], ref = h => ({hash: h, name: {fr: obj(h).fr, en: obj(h).en}}), b = build(), armor = {}, mods = {};
   r.pieces.forEach((p, n) => {
     const i = PIECES.get(p.id).i, m = r.mods[n], s = SLOTS[n]; armor[s] = {hash: i.hash, name: i.name, instanceId: i.instanceId}; mods[s] = [];
     if (m.gen) mods[s].push(ref(GEN[m.gen[0]][m.gen[1]])); const h = m.aj === 'eq' ? equilibre() : m.aj && [...AJ].find(([, a]) => a[0] === m.aj[0] && a[1] === m.aj[1])?.[0]; if (h) mods[s].push(ref(h));
@@ -218,36 +242,39 @@ $('corps').addEventListener('toggle', e => { if (e.target.id === 'reg') { memo.r
 $('corps').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.max) { const m = maxima[+b.dataset.max]; if (m?.max != null) { E.cibles[+b.dataset.max] = Math.floor(m.max / 5) * 5; dessineMax(); lancer(true); } }
-  else if (b.dataset.vu) { vu = +b.dataset.vu; dessineRes(); $('res').scrollIntoView({block: 'start', behavior: 'smooth'}); }
+  else if (b.dataset.voir) { const n = +b.dataset.voir; ouvert = ouvert === n ? null : n; dessineRes(); document.querySelector(`[data-voir="${n}"]`)?.focus({preventScroll: true}); }
+  else if (b.dataset.eq) envoyer(+b.dataset.eq, true);
+  else if (b.dataset.lo) envoyer(+b.dataset.lo, false);
+  else if (b.dataset.b) { suivreBuild(buildsDe().find(x => x.id === b.dataset.b)); dessineChoix(); dessineRes(); lancer(true); }
   else if (b.closest('#taille')) { E.taille = +b.dataset.v; for (const x of $('taille').children) x.setAttribute('aria-pressed', x === b); lancer(true); }
-  else ({'b-exo': choixExo, 'b-set': choixSet, 'b-build': choixBuild, 'b-eq': () => envoyer(true), 'b-lo': () => envoyer(false), 'b-plus': () => { plusDe += 12; dessineRes(); },
+  else ({'b-exo': choixExo, 'b-set': choixSet, 'b-build': choixBuild, 'b-build2': choixBuild, 'b-plus': () => { plusDe += 12; dessineRes(); },
     'b-sans': () => { E.build = null; dessineChoix(); dessineRes(); lancer(true); }, 'b-zero': () => { E.cibles = [0, 0, 0, 0, 0, 0]; E.build = null; R = null; dessineChoix(); dessineRes(); lancer(true); }})[b.id]?.();
 });
 
 /* Téléphone : le résultat est sous les réglages, une barre le rappelle et y mène */
 function rappel() {
-  const n = $('rappel'), z = $('res'), r = R?.resultats?.[vu]; n.hidden = !r || !z || !matchMedia('(max-width:1000px)').matches || z.getBoundingClientRect().top < innerHeight - 90; if (n.hidden) return;
+  const n = $('rappel'), z = $('res'), r = R?.resultats?.[0]; n.hidden = !r || !z || !matchMedia('(max-width:1000px)').matches || z.getBoundingClientRect().top < innerHeight - 90; if (n.hidden) return;
   const m = Calcul.manque(r.s, E.cibles); n.className = m ? 'pas' : 'ok'; n.innerHTML = `<b>${m ? `Il manque ${m} ${pl(m, 'point')}` : 'Objectifs atteints'}</b><span>Voir les pièces</span>`;
 }
 $('rappel').onclick = () => $('res').scrollIntoView({block: 'start', behavior: 'smooth'});
 addEventListener('scroll', rappel, {passive: true}); addEventListener('resize', rappel);
 function page() {
   if (!compte || !perso()) {
-    $('corps').innerHTML = `<div class="avis" style="margin-top:20px"><h2>${compte ? `Tu n’as pas de ${D2.CLASSES[classe]}` : 'Relie ton compte Bungie'}</h2><p>${compte ? 'Choisis une autre classe.' : 'L’optimiseur part de tes vraies armures, avec leurs stats exactes.'}</p>${compte ? '' : `<a class="d-btn go" href="${esc(D2.lien('compte') || '#')}">Relier mon compte</a>`}</div>`; return;
+    $('corps').innerHTML = `<div id="classes" class="seul"></div><div class="avis"><h2>${compte ? `Tu n’as pas de ${D2.CLASSES[classe]}` : 'Relie ton compte Bungie'}</h2><p>${compte ? 'Choisis une autre classe.' : 'L’optimiseur part de tes vraies armures, avec leurs stats exactes.'}</p>${compte ? '' : `<a class="d-btn go" href="${esc(D2.lien('compte') || '#')}">Relier mon compte</a>`}</div>`; classes(); return;
   }
   dessineChoix(); dessineRes(); lancer(true);
 }
 const signe = c => JSON.stringify(c.items.filter(i => SLOTS.includes(i.slot) || (i.slot === 'subclass' && i.location === 'equipped')).map(i => [i.instanceId, i.location, i.characterId, i.masterwork, i.slot === 'subclass' ? i.plugs.map(p => p.hash) : 0]));
 function lierAncre() { const m = location.hash.match(/^#build=(.+)$/); if (!m || !compte) return false; let id; try { id = decodeURIComponent(m[1]); } catch { return false; } const b = B?.builds.find(x => x.id === id); history.replaceState(null, '', location.pathname); if (!b || !compte.characters.some(p => p.classType === b.classType)) return false; suivreBuild(b); return true; }
-function classes() { D2.classes($('classes'), classe, c => { classe = c; E = etat(c); R = null; page(); }); }
+function classes() { if ($('classes')) D2.classes($('classes'), classe, c => { classe = c; E = etat(c); R = null; page(); }); }
 (async () => {
   const json = u => fetch(u, {cache: 'no-cache'}).then(r => r.ok ? r.json() : null).catch(() => null);
   const [j, c] = await Promise.all([json('../loadouts/data/jeu.json?v=59fbccb0'), C.lire().catch(() => null), D2.pret]); J = j; compte = c;
   if (!J) { $('corps').innerHTML = '<div class="avis"><h2>Les données du jeu n’ont pas pu être chargées</h2><p>Recharge la page dans un instant.</p></div>'; return; }
   preparer(); const m = lireLS('d2fm.classe'); classe = [0, 1, 2].includes(m) ? m : compte?.characters[0]?.classType ?? 0; E = etat(classe); empreinte = compte ? signe(compte) : '';
-  const veut = /^#build=/.test(location.hash); if (!veut) { classes(); page(); }
+  const veut = /^#build=/.test(location.hash); if (!veut) page();
   B = await json('../builds/builds.json?v=4cb0c48d'); if (veut) { lierAncre(); classes(); page(); } else if (compte && perso()) { const o = document.activeElement?.dataset?.st; dessineChoix(); dessineRes(); if (o) document.querySelector(`[data-st="${o}"]`)?.focus(); if (E.build) lancer(true); }
-  addEventListener('hashchange', () => { if (lierAncre()) { classes(); page(); } });
+  addEventListener('hashchange', () => { if (lierAncre()) page() });
   addEventListener('d2compte:maj', e => { const s = signe(e.detail.compte), avant = compte; compte = e.detail.compte; if (s === empreinte) return; empreinte = s; if (!avant || !perso()) page(); else lancer(true); });
 })();
 }

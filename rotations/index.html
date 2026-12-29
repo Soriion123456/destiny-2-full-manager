@@ -5,51 +5,54 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="../common/base.css?v=be132169">
 <style>
-main{padding-bottom:40px;min-height:60vh}
-.seg{display:flex;gap:32px;border-bottom:1px solid #ffffff26}.seg button{background:none;border:0;border-bottom:3px solid #0000;margin-bottom:-1px;padding:12px 0;font-size:20px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}.seg button:hover{color:var(--ink)}.seg button[aria-selected=true]{color:var(--ink);border-color:var(--act)}
-/* Jusqu'à quand */
-.fin{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:28px 0 0;font-size:18px}.fin b{font-weight:600}.fin span{color:var(--mut)}
-.src{margin:6px 0 0;color:var(--mut);font-size:15px}.src i{display:inline-block;width:9px;height:9px;margin-right:9px;border-radius:50%;background:var(--ok)}.src i.calc{background:none;border:2px solid var(--mut)}
-#vue>.d-section:first-of-type{margin-top:36px}
+body{--voy-x:200px}
+main{padding-top:12px;min-height:60vh}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Une seule ligne : onglets, puis quand ça change */
+.haut{display:flex;align-items:center;gap:6px 20px;margin-bottom:12px}.haut p{margin:0 0 0 auto;font-weight:600;text-align:right}.haut p span{margin-left:8px;color:var(--mut);font-weight:400}.d-onglets{flex-wrap:nowrap}.d-onglets button{white-space:nowrap}
+.grand{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}.cote{display:grid;gap:20px}.bloc+.bloc{margin-top:20px}.cote .bloc,.grand>.bloc{margin:0}
+.info{margin:-2px 0 10px;color:var(--mut);font-size:14px}
 /* Images : voile sombre pour que le texte se lise toujours */
-.vue{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 24px;overflow:hidden;background:#0a1116}
-.vue>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}.vue::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0a1116f2 8%,#0a1116b8 48%,#0a111626)}
-.vue .lab{font-size:15px;font-weight:600;color:#fff;text-shadow:0 1px 6px #000}.vue h3{font-size:25px;letter-spacing:-.01em;text-shadow:0 1px 10px #000}.vue p{margin:4px 0 0;font-size:16px;color:#e4ebee;text-shadow:0 1px 6px #000}.vue p.ext{color:var(--exo)}
-/* À la une */
-.une{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.une>article{display:grid;grid-template-rows:auto 1fr auto;background:var(--panel)}.une .vue{height:230px}
-.armes{list-style:none;margin:0;padding:10px 0}.arme{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:9px 24px;color:inherit;text-decoration:none;line-height:1.3}a.arme:hover{background:#ffffff14}
-.arme d-ico{border:2px solid var(--leg)}.arme.exo d-ico{border-color:var(--exo-fond)}.arme>span>b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}.arme.exo>span>b{color:var(--exo)}.arme small{display:block;margin-top:2px;color:var(--mut);font-size:15px}.arme .d-niv{min-width:98px}
-.tout{min-height:52px;border:0;border-top:1px solid var(--line);background:none;color:var(--act);font-weight:600;cursor:pointer}.tout:hover{background:#ffffff14;color:var(--ink)}
-.d-pan .armes{margin:0 -28px}.d-pan .arme{padding-inline:28px}.d-pan .ext{color:var(--exo)}
-/* Défis, distorsion */
-.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.duo>article{display:flex;flex-direction:column;background:var(--panel)}.duo .vue{height:190px}.duo .txt{flex:1;padding:18px 24px 20px}.duo .txt p{margin:0}.duo .tout{width:100%}
-.disto{display:grid;grid-template-columns:1.25fr 1fr;background:var(--panel)}.disto .vue{min-height:290px}.disto .vue h3{font-size:34px}.disto .suite{padding:20px 28px}.suite h3{margin:0 0 8px;color:var(--mut);font-size:16px;font-weight:600}.suite ol{list-style:none;margin:0;padding:0}.suite li{display:grid;grid-template-columns:84px 1fr;padding:6px 0;border-top:1px solid var(--line)}.suite li:first-child{border:0}.suite time{color:var(--mut);font-variant-numeric:tabular-nums}
-.sousvue{margin-top:12px;align-self:start;background:#0a1116a6;border-color:#ffffff80}
-/* Secteurs oubliés */
-.secteurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;margin:0;padding:0}.secteurs .vue{height:208px;padding:16px 20px}.secteurs h3{font-size:21px}
-.signes{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px}.signe{display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:0;border:0;background:none;font-size:15px;font-weight:600;cursor:help;text-shadow:0 1px 6px #000}.signe:hover{color:#fff;text-decoration:underline dotted 1.5px;text-underline-offset:4px}.signe img{width:20px;height:20px}.signe .el{width:21px;height:21px}
-.manque{color:var(--act)!important;font-weight:600}.eu{color:var(--mut)}
-.toi,.offres{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr))}.toi>li,.offres>li{background:var(--panel)}.toi .arme,.offres .arme{height:100%;align-items:start;padding:16px 18px}.offres{grid-template-columns:repeat(2,minmax(0,1fr))}.offres>li.top{box-shadow:inset 3px 0 var(--act)}.suite-o{margin-top:12px}
-.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px}.deux h3{color:var(--mut);font-size:16px;font-weight:600}.retours{list-style:none;margin:6px 0 0;padding:0}.retours li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}.retours li:first-child{border:0}.retours b{font-weight:600}.retours span{color:var(--mut);white-space:nowrap}.retours .la{color:var(--act)}
-/* Listes repliées */
-.rang{list-style:none;margin:0;padding:0}.rang li{display:grid;grid-template-columns:190px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-top:1px solid var(--line)}.rang li:first-child{border:0}.rang b{font-weight:600}.rang p{margin:0}.rang span{color:var(--mut)}
-#replis{margin-top:var(--espace)}.savoir h3{margin:26px 0 8px}.savoir h3:first-child{margin-top:4px}.savoir p,.savoir li{max-width:78ch}.savoir p{margin:0 0 10px}.savoir ul{margin:0;padding-left:20px}.savoir li{margin-bottom:8px}
-/* Xûr */
-.xur .vue{min-height:270px}.xur .vue>img{object-position:50% 12%}.vue>img[src*=pantheon]{object-position:50% 8%}.xur .vue h3{font-size:34px}.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}.trois>section{background:var(--panel);padding-bottom:10px}.trois h3{display:flex;align-items:center;gap:12px;padding:20px 22px 10px}.trois .cl{width:28px;height:28px}
-.exo-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;padding:12px 22px;color:inherit;text-decoration:none;line-height:1.3}a.exo-l:hover{background:#ffffff14}.exo-l d-ico{border:2px solid var(--exo-fond)}.exo-l>span>b{display:block;color:var(--exo);font-size:17px;font-weight:600;overflow-wrap:anywhere}.exo-l small{display:block;color:var(--mut);font-size:15px}.exo-l .d-niv{margin-top:6px}
-.msg{background:var(--panel);border-left:4px solid var(--act);padding:20px 24px;margin:0}.note{margin:16px 0 0;color:var(--mut);font-size:16px}
-footer{padding-top:56px;padding-bottom:80px;color:var(--mut);font-size:15px}
-@media(max-width:1000px){.toi,.offres{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:900px){.secteurs{grid-template-columns:repeat(2,minmax(0,1fr))}.trois{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.une,.duo,.disto{grid-template-columns:minmax(0,1fr)}.une .vue{height:190px}.duo .vue{height:160px}.disto .vue{min-height:220px}.vue{padding:16px 18px}.vue h3{font-size:23px}.arme{padding:9px 18px;gap:12px}.duo .txt{padding:16px 18px}.disto .suite{padding:16px 18px}
-.une>article>.armes>li:nth-child(n+3){display:none}.rang li{grid-template-columns:minmax(0,1fr)}.d-pan .armes{margin:0 -18px}.d-pan .arme{padding-inline:18px}.seg{gap:22px}.seg button{font-size:17.5px}}
-@media(max-width:560px){.deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}.secteurs{grid-template-columns:minmax(0,1fr);gap:10px}.secteurs .vue{height:152px}.fin{font-size:17px}}
-@media(max-width:360px){.seg{gap:14px}.seg button{font-size:16px}}
+.vue{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:flex-end;height:120px;padding:10px 14px;overflow:hidden;background:#0a1116;line-height:1.3}
+.vue>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}.vue::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0a1116f2 8%,#0a1116a6 55%,#0a111626)}
+.vue .lab{font-size:14px;font-weight:600;color:var(--act);text-shadow:0 1px 4px #000}.vue h3{font-size:17px;line-height:1.25;text-shadow:0 1px 6px #000}.vue p{margin:2px 0 0;font-size:14px;color:#e4ebee;text-shadow:0 1px 4px #000}.vue p.ext{color:var(--exo)}.vue>img[src*=pantheon]{object-position:50% 8%}
+/* Une arme : icône, nom, type, note */
+.armes{list-style:none;margin:0;padding:0}.armes>li,.toi>li,.offres>li,.exos>li{background:var(--panel)}.armes>li+li,.toi>li+li{margin-top:2px}
+.arme{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 12px;align-items:center;height:100%;padding:6px 12px 6px 6px;color:inherit;text-decoration:none;line-height:1.35}a.arme:hover{background:var(--panel2)}
+.arme d-ico{border:2px solid var(--leg)}.arme.exo d-ico{border-color:var(--exo-fond)}.arme b{font-weight:600}.arme>span:not(.d-niv)>b{display:block;overflow-wrap:anywhere}.arme.exo>span:not(.d-niv)>b{color:var(--exo)}.arme small{display:block;color:var(--mut);font-size:14px}.arme>.d-niv{min-width:78px}
+.manque{color:var(--act)!important;font-weight:600}
+/* À la une : quatre colonnes, la note passe à côté du type quand c'est étroit */
+.une{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}.une>article{container-type:inline-size}.une .vue{margin-bottom:2px}
+@container (max-width:339px){.arme{column-gap:10px;padding-right:10px}.arme>span:not(.d-niv){display:contents}.arme>d-ico{grid-row:1/span 3;align-self:start}.arme>span:not(.d-niv)>b{grid-column:2/-1;hyphens:auto}.arme>span:not(.d-niv)>small{grid-column:2/-1}.arme>span:not(.d-niv)>small.ty{grid-column:2}.arme>.d-niv{grid-column:3;grid-row:2;min-width:0;text-align:right}.arme>.d-niv .b{display:none}}
+.tout{width:100%;min-height:44px;margin-top:2px;border:0;background:var(--panel);color:var(--act);font-weight:600;cursor:pointer}.tout:hover{background:var(--panel2);color:var(--ink)}.une .tout{display:none}
+.defi+.defi{margin-top:10px}.defi .vue{height:96px}.defi .txt{margin:0;padding:8px 14px;background:var(--panel);color:var(--mut);font-size:14px}.defi .armes{margin-top:2px}
+.d-pan .armes{margin:0 -20px}.d-pan .arme{padding-inline:20px}.d-pan .ext{color:var(--exo)}
+/* Aujourd'hui */
+.secteurs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;list-style:none;margin:0;padding:0}.secteurs .vue{height:150px}
+.signes{display:flex;flex-wrap:wrap;gap:0 14px;margin-top:2px}.signe{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0;border:0;background:none;font-size:14px;font-weight:600;cursor:help;text-shadow:0 1px 4px #000}.signe:hover{text-decoration:underline dotted 1.5px;text-underline-offset:4px}.signe img,.signe .el{width:19px;height:19px}
+.disto .vue{height:150px}.suite{list-style:none;margin:2px 0 0;padding:0}.suite li{display:grid;grid-template-columns:62px 1fr;padding:7px 14px;background:var(--panel)}.suite li+li{margin-top:2px}.suite time{color:var(--mut);font-variant-numeric:tabular-nums}
+/* Marchands */
+.xur-in{display:grid;grid-template-columns:300px minmax(0,1fr);gap:10px 20px}.xur .vue{height:auto;min-height:130px}.xur .vue>img{object-position:50% 12%}.xur-in>.msg{align-self:start}.xur .vue h3{font-size:20px}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 20px;align-items:start}.trois h3{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}.trois .cl{width:20px;height:20px}.exos{list-style:none;margin:0;padding:0}.exos>li+li{margin-top:2px}
+.offres{list-style:none;margin:0;padding:0;display:grid;gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}.offres .arme{align-items:start}.offres>li.top{box-shadow:inset 3px 0 var(--act)}.offres>li.top .arme{padding-left:10px}.suite-o{margin-top:4px}
+.msg{margin:0;padding:12px 16px;background:var(--panel);border-left:3px solid var(--act)}.err{color:var(--bad)}
+/* Sous la page */
+#replis{margin-top:20px}.src{margin:14px 0 0;color:var(--mut);font-size:14px}.note{margin:10px 0 0;color:var(--mut);font-size:14px}
+.rang{width:100%;border-collapse:collapse;text-align:left;line-height:1.4}.rang th{padding:4px 14px 6px 0;color:var(--mut);font-size:14px;font-weight:600}.rang td{padding:8px 14px 8px 0;border-top:1px solid var(--line);vertical-align:top}.rang td:first-child{white-space:nowrap;font-weight:600}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}.deux h3{color:var(--mut);font-size:14px;font-weight:600}.retours{list-style:none;margin:4px 0 0;padding:0}.retours li{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-top:1px solid var(--line)}.retours li:first-child{border:0}.retours b{font-weight:600}.retours span{color:var(--mut);white-space:nowrap}.retours .la{color:var(--act)}
+.savoir h3{margin:16px 0 4px;font-size:15px}.savoir h3:first-child{margin-top:4px}.savoir p,.savoir li{max-width:100ch}.savoir p{margin:0 0 6px}.savoir ul{margin:0;padding-left:20px}.savoir li{margin-bottom:4px}
+footer{padding-block:28px 40px;color:var(--mut);font-size:14px}
+@media(max-width:1500px){.grand{grid-template-columns:minmax(0,1fr) 320px;gap:16px}.une{gap:8px}}
+@media(min-width:1181px){.secteurs .vue{height:172px}}
+@media(max-width:1180px){.xur-in{grid-template-columns:minmax(0,1fr)}.grand{grid-template-columns:minmax(0,1fr)}.une{grid-template-columns:repeat(2,minmax(0,1fr))}.cote{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}}
+@media(max-width:760px){.haut{flex-wrap:wrap}.haut p{width:100%;margin:0;text-align:left}.d-onglets{width:100%}.d-onglets button{flex:1 1 auto;justify-content:center;padding-inline:8px}
+.une{grid-template-columns:minmax(0,1fr);gap:14px}.une .armes>li:nth-child(n+4){display:none}.une .tout{display:block}.trois{grid-template-columns:minmax(0,1fr)}.secteurs{grid-template-columns:minmax(0,1fr);gap:4px}.secteurs .vue{height:124px}.signe{min-height:44px}.disto{order:-1}
+.d-pan .armes{margin:0 -14px}.d-pan .arme{padding-inline:14px}.deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}.cote{display:contents}.grand{gap:18px}.cote .bloc.toi-b,.disto{order:-1}.suite li:nth-child(n+5),.secteurs-b .d-bar small{display:none}
+.rang thead{display:none}.rang tr{display:block;padding:8px 0;border-top:1px solid var(--line)}.rang tr:first-child{border:0}.rang td{display:block;padding:1px 0;border:0}.rang td[data-t]::before{content:attr(data-t) " : ";color:var(--mut)}}
+@media(max-width:360px){.d-onglets button{font-size:14px;padding-inline:4px}}
 </style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=b84e6c03"></script>
-<header class="d-tete large"><h1>On farme quoi en ce moment ?</h1><p>Ce qui tourne dans le jeu, le meilleur loot à y prendre, et quand ça change.</p></header>
-<main class="large">
-<div class="seg" role="tablist" aria-label="Rotations" id="onglets"></div>
-<div id="vue" role="tabpanel" tabindex="-1"><p class="fin">Chargement…</p></div>
+<main class="large"><h1 class="cache">Rotations</h1>
+<div class="haut"><div class="d-onglets" role="tablist" aria-label="Rotations" id="onglets"></div><p id="fin"></p></div>
+<div id="vue" role="tabpanel" tabindex="-1"><p>Chargement…</p></div>
 <div id="replis"></div>
 </main>
 <footer class="large"><p data-credits></p></footer>
@@ -76,19 +79,19 @@ const memeJour=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
 const quand=t=>memeJour(t,now())?`aujourd’hui à ${heure(t)}`:memeJour(t,now()+J)?`demain à ${heure(t)}`:`${jour(t)} à ${heure(t)}`;
 const jusque=t=>memeJour(t,now())?`jusqu’à ${heure(t)}`:memeJour(t,now()+J)?`jusqu’à demain, ${heure(t)}`:`jusqu’au ${jour(t)} à ${heure(t)}`;
 const duree=ms=>{const m=Math.max(0,Math.ceil(ms/60000)),j=Math.floor(m/1440),h=Math.floor(m/60)%24,r=m%60;return j>1?`encore ${Math.round(m/1440)} jours`:j?`encore 1 jour${h?` et ${h} h`:''}`:h?`encore ${h} h${r?' '+String(r).padStart(2,'0'):''}`:m>1?`encore ${m} min`:'moins d’une minute'};
-const fin=t=>`<p class="fin"><b>J${jusque(t).slice(1)}</b><span data-fin="${t}">${duree(t-now())}</span></p>`;
+const reste=t=>`<span data-fin="${t}">${duree(t-now())}</span>`;
 const verifie=()=>court(Date.parse(D.verifieLe+'T12:00:00Z'))+' '+D.verifieLe.slice(0,4);
 
 /* ---- Morceaux ---- */
 const img=n=>`<img src="img/${n}.webp" alt="" loading="lazy" decoding="async">`;
 const voulue=h=>{const v=D.armes[h]?.v||[+h];return D2Cherche.lire().some(e=>v.includes(+e.h))},etoile=h=>voulue(h)?'<small class="manque">Tu la cherches</small>':'';
-const maMarque=m=>!m?'':!m.a?`<small class="manque">${m.exo?'Pas débloquée':'Tu ne l’as pas'}</small>`:`<small class="eu">${m.exo?'Débloquée':m.niveau?'Ton meilleur roll : '+D2.NIVEAUX[m.niveau]:'Tu l’as'}</small>`;
-const ligne=(h,plus='')=>{const a=D.armes[h],u=D2.lien('rolls'),c=`${D2.icone(h,52)}<span><b>${esc(a.nom)}</b>${plus||`<small>${D2.element(a.element)} ${esc(a.type)}</small>${etoile(h)||maMarque(L?.moi(h))}`}</span>${D2.niveau(a.niveau,{petit:true})}`;
+const maMarque=m=>!m?'':!m.a?`<small class="manque">${m.exo?'Pas débloquée':'Tu ne l’as pas'}</small>`:`<small class="eu">${m.exo?'Débloquée':m.niveau?'Ton roll : '+D2.NIVEAUX[m.niveau]:'Tu l’as'}</small>`;
+const ligne=(h,plus='')=>{const a=D.armes[h],u=D2.lien('rolls'),c=`${D2.icone(h,44)}<span><b>${esc(a.nom)}</b>${plus||`<small class="ty">${D2.element(a.element)} ${esc(a.type)}</small>${etoile(h)||maMarque(L?.moi(h))}`}</span>${D2.niveau(a.niveau,{petit:true})}`;
  return `<li>${u?`<a class="arme${a.exo?' exo':''}" href="${esc(u)}#w=${h}">${c}</a>`:`<span class="arme${a.exo?' exo':''}">${c}</span>`}</li>`};
 const armes=l=>`<ul class="armes">${l.map(h=>ligne(h)).join('')}</ul>`;
 const BUTINS=[];const bouton=(titre,intro,groupes,texte,cls='tout')=>`<button type="button" class="${cls}" data-butin="${BUTINS.push({titre,intro,groupes})-1}">${texte}</button>`;
 const ext=l=>l.length?`<p class="ext">${esc(l.join(' et '))}</p>`:'<p>Gratuit pour tous</p>';
-const carte=(x,genre)=>`<article><div class="vue">${img(x.img)}<span class="lab">${genre}</span><h3>${esc(x.nom)}</h3>${ext(x.ext)}</div>${armes(x.armes.slice(0,3))}${bouton(x.nom,x.ext.length?`<p class="ext">${esc(x.ext.join(' et '))}</p>`:'',[['',x.armes]],`Voir ses ${x.armes.length} armes`)}</article>`;
+const carte=(x,genre)=>`<article><div class="vue">${img(x.img)}<span class="lab">${genre}</span><h3>${esc(x.nom)}</h3>${ext(x.ext)}</div>${armes(x.armes)}${bouton(x.nom,x.ext.length?`<p class="ext">${esc(x.ext.join(' et '))}</p>`:'',[['',x.armes]],`Voir ses ${x.armes.length} armes`)}</article>`;
 const CHAMP={bloqueur:['Bloqueur','Brise-bouclier','Barrier'],surcharge:['Surchargé','Perturbation','Overload'],implacable:['Implacable','Chancellement','Unstoppable']};
 const signe=(c,nom,type,texte,en)=>`<button type="button" class="signe" data-bulle data-nom="${esc(nom)}" data-type="${esc(type)}" data-texte="${esc(texte)}" data-en="${esc(en||'')}">${c}</button>`;
 const secteur=s=>`<li class="vue">${img(s.img)}<span class="lab">${esc(s.dest)}</span><h3>${esc(s.nom)}</h3><div class="signes">${s.champ.map(c=>signe(`<img src="img/champion-${c}.webp" alt="">${CHAMP[c][0]}`,'Champion '+CHAMP[c][0].toLowerCase(),'À arrêter avec '+CHAMP[c][1],'Prends une arme ou un effet qui donne '+CHAMP[c][1]+'.',CHAMP[c][2])).join('')}${s.bouc.length?signe(s.bouc.map(D2.element).join(''),s.bouc.length>1?'Boucliers':'Bouclier',s.bouc.map(b=>D2.ELEMENTS[b]).join(' et '),'Une arme du même élément casse le bouclier bien plus vite.'):''}</div></li>`;
@@ -104,7 +107,7 @@ async function lire(){luA=Date.now();const lu=async c=>D2Compte.lirePublic(c);
 
 /* ---- Pour toi : les bonnes armes du moment qui manquent au compte ---- */
 function pourToi(lieux){const l=lieux.flatMap(x=>x.armes.map(h=>({h,x,a:D.armes[h],m:L?.moi(h),v:voulue(h)}))); if(!L&&!l.some(o=>o.v))return '';const g=l.filter(o=>o.v||o.m&&o.a.niveau>=3&&(!o.m.a||(!o.m.exo&&o.m.niveau>0&&o.m.niveau<3))).sort((a,b)=>b.v-a.v||b.a.niveau-a.a.niveau||(a.m?.a||0)-(b.m?.a||0));
- return `<section class="d-section"><h2>Pour toi</h2><p>${g.length?(L?(g[0].v?'Ce que tu cherches, puis les meilleures armes à la une qu’il te manque.':'Les meilleures armes à la une que tu n’as pas, ou sans bon roll.'):'Les armes que tu cherches, à la une cette semaine.'):'Tu as déjà un roll de toutes les bonnes armes à la une cette semaine.'}</p>${g.length?`<ul class="toi">${g.slice(0,3).map(o=>ligne(o.h,`<small>${esc(o.x.nom)}</small>${etoile(o.h)||maMarque(o.m)}`)).join('')}</ul>`:''}</section>`}
+ return `<section class="bloc toi-b"><h2 class="d-bar">Pour toi</h2><p class="info">${g.length?(L?(g[0].v?'Ce que tu cherches, puis ce qu’il te manque.':'Armes à la une que tu n’as pas, ou sans bon roll.'):'Tu les cherches, et elles sont à la une.'):'Tu as déjà un roll de toutes les bonnes armes à la une.'}</p>${g.length?`<ul class="armes">${g.slice(0,4).map(o=>ligne(o.h,`<small>${esc(o.x.nom)}</small>${etoile(o.h)||maMarque(o.m)}`)).join('')}</ul>`:''}</section>`}
 
 /* ---- Compte relié ---- */
 let outils=null;const J1=f=>f.then(r=>{if(!r.ok)throw 0;return r.json()});
@@ -118,69 +121,70 @@ async function lireM(){if(enM)return;await D2Compte.pret;if(!D2Compte.statut().c
 
 /* ---- Cette semaine ---- */
 function vueSemaine(){const s=semaine(),d=direct(),sur=!d||d.accord,raids=d?d.raids:s.raids;
- const src=d?`<p class="src"><i></i>Raids confirmés en direct par Bungie.${sur?` Le reste est calculé, vérifié le ${verifie()}.`:''}</p>`:`<p class="src"><i class="calc"></i>Calculé d’après l’ordre du jeu, vérifié le ${verifie()}.</p>`;
- return fin(s.fin)+src+pourToi([...raids,...(sur?s.donjons:[])])+`<section class="d-section"><h2>À la une</h2><p>Farmables à volonté. Les raids donnent des armes de Souvenance ou de l’armure T5, les donjons des armes et de l’armure T5.</p>
- <div class="une">${raids.map(x=>carte(x,'Raid')).join('')}${sur?s.donjons.map(x=>carte(x,'Donjon')).join(''):''}</div>${sur?'':'<p class="note">L’ordre habituel a changé cette semaine. Pour les donjons, l’alerte Grand-maître et le Panthéon, regarde dans le jeu.</p>'}</section>`+(sur?`
- <section class="d-section"><h2>Les défis de la semaine</h2><p>Plus durs, avec des récompenses à part.</p><div class="duo">
- <article><div class="vue">${img(s.alerte.img)}<span class="lab">Alerte Grand-maître</span><h3>${esc(s.alerte.nom)}</h3></div><div class="txt"><p>Finis-la avec un rang B ou mieux pour avoir une arme T5 spéciale, avec un perk d’origine en plus.</p></div></article>
- <article><div class="vue">${img('pantheon-reprise')}<span class="lab">Panthéon</span><h3>${esc(s.reprise.nom)} et ${esc(s.rappel.nom)}</h3></div><div class="txt"><p>Deux boss de raid à affronter en équipe, sans refaire le raid entier.</p></div>${bouton('Le Panthéon','',[['',D.pantheonArmes]],`Voir ses ${D.pantheonArmes.length} armes`)}</article></div></section>`:'')}
-function replisSemaine(){const d=direct();if(d&&!d.accord)return '';const n=R.numero(D,now()),l=[1,2,3,4,5,6].map(i=>R.semaine(D,n+i));
- return `<details class="d-plus"><summary>Les semaines suivantes <small>pour prévoir ton farm</small></summary><div><ul class="rang">${l.map(s=>`<li><b>${jour(s.debut)}</b><div><p>${s.raids.map(x=>esc(x.nom)).join(', ')}</p><p>${s.donjons.map(x=>esc(x.nom)).join(', ')}</p><p><span>Alerte GM : ${esc(s.alerte.nom)}</span></p></div></li>`).join('')}</ul><p class="note">Calculé d’après l’ordre actuel. Une mise à jour du jeu peut le changer.</p></div></details>${retours(n)}`}
+ return `<div class="grand"><section class="bloc"><h2 class="d-bar">À la une<small>Farmables à volonté</small></h2>${sur?'':'<p class="msg" style="margin-bottom:10px">L’ordre habituel a changé cette semaine. Pour les donjons, l’alerte Grand-maître et le Panthéon, regarde dans le jeu.</p>'}<div class="une">${raids.map(x=>carte(x,'Raid')).join('')}${sur?s.donjons.map(x=>carte(x,'Donjon')).join(''):''}</div></section>
+ <div class="cote">${pourToi([...raids,...(sur?s.donjons:[])])}${sur?`<section class="bloc"><h2 class="d-bar">Les défis de la semaine</h2>
+ <article class="defi"><div class="vue">${img(s.alerte.img)}<span class="lab">Alerte Grand-maître</span><h3>${esc(s.alerte.nom)}</h3></div><p class="txt">Rang B ou mieux : une arme T5 spéciale, avec un perk d’origine en plus.</p></article>
+ <article class="defi"><div class="vue">${img('pantheon-reprise')}<span class="lab">Panthéon</span><h3>${esc(s.reprise.nom)} et ${esc(s.rappel.nom)}</h3></div>${bouton('Le Panthéon','<p>Deux boss de raid à affronter en équipe, sans refaire le raid entier.</p>',[['',D.pantheonArmes]],`Voir ses ${D.pantheonArmes.length} armes`)}</article></section>`:''}</div></div>`}
+const source=()=>{const d=direct();return `<p class="src">${{semaine:d?`Raids confirmés en direct par Bungie.${d.accord?` Le reste est calculé, vérifié le ${verifie()}.`:''}`:`Calculé d’après l’ordre du jeu, vérifié le ${verifie()}.`,jour:`Calculé d’après l’ordre du jeu, vérifié le ${verifie()}.`,marchands:R.xur(D,now()).la&&etatX==='ok'||MAR?'Lu en direct chez Bungie. Les stats de chaque pièce se voient dans le jeu.':''}[ici]}</p>`};
+const large=()=>matchMedia('(min-width:761px)').matches?' open':'';
+function replisSemaine(){const d=direct();if(d&&!d.accord)return '';const n=R.numero(D,now()),l=[1,2,3,4,5,6].map(i=>R.semaine(D,n+i)),noms=x=>x.map(y=>esc(y.nom)).join(', ');
+ return `<details class="d-plus"${large()}><summary>Les semaines suivantes <small>calculé d’après l’ordre actuel, une mise à jour du jeu peut le changer</small></summary><div><table class="rang"><thead><tr><th>Dès le</th><th>Raids</th><th>Donjons</th><th>Alerte Grand-maître</th></tr></thead><tbody>${l.map(s=>`<tr><td>${jour(s.debut)}</td><td data-t="Raids">${noms(s.raids)}</td><td data-t="Donjons">${noms(s.donjons)}</td><td data-t="Alerte GM">${esc(s.alerte.nom)}</td></tr>`).join('')}</tbody></table></div></details>${retours(n)}`}
 /* Prochain passage de chaque raid et donjon */
 function retours(n){const bloc=(t,cle)=>`<h3>${t}</h3><ul class="retours">${D[cle].map(x=>{let i=0;while(!R.semaine(D,n+i)[cle].includes(x))i++;return {x,i}}).sort((a,b)=>a.i-b.i).map(({x,i})=>`<li><b>${esc(x.nom)}</b><span${i?'':' class="la"'}>${i?court(R.semaine(D,n+i).debut):'Cette semaine'}</span></li>`).join('')}</ul>`;
  return `<details class="d-plus"><summary>Quand revient ton raid <small>ou ton donjon</small></summary><div class="deux"><div>${bloc('Raids','raids')}</div><div>${bloc('Donjons','donjons')}</div></div></details>`}
 
 /* ---- Aujourd'hui ---- */
-function vueJour(){const j=R.jour(D,now()),[x,...suite]=R.heures(D,now(),6);
- return `<section class="d-section"><h2>Distorsion en cours</h2><p>Chaque heure, une destination est touchée : ses événements publics donnent du loot un palier au-dessus.</p>
- <div class="disto"><div class="vue">${img(x.img)}<span class="lab">Jusqu’à ${heure(x.fin)}, <span data-fin="${x.fin}">${duree(x.fin-now())}</span></span><h3>${esc(x.nom)}</h3>${bouton('Distorsion : '+x.nom,'',[['Dans toutes les distorsions',D.distoArmes],['Sur cette destination',x.armes]].filter(g=>g[1].length),'Voir les armes','d-btn sousvue')}</div>
- <div class="suite"><h3>Ensuite</h3><ol>${suite.slice(0,6).map(h=>`<li><time datetime="${new Date(h.debut).toISOString()}">${heure(h.debut)}</time>${esc(h.nom)}</li>`).join('')}</ol></div></div></section>
- <section class="d-section"><h2>Secteurs oubliés du jour</h2><p>En solo, en Expert ou en Maître, ils peuvent donner un engramme exotique. La chance est meilleure en Maître.</p>${fin(j.fin)}<p class="src">Sur chaque carte : les champions à arrêter, puis l’élément des boucliers.</p>
- <ul class="secteurs" style="margin-top:20px">${j.secteurs.map(secteur).join('')}</ul></section>`}
+function vueJour(){const j=R.jour(D,now()),[x,...suite]=R.heures(D,now(),8);
+ return `<div class="grand"><section class="bloc secteurs-b"><h2 class="d-bar">Secteurs oubliés du jour<small>Champions, puis boucliers</small></h2><p class="info">En solo, en Expert ou en Maître : un engramme exotique possible, avec plus de chances en Maître.</p>
+ <ul class="secteurs">${j.secteurs.map(secteur).join('')}</ul></section>
+ <section class="bloc disto"><h2 class="d-bar">Distorsion<small>Change chaque heure</small></h2><p class="info">Ses événements publics donnent du loot un palier au-dessus.</p><div class="vue">${img(x.img)}<span class="lab">Jusqu’à ${heure(x.fin)}, ${reste(x.fin)}</span><h3>${esc(x.nom)}</h3></div>${bouton('Distorsion : '+x.nom,'',[['Dans toutes les distorsions',D.distoArmes],['Sur cette destination',x.armes]].filter(g=>g[1].length),'Voir les armes')}
+ <ol class="suite">${suite.map(h=>`<li><time datetime="${new Date(h.debut).toISOString()}">${heure(h.debut)}</time>${esc(h.nom)}</li>`).join('')}</ol></section></div>`}
 function replisJour(){const j=R.jour(D,now()),l=[1,2,3].map(i=>R.jour(D,j.debut+i*J+H));
- return `<details class="d-plus"><summary>Les jours suivants <small>secteurs oubliés</small></summary><div><ul class="rang">${l.map(x=>`<li><b>${jour(x.debut)}</b><p>${x.secteurs.map(s=>esc(s.nom)).join(', ')}</p></li>`).join('')}</ul><p class="note">Chaque journée commence à ${heure(j.debut)}.</p></div></details>`}
+ return `<details class="d-plus"${large()}><summary>Les jours suivants <small>secteurs oubliés, chaque jour dès ${heure(j.debut)}</small></summary><div><table class="rang"><tbody>${l.map(x=>`<tr><td>${jour(x.debut)}</td><td>${x.secteurs.map(s=>esc(s.nom)).join(', ')}</td></tr>`).join('')}</tbody></table></div></details>`}
 
 /* ---- Xûr ---- */
 /* ---- Marchands lus avec le compte ---- */
 const offre=o=>{const w=o.w,h=o.hash,u=D2.lien('rolls'),pk=o.roll?['t1','t2'].map(k=>o.roll.choix[k]&&L.perks[o.roll.choix[k].h]).filter(Boolean).map(p=>p.name.fr||p.name.en).join(' + '):'';
  const m=o.moi,av=o.roll&&m&&m.a&&m.niveau?(o.roll.niveau>m.niveau?'<small class="manque">Mieux que le tien</small>':o.roll.niveau===m.niveau?'<small class="eu">Tu as aussi bien</small>':'<small class="eu">Tu as mieux</small>'):maMarque(m);
- const c=`${D2.icone(w.hashes.includes(+h)&&D2.connait(h)?h:w.hashes[0],56)}<span><b>${esc(w.name.fr||w.name.en)}</b><small>${pk?esc(pk):D2.element(w.element)+' '+esc(w.type)}</small>${av}${o.prix.length?`<small>${o.prix.map(p=>esc(`${p[0].toLocaleString('fr-FR')} ${p[1]}`)).join(', ')}</small>`:''}${o.refus.length?`<small>${esc(o.refus[0])}</small>`:''}</span>${o.roll?D2.niveau(o.roll.niveau,{petit:true,sous:'ce roll'}):D2.niveau(o.forme,{petit:true,sous:'l’arme'})}`;
+ const c=`${D2.icone(w.hashes.includes(+h)&&D2.connait(h)?h:w.hashes[0],48)}<span><b>${esc(w.name.fr||w.name.en)}</b><small>${pk?esc(pk):D2.element(w.element)+' '+esc(w.type)}</small>${av}${o.prix.length?`<small>${o.prix.map(p=>esc(`${p[0].toLocaleString('fr-FR')} ${p[1]}`)).join(', ')}</small>`:''}${o.refus.length?`<small>${esc(o.refus[0])}</small>`:''}</span>${o.roll?D2.niveau(o.roll.niveau,{petit:true,sous:'ce roll'}):D2.niveau(o.forme,{petit:true,sous:'l’arme'})}`;
  return `<li class="${o.interet===2?'top':''}"><a class="arme${o.exo?' exo':''}" href="${esc(u)}#w=${h}">${c}</a></li>`};
-const liste=(l,t)=>{const a=l.slice(0,6),b=l.slice(6);return `<ul class="offres">${a.map(offre).join('')}</ul>${b.length?`<details class="d-plus suite-o"><summary>${t(b.length)}</summary><div><ul class="offres">${b.map(offre).join('')}</ul></div></details>`:''}`};
+const liste=(l,t)=>{const a=l.slice(0,8),b=l.slice(8);return `<ul class="offres">${a.map(offre).join('')}</ul>${b.length?`<details class="d-plus suite-o"><summary>${t(b.length)}</summary><div><ul class="offres">${b.map(offre).join('')}</ul></div></details>`:''}`};
 const autres=n=>n>1?`Voir les ${n} autres armes`:'Voir l’autre arme';
 function vueCompte(xurLa){
- if(!D2Compte.statut().connecte&&etatM!=='expire'){const u=D2.lien('compte');return u?`<section class="d-section"><h2>Leurs armes</h2><p class="msg">${CPT?'Reconnecte ton':'Relie ton'} compte Bungie pour voir les armes en vente, la note de chaque roll et ce qu’il te manque. <a href="${esc(u)}">${CPT?'Me reconnecter':'Relier mon compte'}</a></p></section>`:''}
- if(etatM==='attente')return '<section class="d-section"><p class="msg">Lecture des marchands…</p></section>';
- if(etatM!=='ok')return `<section class="d-section"><p class="msg">${etatM==='expire'?`Ta connexion a expiré. <a href="${esc(D2.lien('compte')||'#')}">Reconnecte-toi</a> pour voir les armes en vente.`:'Bungie ne donne pas les armes des marchands pour le moment. La page réessaie toute seule.'}</p></section>`;
- const V=D2Marchands,x=xurLa?L.offres(MAR,V.XUR):null,z=L.offres(MAR,V.ARSENAL),b=L.offres(MAR,V.BANSHEE),bloc=(t,p,o)=>o?.armes.length?`<section class="d-section"><h2>${t}</h2><p>${p}</p>${liste(o.armes,autres)}</section>`:'';
+ if(!D2Compte.statut().connecte&&etatM!=='expire'){const u=D2.lien('compte');return u?`<section class="bloc"><h2 class="d-bar">Leurs armes</h2><p class="msg">${CPT?'Reconnecte ton':'Relie ton'} compte Bungie pour voir les armes en vente, la note de chaque roll et ce qu’il te manque. <a href="${esc(u)}">${CPT?'Me reconnecter':'Relier mon compte'}</a></p></section>`:''}
+ if(etatM==='attente')return '<section class="bloc"><p class="msg">Lecture des marchands…</p></section>';
+ if(etatM!=='ok')return `<section class="bloc"><p class="msg">${etatM==='expire'?`Ta connexion a expiré. <a href="${esc(D2.lien('compte')||'#')}">Reconnecte-toi</a> pour voir les armes en vente.`:'Bungie ne donne pas les armes des marchands pour le moment. La page réessaie toute seule.'}</p></section>`;
+ const V=D2Marchands,x=xurLa?L.offres(MAR,V.XUR):null,z=L.offres(MAR,V.ARSENAL),b=L.offres(MAR,V.BANSHEE),bloc=(t,p,o)=>o?.armes.length?`<section class="bloc"><h2 class="d-bar">${t}<small>${p}</small></h2>${liste(o.armes,autres)}</section>`:'';
  const cat=x?.catalyseurs.filter(c=>!c.eu)||[];
- return bloc('Les armes de Xûr','Les plus utiles pour toi d’abord.',x)+(x?.catalyseurs.length?`<section class="d-section"><h2>Ses catalyseurs</h2><p>${cat.length?'Ceux que tu n’as pas encore.':'Tu as déjà tous ceux qu’il vend.'}</p>${cat.length?`<ul class="offres">${cat.map(c=>{const w=L.exo(c.arme);return `<li><a class="arme exo" href="${esc(D2.lien('rolls'))}#w=${c.arme}">${D2.icone(c.arme,56)}<span><b>${esc(w.name.fr||w.name.en)}</b>${L.moi(c.arme)?.a===false?'<small>Il te faut d’abord l’arme</small>':''}${c.prix.length?`<small>${c.prix.map(p=>esc(p.join(' '))).join(', ')}</small>`:''}${c.refus.length?`<small>${esc(c.refus[0])}</small>`:''}</span>${D2.niveau(w.niveau,{petit:true,sous:'l’arme'})}</a></li>`}).join('')}</ul>`:''}</section>`:'')
- +bloc('L’Arsenal de Zavala','Les armes de l’Avant-garde de la semaine, à débloquer avec des Chrono-tickets.',z)+bloc('Banshee-44','Ses armes en vente à la Tour.',b)
- +(!x?.armes.length&&!z?.armes.length&&!b?.armes.length?'<section class="d-section"><p class="msg">Aucune arme en vente pour ton personnage en ce moment.</p></section>':'')}
+ return bloc('Les armes de Xûr','Les plus utiles pour toi d’abord',x)+(x?.catalyseurs.length?`<section class="bloc"><h2 class="d-bar">Ses catalyseurs<small>${cat.length?'Ceux que tu n’as pas encore':'Tu as déjà tous ceux qu’il vend'}</small></h2>${cat.length?`<ul class="offres">${cat.map(c=>{const w=L.exo(c.arme);return `<li><a class="arme exo" href="${esc(D2.lien('rolls'))}#w=${c.arme}">${D2.icone(c.arme,48)}<span><b>${esc(w.name.fr||w.name.en)}</b>${L.moi(c.arme)?.a===false?'<small>Il te faut d’abord l’arme</small>':''}${c.prix.length?`<small>${c.prix.map(p=>esc(p.join(' '))).join(', ')}</small>`:''}${c.refus.length?`<small>${esc(c.refus[0])}</small>`:''}</span>${D2.niveau(w.niveau,{petit:true,sous:'l’arme'})}</a></li>`}).join('')}</ul>`:''}</section>`:'')
+ +bloc('L’Arsenal de Zavala','Avec des Chrono-tickets',z)+bloc('Banshee-44','À la Tour',b)
+ +(!x?.armes.length&&!z?.armes.length&&!b?.armes.length?'<section class="bloc"><p class="msg">Aucune arme en vente pour ton personnage en ce moment.</p></section>':'')}
 
 /* Nombre de builds par exotique, compté dans la page Builds pour ne jamais être périmé */
 let NB=null,demandeNB=false;
 function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=4cb0c48d',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
 function vueMarchands(){compteBuilds();const x=R.xur(D,now());return vueXur()+vueCompte(x.la)}
 function vueXur(){const x=R.xur(D,now()),u=D2.lien('builds');
- const tete=`<section class="d-section xur"><div class="vue">${img('xur')}<span class="lab">Agent des Neuf</span><h3>${x.la?'Xûr est à la Tour':'Xûr n’est pas là'}</h3><p>${x.la?`Au Bazar, ${jusque(x.depart)}`:`Il revient ${quand(x.arrivee)}`} (<span data-fin="${x.la?x.depart:x.arrivee}">${duree((x.la?x.depart:x.arrivee)-now())}</span>)</p></div></section>`;
- if(!x.la)return tete+'<section class="d-section"><p class="msg">Il vend des exotiques d’armure pour chaque classe, du vendredi au mardi. Sa liste s’affichera ici dès son arrivée.</p></section>';
- if(etatX!=='ok'||!XUR.length)return tete+`<section class="d-section"><p class="msg">${etatX==='attente'?'Lecture de ce qu’il vend…':'Bungie ne donne pas sa liste pour le moment. La page réessaie toute seule.'}</p></section>`;
+ const tete=`<section class="bloc xur"><h2 class="d-bar">Xûr${x.la?'<small>Au Bazar de la Tour</small>':''}</h2><div class="xur-in"><div class="vue">${img('xur')}<span class="lab">Agent des Neuf</span><h3>${x.la?'Il est à la Tour':'Il n’est pas là'}</h3><p>${x.la?`J${jusque(x.depart).slice(1)}`:`Retour ${quand(x.arrivee)}`}</p></div>`;
+ if(!x.la)return tete+'<p class="msg">Il vend des exotiques d’armure pour chaque classe, du vendredi au mardi. Sa liste s’affichera ici dès son arrivée.</p></div></section>';
+ if(etatX!=='ok'||!XUR.length)return tete+`<p class="msg">${etatX==='attente'?'Lecture de ce qu’il vend…':'Bungie ne donne pas sa liste pour le moment. La page réessaie toute seule.'}</p></div></section>`;
  const p=new Set(XUR.map(i=>i.prix)),prix=p.size===1&&[...p][0];
- return tete+`<section class="d-section"><h2>Ses exotiques</h2><p>${prix?`${prix} Pièces étranges chacun. `:''}La note dit ce que vaut l’exotique en PvE.</p><div class="trois">${D2.CLASSES.map((c,k)=>[c,k,XUR.filter(i=>i.classe===k)]).filter(g=>g[2].length).map(([c,k,l])=>`<section><h3>${D2.classe(k)}${c}</h3>${l.map(i=>{const b=`${D2.icone(i.hash,60)}<span><b>${esc(i.nom)}</b>${NB?`<small>${NB[i.id]?`${NB[i.id]} build${NB[i.id]>1?'s':''} sur Catalyst`:'Pas encore de build'}</small>`:''}${maMarque(L?.exotique([i.vendu,i.hash])).replace('uée<','ué<')}${D2.niveau(i.niveau,{petit:true})}</span>`;return u?`<a class="exo-l" href="${esc(u)}#${esc(i.id)}">${b}</a>`:`<span class="exo-l">${b}</span>`}).join('')}</section>`).join('')}</div><p class="note">Lu en direct chez Bungie. Les stats de chaque pièce se voient dans le jeu.</p></section>`}
+ return tete+`<div><p class="info">${prix?`${prix} Pièces étranges par exotique. `:''}La note dit ce qu’il vaut en PvE.</p><div class="trois">${D2.CLASSES.map((c,k)=>[c,k,XUR.filter(i=>i.classe===k)]).filter(g=>g[2].length).map(([c,k,l])=>`<div><h3>${D2.classe(k)}${c}</h3><ul class="exos">${l.map(i=>{const b=`${D2.icone(i.hash,48)}<span><b>${esc(i.nom)}</b>${NB?`<small>${NB[i.id]?`${NB[i.id]} build${NB[i.id]>1?'s':''} sur Catalyst`:'Pas encore de build'}</small>`:''}${maMarque(L?.exotique([i.vendu,i.hash])).replace('uée<','ué<')}</span>${D2.niveau(i.niveau,{petit:true})}`;return `<li>${u?`<a class="arme exo" href="${esc(u)}#${esc(i.id)}">${b}</a>`:`<span class="arme exo">${b}</span>`}</li>`}).join('')}</ul></div>`).join('')}</div></div></div></section>`}
 
 /* ---- D'où ça vient ---- */
 const savoir=()=>`<details class="d-plus"><summary>En savoir plus <small>d’où viennent ces infos</small></summary><div class="savoir">
 <h3>En direct chez Bungie</h3><p>Les raids à la une et les exotiques de Xûr sont relus à chaque visite.</p>
-<p>Avec ton compte relié, la page lit aussi les armes en vente chez Xûr, Zavala et Banshee-44, et les compare aux tiennes. Elle ne change rien dans le jeu.</p><h3>Calculé</h3><p>Bungie ne donne pas en direct les donjons, l’alerte Grand-maître, le Panthéon, les distorsions et les secteurs oubliés. Ils reviennent toujours dans le même ordre : on a comparé cet ordre à 12 semaines publiées par Bungie, <a href="https://www.light.gg/">light.gg</a>, <a href="https://kyberscorner.com/">Kyber’s Corner</a> et d2rad, le ${verifie()}. Si les raids lus chez Bungie ne suivent plus cet ordre, la page arrête d’afficher le reste.</p>
+<p>Avec ton compte relié, la page lit aussi les armes en vente chez Xûr, Zavala et Banshee-44, et les compare aux tiennes. Elle ne change rien dans le jeu.</p><h3>À la une</h3><p>Les raids donnent des armes de Souvenance ou de l’armure T5, les donjons des armes et de l’armure T5.</p><h3>Calculé</h3><p>Bungie ne donne pas en direct les donjons, l’alerte Grand-maître, le Panthéon, les distorsions et les secteurs oubliés. Ils reviennent toujours dans le même ordre : on a comparé cet ordre à 12 semaines publiées par Bungie, <a href="https://www.light.gg/">light.gg</a>, <a href="https://kyberscorner.com/">Kyber’s Corner</a> et d2rad, le ${verifie()}. Si les raids lus chez Bungie ne suivent plus cet ordre, la page arrête d’afficher le reste.</p>
 <h3>Le reste</h3><ul><li><b>Loot, champions, boucliers et extensions :</b> données du jeu, et la page <a href="${esc(D2.lien('rolls')||'#')}">Armes</a> pour les notes.</li><li><b>Souvenance :</b> extraire une arme de Souvenance fait avancer son patron, pour la crafter ensuite. <b>T5</b> est le meilleur palier.</li><li><b>Reset :</b> celui de la semaine tombe le mardi à ${heure(semaine().fin)}, celui du jour à la même heure.</li><li><b>Toujours à la une ?</b> Le guide Carry Squad dit que Le Désert perpétuel et Équilibre le sont chaque semaine. Bungie ne l’a pas écrit, donc on ne les affiche pas.</li><li><b>Disparus :</b> la Nuit noire de la semaine et la rotation des missions exotiques n’existent plus depuis la mise à jour 9.7.0 du 9 juin 2026.</li></ul></div></details>`;
 
 /* ---- Affichage ---- */
 function montre(){if(!D)return;BUTINS.length=0;const t=now(),j=R.jour(D,t);borne=Math.min(j.fin,R.heures(D,t,0)[0].fin,...[R.xur(D,t).arrivee].filter(a=>a>t));
  $('onglets').innerHTML=ONGLETS.map(([id,n])=>`<button type="button" role="tab" data-o="${id}" aria-selected="${id===ici}">${n}</button>`).join('');
+ const x=R.xur(D,t),f=ici==='semaine'?semaine().fin:ici==='jour'?j.fin:x.la?x.depart:x.arrivee;
+ $('fin').innerHTML=`${ici!=='marchands'?'Change':x.la?'Xûr part':'Xûr revient'} ${quand(f)}${reste(f)}`;
  $('vue').innerHTML={semaine:vueSemaine,jour:vueJour,marchands:vueMarchands}[ici]();
- const ouverts=[...$('replis').children].map(d=>d.open);$('replis').innerHTML=({semaine:replisSemaine,jour:replisJour}[ici]?.()||'')+savoir();
- if(ouverts.length===$('replis').children.length)ouverts.forEach((o,i)=>$('replis').children[i].open=o)}
+ const ouverts=[...$('replis').querySelectorAll('details')].map(d=>d.open);$('replis').innerHTML=({semaine:replisSemaine,jour:replisJour}[ici]?.()||'')+savoir()+source();
+ const dt=$('replis').querySelectorAll('details');if(ouverts.length===dt.length)ouverts.forEach((o,i)=>dt[i].open=o)}
 function va(id){if(id==='xur')id='marchands';const n=ONGLETS.some(o=>o[0]===id)?id:'semaine';if(n!==ici){ici=n;$('replis').innerHTML='';montre()}}
 $('onglets').onclick=e=>{const b=e.target.closest('[data-o]');if(b){history.replaceState(null,'','#'+b.dataset.o);va(b.dataset.o);$('onglets').querySelector(`[data-o=${ici}]`).focus()}};
 $('onglets').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=(ONGLETS.findIndex(o=>o[0]===ici)+d+ONGLETS.length)%ONGLETS.length;$('onglets').children[i].click()};
@@ -195,6 +199,6 @@ function tic(){if(!D||document.hidden)return;const t=now();
  if(Date.now()-luM>(etatM==='ok'?30:4)*60000)lireM()}
 setInterval(tic,15000);document.addEventListener('visibilitychange',tic);
 Promise.all([fetch('data/rotations.json?v=1c13d436',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),D2.pret]).then(([d])=>{D=d;va(location.hash.slice(1));montre();lire();
- D2Compte.pret.then(()=>D2Compte.lire()).then(monCompte).catch(()=>{}).then(lireM);addEventListener('d2compte:maj',e=>{monCompte(e.detail.compte).then(()=>{if(etatM!=='ok'&&Date.now()-luM>15000)lireM()}).catch(()=>{})})}).catch(()=>{$('vue').innerHTML='<p class="fin err">Les rotations n’ont pas pu être chargées. Recharge la page dans quelques minutes.</p>'});
+ D2Compte.pret.then(()=>D2Compte.lire()).then(monCompte).catch(()=>{}).then(lireM);addEventListener('d2compte:maj',e=>{monCompte(e.detail.compte).then(()=>{if(etatM!=='ok'&&Date.now()-luM>15000)lireM()}).catch(()=>{})})}).catch(()=>{$('vue').innerHTML='<p class="err">Les rotations n’ont pas pu être chargées. Recharge la page dans quelques minutes.</p>'});
 }
 </script></body></html>
