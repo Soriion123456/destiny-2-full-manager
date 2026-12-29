@@ -19,6 +19,10 @@ main{padding-bottom:40px}.d-tete p{font-size:18px}.info{color:var(--mut)}.err{co
 .relie{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:var(--panel);border-left:4px solid var(--act);padding:20px 24px;margin-bottom:12px}.relie p{margin:0;max-width:62ch}#relie:not(:empty){margin-bottom:24px}
 .drop{border:2px dashed #ffffff59;padding:20px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}.drop.over{border-color:#fff}.drop input{min-height:0;max-width:100%}
 summary{cursor:pointer}#relie summary,footer summary{padding:12px 0;font-weight:600}
+/* Tri */
+.tri{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}.tri label{display:grid;grid-template-columns:auto auto minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:18px;align-items:center;background:var(--panel);padding:12px 20px;cursor:pointer;line-height:1.35}.tri label:hover{background:var(--panel2)}.tri input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--act)}.tri b{display:block;font-size:17px;font-weight:600}.tri small{display:block;color:var(--mut);font-size:15px}.tri .d-niv{min-width:112px}
+.agir{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.agir .d-champ{background:#0a1116;width:auto;min-width:180px}.moi small .d-btn{margin-top:10px}#triMsg:not(:empty){background:var(--panel);border-left:4px solid var(--act);padding:16px 20px;margin-top:16px}#triMsg p{margin:0 0 6px}
+@media(max-width:860px){.tri label{grid-template-columns:auto auto minmax(0,1fr);gap:10px 14px;padding:14px}.tri label{position:relative}.tri .r{grid-column:1/-1;padding-right:124px}.tri .d-niv{position:absolute;right:0;bottom:16px}}
 /* Fiche */
 .d-haut h1,.une b.t{overflow-wrap:anywhere}.retour{margin:24px 0 20px}#vueFiche section>h2{margin:40px 0 16px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}.duo>:only-child{grid-column:1/-1}.duo .d-paire{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.duo h3{margin:0 0 14px}.duo p{margin:14px 0 0;color:var(--mut)}
@@ -48,12 +52,13 @@ footer{padding-top:72px;padding-bottom:90px;color:var(--mut)}footer p,footer li{
 
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
 <script src="../compte/bungie.js?v=9c703924"></script><!-- compte -->
+<script src="tri.js?v=0699ea4c"></script>
 <script src="verdict.js?v=88d9bc98"></script><!-- augmenter v à chaque changement de verdict.js, sinon le navigateur peut garder l'ancien -->
 <script>
 {
 const $=i=>document.getElementById(i),esc=x=>D2.esc(x).replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1');
 const KEY='d2fm.rolls',PTS={S:5,A:4,B:3,C:2,D:1,F:0};
-let D,C,filt='toutes',max=24,W=null,src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map(),XO=[],OB=null,EX=null,exMoi=new Set(),COL=null;
+let D,C,filt='toutes',max=24,W=null,src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map(),XO=[],OB=null,EX=null,exMoi=new Set(),COL=null,CPT=null,TRI=null;
 try{saved=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 const nm=w=>w.name.fr||w.name.en,P=h=>D.perks[h],pn=h=>nm(P(h)),fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
@@ -67,7 +72,7 @@ const motNiv=n=>D2.NIVEAUX[n],sansMeta=w=>!w.notes.meta&&w.notes.categorie?'dans
 const lieu=x=>x.i!=null?'Gardé en mémoire':x.location=='vault'?'Coffre':x.location=='postmaster'?'Commis des postes':x.characterId?(D2.CLASSES[persos[x.characterId]]||'Personnage')+(x.location=='equipped'?', équipée':''):'';
 const noms=x=>['t1','t2'].map(k=>x.res.choix[k]&&pn(x.res.choix[k].h)).filter(Boolean).join(' + ');
 const PHR=['','À démanteler','En attendant mieux','À garder','À garder'];
-const avis=x=>{const n=x.res.niveau,l=PAR.get(x.weapon)||[],i=l.indexOf(x);return n>1&&i>0?'Tu as mieux':PHR[n]+(l.length>1&&n>1?', ton meilleur':'')};
+const avis=x=>{const n=x.res.niveau,l=PAR.get(x.weapon)||[],i=l.indexOf(x);return n>1&&i>0?(l[0].res.score==x.res.score&&n==l[0].res.niveau?'Tu en as un aussi bon':'Tu as mieux'):PHR[n]+(l.length>1&&n>1?', ton meilleur':'')};
 const attr=x=>x.i!=null?`data-s="${x.i}"`:`data-i="${inv.items.indexOf(x)}"`,num=w=>D.weapons.indexOf(w);
 const duoIc=x=>`<span class="ic">${['t1','t2'].map(k=>x.res.choix[k]).filter(Boolean).map(c=>D2.icone(c.h,40)).join('')}</span>`;
 /* Une arme, sa note, et le meilleur roll du compte. mode 'rolls' : les rolls du compte dessous, sans la note de l'arme */
@@ -111,7 +116,7 @@ function dessineListe(){
  const xq=q&&!mine?XO.filter(x=>parNom(x,q)).length:0;if(xq)$('nb').textContent+=` ${xq} dans l'onglet Exotiques.`;
  $('grille').innerHTML=l.slice(0,max).map(w=>carte(w,ex(w),mine)).join('');$('plus').hidden=l.length<=max}
 /* Bandeau : relier le compte, ou importer un fichier */
-function relie(){const enLigne=window.D2Compte?.statut().enLigne,z=$('relie');if(inv?.items){z.innerHTML='';return}
+function relie(){const enLigne=window.D2Compte?.statut().enLigne,z=$('relie');if(inv?.items){const t=CPT&&tri(),a=t?.lock.length,b=t?.demanteler.length;z.innerHTML=a||b?`<div class="relie"><p>${[a?`${a} arme${a>1?'s':''} à lock`:'',b?`${b} à démanteler`:''].filter(Boolean).join(', ')}.</p><button type="button" class="d-btn go" id="tri">Faire le tri</button></div>`:'';return}
  if(z.innerHTML&&!inv)return;
  z.innerHTML=(enLigne?`<div class="relie"><p>${esc(inv?.message||'Relie ton compte Bungie pour savoir quels rolls garder. Tes nouveaux drops s\'ajoutent tout seuls.')}</p><a class="d-btn go" href="../compte/">Ouvrir mon compte</a></div>`:`<div class="relie"><p>Tes propres rolls s'affichent sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/rolls/" target="_blank" rel="noopener">Ouvrir le site</a></div>`)
  +`<details ${inv?.erreur?'open':''}><summary>Importer depuis DIM</summary>${inv?.erreur?`<p class="err">${inv.erreur=='langue'?"Aucun perk reconnu. Mets DIM en français ou en anglais dans ses réglages, puis refais l'export.":"Ce fichier ne ressemble pas à l'export d'armes de DIM. Il faut le fichier destiny-weapon.csv."}</p>`:''}<p class="info">Dans <a href="https://app.destinyitemmanager.com" target="_blank" rel="noopener">DIM</a>, ouvre les réglages et télécharge le tableau des armes (destiny-weapon.csv). Le fichier reste dans ton navigateur.</p><div class="drop" id="drop"><label for="csv"><b>Fichier d'armes DIM</b></label><input type="file" id="csv" accept=".csv,text/csv"></div></details>`}
@@ -131,7 +136,7 @@ const montre=el=>{if($('vueFiche').hidden)posListe=scrollY;$('vueListe').hidden=
 const haut=(x,rare,l1,l2,n,sousN)=>`<button type="button" class="d-btn retour" id="retour">Retour aux armes</button><div class="d-haut"><span class="d-slot ${rare}">${D2.icone(x.hashes[0])}</span><div><h1>${esc(nm(x))}</h1><p>${l1}</p>${l2?`<p>${l2}</p>`:''}</div>${D2.niveau(n,{sous:sousN})}</div>`;
 const lg=x=>`<p>${nm(x)!=x.name.en?`En anglais : <span lang="en">${esc(x.name.en)}</span>. `:''}<a href="https://www.light.gg/db/items/${x.hashes[0]}/" target="_blank" rel="noopener">Voir sur light.gg</a></p>`;
 const savoir=(t,h)=>`<div class="fin"><details class="d-plus"><summary>En savoir plus <small>${t}</small></summary><div>${h}</div></details></div>`;
-function ouvrirExo(x){W=null;src=null;montre(x.element);EX=x;
+function ouvrirExo(x){TRI=null;W=null;src=null;montre(x.element);EX=x;
  const U={vagues:'Add clear',boss:'DPS boss',survie:'Survie et GM',vitesse:'Speedrun'},sc=x.scores||{},m=Math.max(0,...Object.values(sc)),fort=m>1?Object.keys(U).filter(k=>sc[k]==m).map(k=>U[k]):[];
  const etat=aMoi(x)?'<span>Tu l\'as</span>':colle(x)?`<span>${repris(x)?'Débloquée : à récupérer dans tes Collections, en jeu':'Débloquée, mais tes Collections ne permettent pas de la récupérer'}</span>`:'';
  $('vueFiche').innerHTML=haut(x,'exo',`${D2.element(x.element)} ${esc(x.type)} exotique`,MUN[x.munitions]||'',nivExo(x),'parmi les exotiques')+ouLigne(x,etat)
@@ -139,8 +144,8 @@ function ouvrirExo(x){W=null;src=null;montre(x.element);EX=x;
  +(x.effets?.length?`<section><h2>Ses perks</h2><div class="d-grille">${x.effets.map(f=>D2.objet({hash:f.hash,nom:f.nom,type:'Perk exotique',texte:f.officiel+(f.varie?`\n${f.varie} perks possibles dans cette case.`:''),forme:'nu'},f.varie?`${f.varie} perks possibles`:'Voir l\'effet')).join('')}</div></section>`:'')
  +(x.build?`<p class="bas"><a class="d-btn go" href="${D2.lien('builds')}#${encodeURIComponent(x.build)}">Voir ses builds</a></p>`:'')+savoir('où la trouver, sources','<h3>Pourquoi cette note</h3><p>Elle vient d\'Aegis et compare cette arme aux autres exotiques, pas aux légendaires.</p>'+ouDetail(x)+'<h3>Ailleurs</h3>'+lg(x));
  scrollTo({top:0});try{history.replaceState(null,'','#w='+x.hashes[0])}catch{}}
-function ouvrir(w,origine){montre(w.element);EX=null;W=w;src=origine||null;fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
-function fermer(){W=EX=null;$('vueFiche').hidden=true;$('vueListe').hidden=false;document.querySelector('.d-tete').hidden=false;document.body.style.removeProperty('--accent');D2.ferme();try{history.replaceState(null,'',location.pathname+location.search)}catch{}dessineListe();scrollTo({top:posListe})}
+function ouvrir(w,origine){montre(w.element);TRI=EX=null;W=w;src=origine||null;fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
+function fermer(){W=EX=TRI=null;$('vueFiche').hidden=true;$('vueListe').hidden=false;document.querySelector('.d-tete').hidden=false;document.body.style.removeProperty('--accent');D2.ferme();try{history.replaceState(null,'',location.pathname+location.search)}catch{}dessineListe();scrollTo({top:posListe})}
 const allume=(k,h)=>W.reco[k].includes(h)||(W.combos||[]).some(c=>c.n&&(k=='t1'?c.a:k=='t2'?c.b:0)===h);
 function colonne(k,t){const l=W.pool[k];if(!l.length)return'';const o=h=>{const i=W.reco[k].indexOf(h);return i<0?99:i},b=l.filter(h=>allume(k,h)).sort((a,b)=>o(a)-o(b)),a=l.filter(h=>!allume(k,h)).sort((a,b)=>pn(a).localeCompare(pn(b),'fr')),seul=!b.length&&a.length<3;
  return`<div><h3>${t}</h3>${(seul?a:b).map(h=>`<div class="d-pk">${slotP(h)}<span>${esc(pn(h))}</span></div>`).join('')}${a.length&&!seul?`<div class="d-eteints">${a.map(h=>slotP(h,34)).join('')}</div>`:''}</div>`}
@@ -149,7 +154,7 @@ const titreGod=(c,G)=>esc(D.situations[c.s[0]])+(G.length>1&&G[0].s[0]==G[1].s[0
 const god=(c,i,G)=>`<div class="d-bloc god"><h3>${titreGod(c,G)}${possedeCombo(c)?', tu l\'as':''}</h3>${paire([c.a,c.b],52)}<p>${esc(c.why||D.quand[c.s[0]])}</p></div>`;
 const conseil=x=>{const n=x.res.niveau;if(x.autreVersion)return'Autre version de l\'arme : note moins sûre.';if(n>2)return nivArme(W)==1?'Bon roll, mais l\'arme est faible : à garder en attendant mieux.':'';
  const m=['t1','t2'].filter(k=>!'SA'.includes(x.res.choix[k]?.note||'F')&&W.reco[k].length).map(k=>pn(W.reco[k][0]));return m.length?`Vise ${m.join(' et ')}.`:''};
-const mesRolls=()=>{const l=PAR.get(W)||[];return l.length?`<h2>${l.length>1?`Tes ${l.length} rolls`:'Ton roll'}</h2><ul class="moi">${l.map(x=>`<li class="${x===src?'vu':''}">${paire(['t1','t2'].map(k=>x.res.choix[k]?.h).filter(Boolean),44)}<small>${[avis(x),lieu(x)].filter(Boolean).map(esc).join('. ')}.${conseil(x)?'<br>'+esc(conseil(x)):''}${x.i!=null?`<br><button type="button" class="d-btn" data-oublie="${x.i}">Retirer</button>`:''}</small>${D2.niveau(x.res.niveau,{petit:true})}</li>`).join('')}</ul>`:''};
+const mesRolls=()=>{const l=PAR.get(W)||[];return l.length?`<h2>${l.length>1?`Tes ${l.length} rolls`:'Ton roll'}</h2><ul class="moi">${l.map(x=>`<li class="${x===src?'vu':''}">${paire(['t1','t2'].map(k=>x.res.choix[k]?.h).filter(Boolean),44)}<small>${[avis(x),lieu(x),objet(x.id)?.locked?'Lock':''].filter(Boolean).map(esc).join('. ')}.${conseil(x)?'<br>'+esc(conseil(x)):''}${x.id&&CPT?`<br><button type="button" class="d-btn" data-lock="${x.id}">${objet(x.id)?.locked?'Unlock':'Lock'}</button>`:''}${x.i!=null?`<br><button type="button" class="d-btn" data-oublie="${x.i}">Retirer</button>`:''}</small>${D2.niveau(x.res.niveau,{petit:true})}</li>`).join('')}</ul>`:''};
 const duree=t=>`${Math.floor(t/60)} min ${String(t%60).padStart(2,'0')}`;
 const videos=()=>W.videos?`<h3>En vidéo</h3>${W.videos.map(x=>{const v=D.videos[x.v];return`<p><b>${esc(v.auteur)} :</b> ${esc(x.txt)} <a href="https://www.youtube.com/watch?v=${x.v}&amp;t=${x.t}s" target="_blank" rel="noopener">Voir le passage à ${duree(x.t)}</a> (en anglais)</p>`}).join('')}`:'';
 const raisonNote=()=>{const f=D.familles[W.famille.id];
@@ -168,12 +173,50 @@ function fiche(){const w=W,g=D.groupes[w.groupe],A=(w.combos||[]).filter(c=>!c.n
  +raisonNote()+ouDetail(w)+essai()+videos()+(mieux.length?`<h3>Mieux classées dans le même type</h3><ul class="armes">${mieux.map(x=>carte(x,PAR.get(x)||[])).join('')}</ul>`:'')+(jumelle?`<p class="bas"><button type="button" class="d-btn" data-w="${num(jumelle)}">Voir l'autre version de l'arme</button></p>`:'')+`<h3>Ailleurs</h3>`+lg(w));
  rolls()}
 
+/* ---- Tri : lock et démanteler ---- */
+const objet=id=>id&&CPT?.items.find(i=>i.instanceId===id);
+/* Bungie met parfois du temps à renvoyer un changement : on garde le nôtre une minute */
+const FAIT=new Map(),note=(id,v)=>{const i=objet(id);if(i)Object.assign(i,v);FAIT.set(id,{v:{...FAIT.get(id)?.v,...v},t:Date.now()});const x=inv?.items?.find(x=>x.id===id);if(x&&v.location)Object.assign(x,{location:v.location,characterId:v.characterId})};
+/* null si les loadouts de la page Loadouts sont illisibles : dans ce cas, on ne propose rien à démanteler */
+const mesLoadouts=()=>{try{return Object.values(JSON.parse(localStorage.getItem('d2fm.loadouts')||'{}').items||{})}catch{return null}};
+const tri=()=>{const L=mesLoadouts(),t=trier(inv?.items||[],CPT.items,D.perks,armesDesLoadouts([...CPT.loadouts,...(L||[])]),w=>nivArme(w)==1);if(!L||!CPT.coffreLu)t.demanteler=[];return t};
+const LOT=24,perso=id=>D2.CLASSES[persos[id]]||'personnage';
+const rangee=(a,k)=>`<li><label><input type="checkbox" data-tri="${k}" value="${a.i.instanceId}" ${TRI.non.has(a.i.instanceId)?'':'checked'}>${D2.icone(a.x.weapon.hashes[0],56)}<span><b>${esc(nm(a.x.weapon))}</b><small>${esc(noms(a.x))}</small></span><span class="r">${esc(a.pourquoi)}<small>${esc(lieu(a.x))}</small></span>${D2.niveau(a.x.res.niveau,{petit:true})}</label></li>`;
+const coches=k=>TRI[k].slice(0,LOT).filter(a=>!TRI.non.has(a.i.instanceId));
+function boutonsTri(){const n=coches('lock').length,c=$('versQui')?.value,v=coches('demanteler').filter(a=>a.i.location=='vault').length,o=TRI.occupe||!D2Compte.peutEcrire();
+ if($('faireLock')){$('faireLock').textContent=n?`Lock ${n>1?`ces ${n} armes`:'cette arme'}`:'Coche une arme';$('faireLock').disabled=o||!n}
+ if($('faireEnvoi')){$('faireEnvoi').textContent=v?`Envoyer ${v>1?`${v} armes`:'1 arme'} du coffre`:'Rien à envoyer';$('faireEnvoi').disabled=o||!v}
+ if($('retourCoffre'))$('retourCoffre').disabled=!!o}
+function ouvrirTri(){if(!CPT)return;W=EX=src=null;TRI={non:TRI?.non||new Set(),vers:TRI?.vers||CPT.characters[0]?.id,msg:TRI?.msg||'',envoyees:TRI?.envoyees||[],...tri()};montre('act');document.body.style.removeProperty('--accent');
+ const {lock:a,demanteler:b,gardees:g}=TRI,suite=l=>l.length>LOT?`<p class="info">${LOT} armes affichées sur ${l.length}. Les suivantes arrivent après celles-ci.</p>`:'',laissees=[g.lock?`${g.lock} déjà lock`:'',g.loadout?`${g.loadout} dans un loadout`:'',g.rares?`${g.rares} de palier 5, forgée${g.rares>1?'s':''} ou en pièce maîtresse`:''].filter(Boolean);
+ $('vueFiche').innerHTML=`<button type="button" class="d-btn retour" id="retour">Retour aux armes</button><h1>Faire le tri</h1><p class="info">Décoche ce que tu veux laisser tel quel. Les armes sont jugées pour le PvE.</p>
+ ${D2Compte.peutEcrire()?'':'<p class="err">Reconnecte ton compte Bungie pour pouvoir agir d\'ici. <a href="../compte/">Mon compte</a></p>'}<div id="triMsg" aria-live="polite">${TRI.msg}</div>
+ <section><h2>À lock (${a.length})</h2>${a.length?`<div class="agir"><button type="button" class="d-btn go" id="faireLock"></button></div><ul class="tri">${a.slice(0,LOT).map(x=>rangee(x,'lock')).join('')}</ul>${suite(a)}`:'<p class="info">Rien à lock : tes bons rolls le sont déjà.</p>'}</section>
+ <section><h2>À démanteler (${b.length})</h2>${b.length?`<p>Bungie ne laisse aucun site démanteler une arme. Envoie-les sur un personnage, puis démantèle-les en jeu.</p><div class="agir"><select class="d-champ" id="versQui" aria-label="Personnage">${CPT.characters.map(c=>`<option value="${c.id}" ${c.id===TRI.vers?'selected':''}>${esc(D2.CLASSES[c.classType])}</option>`).join('')}</select><button type="button" class="d-btn go" id="faireEnvoi"></button></div><ul class="tri">${b.slice(0,LOT).map(x=>rangee(x,'demanteler')).join('')}</ul>${suite(b)}`:`<p class="info">${mesLoadouts()&&CPT.coffreLu?'Rien à démanteler.':'Ton coffre ou tes loadouts n\'ont pas pu être lus. Par sécurité, rien n\'est proposé.'}</p>`}</section>
+ ${savoir('ce qui n\'est jamais proposé',`<p>Une arme démantelée est perdue. Ces armes ne sont donc jamais proposées : exotiques, armes lock, équipées, au Commis des postes, dans un loadout du jeu ou de Catalyst, forgées, en pièce maîtresse, de palier 5, ou que Catalyst ne sait pas noter.</p>${laissees.length?`<p>Laissées de côté cette fois : ${et(laissees)}.</p>`:''}<p>Catalyst voit seulement les loadouts enregistrés dans ce navigateur, en plus de ceux du jeu.</p>`)}`;
+ boutonsTri();try{history.replaceState(null,'','#tri')}catch{}}
+const STOP=['droits','expire','lieu','attente','maintenance','cle','origine','reseau','config'];
+/* Agit arme par arme. S'arrête si Bungie refuse tout, sinon note l'échec et continue */
+async function agir(l,quoi,f){TRI.occupe=true;boutonsTri();const ok=[],non=[];let arret='';
+ for(const a of l){$('triMsg').textContent=`${quoi} : ${ok.length+non.length+1} sur ${l.length}…`;try{await f(a);ok.push(a)}catch(e){non.push(`${nm(a.x.weapon)} : ${e.message||'refusé par Bungie'}`);if(STOP.includes(e.code)){arret=e.message;break}}}
+ return{ok,non,arret}}
+const bilan=(t,{ok,non,arret},plus='')=>`<p>${ok.length?t(ok.length):'Rien n\'a changé.'}</p>${arret?`<p class="err">Arrêté : ${esc(arret)}</p>`:non.map(x=>`<p class="err">${esc(x)}</p>`).join('')}${plus}`;
+async function finTri(msg){TRI.msg=msg;TRI.occupe=false;await relireCompte();if(TRI){ouvrirTri();$('triMsg').scrollIntoView({block:'center'})}}
+async function relireCompte(){try{await D2Compte.actualiser();const c=await D2Compte.lire();if(c)recevoir(c)}catch(e){console.error(e)}}
+const pl=(n,t)=>`${n} arme${n>1?'s':''} ${t}${n>1?'s':''}`;
+async function faireLock(){const r=await agir(coches('lock'),'Lock',async a=>{await D2Compte.ecriture.verrouiller({instanceId:a.i.instanceId,characterId:a.i.characterId||CPT.characters[0].id,etat:true});note(a.i.instanceId,{locked:true})});await finTri(bilan(n=>`${n>1?`${n} armes sont`:'1 arme est'} maintenant lock.`,r))}
+async function faireEnvoi(){const c=TRI.vers,libre=placeLibre(CPT.items,c),pris={},l=[],trop=[];for(const a of coches('demanteler').filter(a=>a.i.location=='vault')){pris[a.i.slot]??=0;if(pris[a.i.slot]<libre(a.i.slot)){pris[a.i.slot]++;l.push(a)}else trop.push(a)}
+ const r=await agir(l,'Envoi',async a=>{await D2Compte.ecriture.transferer({instanceId:a.i.instanceId,hash:a.i.hash,characterId:c,versCoffre:false});note(a.i.instanceId,{location:'inventory',characterId:c});TRI.envoyees.push(a)});
+ await finTri(bilan(n=>`${pl(n,'envoyée')} sur ton ${perso(c)}. Démantèle-les maintenant en jeu.`,r,(trop.length?`<p>${pl(trop.length,'restée')} au coffre : plus de place sur ton ${perso(c)}, qui porte 9 armes de réserve par emplacement. Démantèle les premières, puis recommence.</p>`:'')+(r.ok.length?'<p><button type="button" class="d-btn" id="retourCoffre">Tout renvoyer au coffre</button></p>':'')))}
+async function retourCoffre(){const l=TRI.envoyees.filter(a=>objet(a.i.instanceId)?.location=='inventory');const r=await agir(l,'Retour au coffre',async a=>{await D2Compte.ecriture.transferer({instanceId:a.i.instanceId,hash:a.i.hash,characterId:objet(a.i.instanceId).characterId,versCoffre:true});note(a.i.instanceId,{location:'vault',characterId:null})});TRI.envoyees=[];await finTri(bilan(n=>`${pl(n,'renvoyée')} au coffre.`,r))}
+async function lockUn(b){const i=objet(b.dataset.lock);if(!i)return;const oui=!i.locked;b.disabled=true;b.textContent='…';try{await D2Compte.ecriture.verrouiller({instanceId:i.instanceId,characterId:i.characterId||CPT.characters[0].id,etat:oui});note(i.instanceId,{locked:oui});rolls()}catch(e){b.disabled=false;b.textContent=i.locked?'Unlock':'Lock';b.insertAdjacentHTML('afterend',`<span class="err"> ${esc(e.message||'Refusé par Bungie.')}</span>`)}}
+
 /* ---- Compte Bungie ---- */
-function recevoir(c,nouveaux){COL=c.collections?{ex:new Set(c.collections.exotiques),non:new Set(c.collections.bloques)}:null;exMoi=new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr]).filter(Boolean));persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
+function recevoir(c,nouveaux){for(const[id,f]of FAIT){const i=c.items.find(i=>i.instanceId===id);if(Date.now()-f.t>6e4)FAIT.delete(id);else if(i)Object.assign(i,f.v)}CPT=c;COL=c.collections?{ex:new Set(c.collections.exotiques),non:new Set(c.collections.bloques)}:null;exMoi=new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr]).filter(Boolean));persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
  const ids=new Set([...(nouveaux||[]).map(i=>i.instanceId),...neufs.map(x=>x.id)]);neufs=inv.items.filter(x=>ids.has(x.id)).slice(0,6);indexe()}
-const parAdresse=()=>{const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}const x=XO.find(x=>x.hashes.includes(+m[2]));if(x){ouvrirExo(x);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x);return true}return false};
+const parAdresse=()=>{if(location.hash=='#tri'&&CPT){if(!TRI)ouvrirTri();return true}const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}const x=XO.find(x=>x.hashes.includes(+m[2]));if(x){ouvrirExo(x);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x);return true}return false};
 async function compte(){const B=window.D2Compte;if(!B||!B.statut().enLigne)return;try{const c=await B.lire();if(c)recevoir(c)}catch(e){console.error(e);inv={message:'Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer.'}}}
-addEventListener('d2compte:maj',e=>{if(!D)return;recevoir(e.detail.compte,e.detail.changements?.nouveaux);dessineNeufs();if(W){if(src?.id)src=inv.items.find(x=>x.id===src.id)||null;rolls()}else if(EX)ouvrirExo(EX);else dessineListe();if(!W&&!EX)parAdresse()});
+addEventListener('d2compte:maj',e=>{if(!D||TRI?.occupe)return;recevoir(e.detail.compte,e.detail.changements?.nouveaux);dessineNeufs();if(W){if(src?.id)src=inv.items.find(x=>x.id===src.id)||null;rolls()}else if(EX)ouvrirExo(EX);else if(TRI)ouvrirTri();else dessineListe();if(!W&&!EX&&!TRI)parAdresse()});
 addEventListener('hashchange',()=>D&&parAdresse());
 async function load(f){if(!f)return;inv=evaluerExport(await f.text(),D);indexe();filt=inv.items?'miennes':'toutes';F.t=inv.items?'roll':'meta';dessineListe()}
 
@@ -185,12 +228,17 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.f){if(d.f=='toutes'||d.f=='exos'){if(F.t=='roll')F.t='meta'}else if((filt=='toutes'||filt=='exos')&&F.t=='meta')F.t='roll';filt=d.f;max=24;dessineListe()}
  else if(t.id=='plus'){max+=48;dessineListe()}
  else if(t.id=='retour')fermer();
+ else if(t.id=='tri'){ouvrirTri();scrollTo({top:0})}
+ else if(t.id=='faireLock')faireLock();
+ else if(t.id=='faireEnvoi')faireEnvoi();
+ else if(t.id=='retourCoffre')retourCoffre();
+ else if(d.lock)lockUn(t);
  else if(t.id=='garde'){saved.unshift({w:W.name.en,p:choisi()});keep();indexe();src=MES.find(x=>x.i===0)||null;rolls();$('rolls').scrollIntoView({block:'start'})}
  else if(d.oublie){saved.splice(+d.oublie,1);keep();indexe();src=null;rolls()}});
 document.addEventListener('input',e=>{if(/^et[12]$/.test(e.target.id))return noteEssai();const k={q:'q',fg:'g',fe:'e',ft:'t'}[e.target.id];if(k){F[k]=e.target.value;max=24;dessineListe()}});
-document.addEventListener('change',e=>{if(e.target.id=='csv')load(e.target.files[0])});
+document.addEventListener('change',e=>{if(e.target.dataset.tri){e.target.checked?TRI.non.delete(e.target.value):TRI.non.add(e.target.value);boutonsTri()}if(e.target.id=='versQui')TRI.vers=e.target.value;if(e.target.id=='csv')load(e.target.files[0])});
 for(const t of['dragover','dragleave','drop'])document.addEventListener(t,e=>{const z=e.target.closest?.('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
-document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(W||EX)&&!document.querySelector('#d-bulle:not([hidden]),dialog[open]'))fermer()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&(W||EX||TRI)&&!document.querySelector('#d-bulle:not([hidden]),dialog[open]'))fermer()});
 /* no-cache : le navigateur redemande toujours si le fichier a changé, sinon la page neuve peut recevoir d'anciennes données */
 const lireDonnees=async()=>{const d=await(await fetch('data/rolls.json?v=bd5d9ec7',{cache:'no-cache'})).json();if(!d.weapons?.[0]?.combos)throw Error('données anciennes');for(const k of['videos','situations','quand'])d[k]??={};return d};
 const panne=e=>{console.error(e);$('contenu').innerHTML='<p class="err">Les armes n\'ont pas pu s\'afficher.</p><p>Recharge la page avec Ctrl + F5. Si ça continue, attends dix minutes : le navigateur garde parfois une ancienne version.</p>'};
