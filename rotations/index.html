@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Rotations</title>
+<meta name="description" content="Raids et donjons à la une, secteurs oubliés du jour, distorsions et marchands : quoi farmer, et jusqu’à quand."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Rotations Destiny 2 de la semaine"><meta property="og:description" content="Raids et donjons à la une, secteurs oubliés du jour, distorsions et marchands : quoi farmer, et jusqu’à quand."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/rotations/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Rotations Destiny 2 en français : raids et donjons à la une cette semaine avec leur meilleur loot, alerte Grand-maître, Panthéon, distorsion de l'heure, secteurs oubliés du jour, champions et boucliers, Xûr et ses exotiques. Aussi appelé : reset hebdo, weekly reset, daily lost sector, where is Xur, light.gg.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=4a95e099">
+<link rel="stylesheet" href="../common/base.css?v=8f78429c">
 <style>
 main{padding-bottom:40px;min-height:60vh}
 .seg{display:flex;gap:32px;border-bottom:1px solid #ffffff26}.seg button{background:none;border:0;border-bottom:3px solid #0000;margin-bottom:-1px;padding:12px 0;font-size:20px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}.seg button:hover{color:var(--ink)}.seg button[aria-selected=true]{color:var(--ink);border-color:var(--act)}
@@ -44,7 +45,7 @@ footer{padding-top:56px;padding-bottom:80px;color:var(--mut);font-size:15px}
 .une>article>.armes>li:nth-child(n+3){display:none}.rang li{grid-template-columns:minmax(0,1fr)}.d-pan .armes{margin:0 -18px}.d-pan .arme{padding-inline:18px}.seg{gap:22px}.seg button{font-size:17.5px}}
 @media(max-width:560px){.deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}.secteurs{grid-template-columns:minmax(0,1fr);gap:10px}.secteurs .vue{height:152px}.fin{font-size:17px}}
 @media(max-width:360px){.seg{gap:14px}.seg button{font-size:16px}}
-</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=e5614a8a"></script>
+</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=5747b440"></script>
 <header class="d-tete large"><h1>On farme quoi en ce moment ?</h1><p>Ce qui tourne dans le jeu, le meilleur loot à y prendre, et quand ça change.</p></header>
 <main class="large">
 <div class="seg" role="tablist" aria-label="Rotations" id="onglets"></div>
@@ -52,10 +53,11 @@ footer{padding-top:56px;padding-bottom:80px;color:var(--mut);font-size:15px}
 <div id="replis"></div>
 </main>
 <footer class="large">Projet de fan, sans lien avec Bungie. Destiny 2, ses images et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</footer>
-<script src="../compte/bungie.js?v=dc521046"></script><!-- compte -->
+<script src="../compte/bungie.js?v=d745532d"></script><!-- compte -->
 <script src="calcul.js?v=c5068bfe"></script>
 <script src="../rolls/verdict.js?v=be57ec0c"></script>
-<script src="marchands.js?v=851bca0e"></script>
+<script src="../rolls/cherche.js?v=6eb6002f"></script>
+<script src="marchands.js?v=2758f3ae"></script>
 <script>
 {
 const $=i=>document.getElementById(i),R=D2Rotations,{H,J}=R;
@@ -79,8 +81,9 @@ const verifie=()=>court(Date.parse(D.verifieLe+'T12:00:00Z'))+' '+D.verifieLe.sl
 
 /* ---- Morceaux ---- */
 const img=n=>`<img src="img/${n}.webp" alt="" loading="lazy" decoding="async">`;
+const voulue=h=>{const v=D.armes[h]?.v||[+h];return D2Cherche.lire().some(e=>v.includes(+e.h))},etoile=h=>voulue(h)?'<small class="manque">Tu la cherches</small>':'';
 const maMarque=m=>!m?'':!m.a?`<small class="manque">${m.exo?'Pas débloquée':'Tu ne l’as pas'}</small>`:`<small class="eu">${m.exo?'Débloquée':m.niveau?'Ton meilleur roll : '+D2.NIVEAUX[m.niveau]:'Tu l’as'}</small>`;
-const ligne=(h,plus='')=>{const a=D.armes[h],u=D2.lien('rolls'),c=`${D2.icone(h,52)}<span><b>${esc(a.nom)}</b>${plus||`<small>${D2.element(a.element)} ${esc(a.type)}</small>${maMarque(L?.moi(h))}`}</span>${D2.niveau(a.niveau,{petit:true})}`;
+const ligne=(h,plus='')=>{const a=D.armes[h],u=D2.lien('rolls'),c=`${D2.icone(h,52)}<span><b>${esc(a.nom)}</b>${plus||`<small>${D2.element(a.element)} ${esc(a.type)}</small>${etoile(h)||maMarque(L?.moi(h))}`}</span>${D2.niveau(a.niveau,{petit:true})}`;
  return `<li>${u?`<a class="arme${a.exo?' exo':''}" href="${esc(u)}#w=${h}">${c}</a>`:`<span class="arme${a.exo?' exo':''}">${c}</span>`}</li>`};
 const armes=l=>`<ul class="armes">${l.map(h=>ligne(h)).join('')}</ul>`;
 const BUTINS=[];const bouton=(titre,intro,groupes,texte,cls='tout')=>`<button type="button" class="${cls}" data-butin="${BUTINS.push({titre,intro,groupes})-1}">${texte}</button>`;
@@ -100,8 +103,8 @@ async function lire(){luA=Date.now();const lu=async c=>D2Compte.lirePublic(c);
  montre()}
 
 /* ---- Pour toi : les bonnes armes du moment qui manquent au compte ---- */
-function pourToi(lieux){if(!L)return '';const l=lieux.flatMap(x=>x.armes.map(h=>({h,x,a:D.armes[h],m:L.moi(h)}))).filter(o=>o.m&&o.a.niveau>=3&&(!o.m.a||(!o.m.exo&&o.m.niveau>0&&o.m.niveau<3))).sort((a,b)=>b.a.niveau-a.a.niveau||a.m.a-b.m.a);
- return `<section class="d-section"><h2>Pour toi</h2><p>${l.length?'Les meilleures armes à la une que tu n’as pas, ou sans bon roll.':'Tu as déjà un roll de toutes les bonnes armes à la une cette semaine.'}</p>${l.length?`<ul class="toi">${l.slice(0,3).map(o=>ligne(o.h,`<small>${esc(o.x.nom)}</small>${maMarque(o.m)}`)).join('')}</ul>`:''}</section>`}
+function pourToi(lieux){const l=lieux.flatMap(x=>x.armes.map(h=>({h,x,a:D.armes[h],m:L?.moi(h),v:voulue(h)}))); if(!L&&!l.some(o=>o.v))return '';const g=l.filter(o=>o.v||o.m&&o.a.niveau>=3&&(!o.m.a||(!o.m.exo&&o.m.niveau>0&&o.m.niveau<3))).sort((a,b)=>b.v-a.v||b.a.niveau-a.a.niveau||(a.m?.a||0)-(b.m?.a||0));
+ return `<section class="d-section"><h2>Pour toi</h2><p>${g.length?(L?(g[0].v?'Ce que tu cherches, puis les meilleures armes à la une qu’il te manque.':'Les meilleures armes à la une que tu n’as pas, ou sans bon roll.'):'Les armes que tu cherches, à la une cette semaine.'):'Tu as déjà un roll de toutes les bonnes armes à la une cette semaine.'}</p>${g.length?`<ul class="toi">${g.slice(0,3).map(o=>ligne(o.h,`<small>${esc(o.x.nom)}</small>${etoile(o.h)||maMarque(o.m)}`)).join('')}</ul>`:''}</section>`}
 
 /* ---- Compte relié ---- */
 let outils=null;const J1=f=>f.then(r=>{if(!r.ok)throw 0;return r.json()});
@@ -155,13 +158,16 @@ function vueCompte(xurLa){
  +bloc('L’Arsenal de Zavala','Les armes de l’Avant-garde de la semaine, à débloquer avec des Chrono-tickets.',z)+bloc('Banshee-44','Ses armes en vente à la Tour.',b)
  +(!x?.armes.length&&!z?.armes.length&&!b?.armes.length?'<section class="d-section"><p class="msg">Aucune arme en vente pour ton personnage en ce moment.</p></section>':'')}
 
-function vueMarchands(){const x=R.xur(D,now());return vueXur()+vueCompte(x.la)}
+/* Nombre de builds par exotique, compté dans la page Builds pour ne jamais être périmé */
+let NB=null,demandeNB=false;
+function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=f896bfde',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
+function vueMarchands(){compteBuilds();const x=R.xur(D,now());return vueXur()+vueCompte(x.la)}
 function vueXur(){const x=R.xur(D,now()),u=D2.lien('builds');
  const tete=`<section class="d-section xur"><div class="vue">${img('xur')}<span class="lab">Agent des Neuf</span><h3>${x.la?'Xûr est à la Tour':'Xûr n’est pas là'}</h3><p>${x.la?`Au Bazar, ${jusque(x.depart)}`:`Il revient ${quand(x.arrivee)}`} (<span data-fin="${x.la?x.depart:x.arrivee}">${duree((x.la?x.depart:x.arrivee)-now())}</span>)</p></div></section>`;
  if(!x.la)return tete+'<section class="d-section"><p class="msg">Il vend des exotiques d’armure pour chaque classe, du vendredi au mardi. Sa liste s’affichera ici dès son arrivée.</p></section>';
  if(etatX!=='ok'||!XUR.length)return tete+`<section class="d-section"><p class="msg">${etatX==='attente'?'Lecture de ce qu’il vend…':'Bungie ne donne pas sa liste pour le moment. La page réessaie toute seule.'}</p></section>`;
  const p=new Set(XUR.map(i=>i.prix)),prix=p.size===1&&[...p][0];
- return tete+`<section class="d-section"><h2>Ses exotiques</h2><p>${prix?`${prix} Pièces étranges chacun. `:''}La note dit ce que vaut l’exotique en PvE.</p><div class="trois">${D2.CLASSES.map((c,k)=>[c,k,XUR.filter(i=>i.classe===k)]).filter(g=>g[2].length).map(([c,k,l])=>`<section><h3>${D2.classe(k)}${c}</h3>${l.map(i=>{const b=`${D2.icone(i.hash,60)}<span><b>${esc(i.nom)}</b>${i.builds?`<small>${i.builds} build${i.builds>1?'s':''} sur Catalyst</small>`:''}${maMarque(L?.exotique([i.vendu,i.hash])).replace('uée<','ué<')}${D2.niveau(i.niveau,{petit:true})}</span>`;return u?`<a class="exo-l" href="${esc(u)}#${esc(i.id)}">${b}</a>`:`<span class="exo-l">${b}</span>`}).join('')}</section>`).join('')}</div><p class="note">Lu en direct chez Bungie. Les stats de chaque pièce se voient dans le jeu.</p></section>`}
+ return tete+`<section class="d-section"><h2>Ses exotiques</h2><p>${prix?`${prix} Pièces étranges chacun. `:''}La note dit ce que vaut l’exotique en PvE.</p><div class="trois">${D2.CLASSES.map((c,k)=>[c,k,XUR.filter(i=>i.classe===k)]).filter(g=>g[2].length).map(([c,k,l])=>`<section><h3>${D2.classe(k)}${c}</h3>${l.map(i=>{const b=`${D2.icone(i.hash,60)}<span><b>${esc(i.nom)}</b>${NB?`<small>${NB[i.id]?`${NB[i.id]} build${NB[i.id]>1?'s':''} sur Catalyst`:'Pas encore de build'}</small>`:''}${maMarque(L?.exotique([i.vendu,i.hash])).replace('uée<','ué<')}${D2.niveau(i.niveau,{petit:true})}</span>`;return u?`<a class="exo-l" href="${esc(u)}#${esc(i.id)}">${b}</a>`:`<span class="exo-l">${b}</span>`}).join('')}</section>`).join('')}</div><p class="note">Lu en direct chez Bungie. Les stats de chaque pièce se voient dans le jeu.</p></section>`}
 
 /* ---- D'où ça vient ---- */
 const savoir=()=>`<details class="d-plus"><summary>En savoir plus <small>d’où viennent ces infos</small></summary><div class="savoir">
@@ -178,6 +184,7 @@ function montre(){if(!D)return;BUTINS.length=0;const t=now(),j=R.jour(D,t);borne
 function va(id){if(id==='xur')id='marchands';const n=ONGLETS.some(o=>o[0]===id)?id:'semaine';if(n!==ici){ici=n;$('replis').innerHTML='';montre()}}
 $('onglets').onclick=e=>{const b=e.target.closest('[data-o]');if(b){history.replaceState(null,'','#'+b.dataset.o);va(b.dataset.o);$('onglets').querySelector(`[data-o=${ici}]`).focus()}};
 $('onglets').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const i=(ONGLETS.findIndex(o=>o[0]===ici)+d+ONGLETS.length)%ONGLETS.length;$('onglets').children[i].click()};
+addEventListener('storage',e=>{if(e.key===D2Cherche.CLE)montre()});
 addEventListener('hashchange',()=>va(location.hash.slice(1)));
 $('vue').onclick=e=>{const b=e.target.closest('[data-butin]');if(!b)return;const x=BUTINS[b.dataset.butin];D2.panneau(x.intro+x.groupes.map(([t,l])=>(t?`<h3 style="margin:18px 0 4px">${t}</h3>`:'')+armes(l)).join(''),x.titre)};
 /* Le temps passe : compte à rebours, nouvel affichage à chaque changement, relecture chez Bungie si besoin */
@@ -187,7 +194,7 @@ function tic(){if(!D||document.hidden)return;const t=now();
  if(Date.now()-luA>(direct()&&etatX==='ok'?30:4)*60000)lire();
  if(Date.now()-luM>(etatM==='ok'?30:4)*60000)lireM()}
 setInterval(tic,15000);document.addEventListener('visibilitychange',tic);
-Promise.all([fetch('data/rotations.json?v=7346df42',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),D2.pret]).then(([d])=>{D=d;va(location.hash.slice(1));montre();lire();
+Promise.all([fetch('data/rotations.json?v=1c13d436',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),D2.pret]).then(([d])=>{D=d;va(location.hash.slice(1));montre();lire();
  D2Compte.pret.then(()=>D2Compte.lire()).then(monCompte).catch(()=>{}).then(lireM);addEventListener('d2compte:maj',e=>{monCompte(e.detail.compte).then(()=>{if(etatM!=='ok'&&Date.now()-luM>15000)lireM()}).catch(()=>{})})}).catch(()=>{$('vue').innerHTML='<p class="fin err">Les rotations n’ont pas pu être chargées. Recharge la page dans quelques minutes.</p>'});
 }
 </script></body></html>

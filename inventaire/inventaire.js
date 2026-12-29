@@ -98,7 +98,7 @@ function dessine() {
 function bandeau() {
   const s = C.statut(), z = $('avis');
   if (!compte) { $('outils').hidden = $('legende').hidden = true; $('grille').innerHTML = '';
-    z.innerHTML = s.enLigne ? `<div class="avis"><p>Relie ton compte Bungie pour voir tes personnages et ton coffre, et déplacer tes armes d’ici.</p><button type="button" class="d-btn go" data-connexion>Se connecter avec Bungie</button></div>` : `<div class="avis"><p>Ton inventaire s’affiche sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/inventaire/">Ouvrir le site</a></div>`; return; }
+    z.innerHTML = s.enLigne ? `<div class="avis"><p>Relie ton compte Bungie pour voir tes personnages et ton coffre, et déplacer tes armes d’ici.</p><button type="button" class="d-btn go" data-connexion>Se connecter avec Bungie</button></div><ul class="apercu"><li><b>Tout voir d’un coup</b>Tes personnages et ton coffre côte à côte, avec des filtres.</li><li><b>Déplacer et équiper</b>D’un clic, un objet ou plusieurs à la fois.</li><li><b>Savoir ce que vaut ton roll</b>${barres(4)}Une note claire sur chaque arme, d’Excellent à Faible.</li></ul>` : `<div class="avis"><p>Ton inventaire s’affiche sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/inventaire/">Ouvrir le site</a></div>`; return; }
   $('outils').hidden = $('legende').hidden = false; $('cocher').hidden = !peut(); types();
   const quand = new Date(compte.majA).toLocaleString('fr-FR', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
   z.innerHTML = !s.connecte ? `<div class="avis att"><p>Ta connexion Bungie a expiré. Tu vois ton inventaire du ${quand}. Reconnecte-toi pour déplacer tes objets.</p><button type="button" class="d-btn go" data-connexion>Se reconnecter</button></div>`
@@ -146,7 +146,8 @@ function dire(t, rate, garde) {
 /* Personnage plein : c'est la personne qui choisit ce qui part au coffre */
 function libere(i, vers, equiper) {
   const p = perso(vers); choisi = null;
-  D2.panneau(`<p>Ton ${nomPerso(p)} porte déjà 10 objets à cet emplacement, le maximum du jeu. Choisis celui qui part au coffre pour laisser la place à <b>${esc(nom(i))}</b>.</p><div class="choix" id="choix">${ranges(i.slot, vers).sort((a, b) => TRIS.note(b, a)).map(x => tuile(x)).join('')}</div>`, 'Faire de la place');
+  const garde = x => x.locked || loadoutsDe(x).length, l = ranges(i.slot, vers).sort((a, b) => TRIS.note(b, a)), groupe = (t, g) => g.length ? `<h3>${t}</h3><div class="choix">${g.map(x => tuile(x)).join('')}</div>` : '';
+  D2.panneau(`<p>Ton ${nomPerso(p)} porte déjà 10 objets à cet emplacement, le maximum du jeu. Choisis celui qui part au coffre pour laisser la place à <b>${esc(nom(i))}</b>.</p><div id="choix">${groupe('Libres', l.filter(x => !garde(x)))}${groupe('Lock ou dans un loadout', l.filter(garde))}</div>`, 'Faire de la place');
   $('choix').onclick = async e => { const b = e.target.closest('.o'); if (!b) return; e.stopPropagation(); fermer(); if (await envoyer(b.dataset.id, 'coffre')) envoyer(i.instanceId, vers, equiper); };
 }
 async function envoyer(id, vers, equiper) {
@@ -159,12 +160,15 @@ async function envoyer(id, vers, equiper) {
   if (p && (i.characterId !== vers || i.location === 'postmaster') && ranges(i.slot, vers).length >= RANGES) { if (i.characterId === vers || !coffrePlein()) { libere(i, vers, equiper); return false; } }
   if (i.characterId && i.characterId !== vers && coffrePlein()) { dire(`Ton coffre est plein (${compte.coffre.occupe} sur ${compte.coffre.max}), et tout déplacement passe par lui. Libère une place, puis réessaie.`, true); return false; }
   const avant = {porte: i.location === 'equipped' && i.characterId, lieu: i.location, qui: i.characterId};
+  /* Le jeu n'accepte qu'une arme et une armure exotiques : l'autre est retirée toute seule */
+  const exo = equiper && i.exotic ? compte.items.find(x => x !== i && x.exotic && x.slot !== i.slot && estArme(x) === estArme(i) && x.characterId === vers && x.location === 'equipped' && x.slot !== 'subclass') : null;
   enCours.set(id, vers); dessine();
   try {
     await C.deplacer(id, vers, {equiper: !!equiper});
     enCours.delete(id); await relire();
     const autre = avant.porte && avant.porte !== vers ? compte.items.find(x => x.slot === i.slot && x.characterId === avant.porte && x.location === 'equipped') : null;
-    dire(`${n} est ${lieu(objet(id) || i)}.${autre ? ` Ton ${nomPerso(perso(avant.porte))} porte ${nom(autre)} à la place.` : ''}`); return true;
+    const retire = !!exo && objet(exo.instanceId)?.location !== 'equipped', relais = retire && compte.items.find(x => x.slot === exo.slot && x.characterId === vers && x.location === 'equipped');
+    dire(`${n} est ${lieu(objet(id) || i)}.${autre ? ` Ton ${nomPerso(perso(avant.porte))} porte ${nom(autre)} à la place.` : ''}${retire ? ` ${nom(exo)} n’est plus équipé, car le jeu n’accepte qu’une ${estArme(i) ? 'arme' : 'armure'} exotique à la fois.${relais ? ` ${nom(relais)} prend sa place.` : ''}` : ''}`, false, retire); return true;
   } catch (e) {
     console.warn(e); enCours.delete(id); await relire();
     const o = objet(id), bouge = o && (o.location !== avant.lieu || o.characterId !== avant.qui);

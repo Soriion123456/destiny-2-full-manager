@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Catalyst</title>
-<meta name="description" content="App de fan pour Destiny 2 en français : builds, loadouts, god rolls, inventaire et rotations de la semaine, en PvE.">
+<meta name="description" content="Quoi farmer, quoi garder, quoi jouer dans Destiny 2. Builds, god rolls, loadouts, inventaire et rotations, en français, pour le PvE."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Catalyst, ton compagnon Destiny 2"><meta property="og:description" content="Quoi farmer, quoi garder, quoi jouer dans Destiny 2. Builds, god rolls, loadouts, inventaire et rotations, en français, pour le PvE."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français : quoi farmer cette semaine, armes et exotiques à aller chercher, builds, loadouts, inventaire, notes d'armes. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="common/base.css?v=4a95e099">
+<link rel="stylesheet" href="common/base.css?v=8f78429c">
 <style>
 body{--voy-x:200px;--voy-y:-250px}
 .marque{display:flex;align-items:center;gap:24px;padding-block:clamp(32px,6vw,72px) 0}
@@ -21,7 +21,7 @@ body{--voy-x:200px;--voy-y:-250px}
 .faire .q{flex:none;min-width:52px;font-size:26px;font-weight:700;color:var(--act);text-align:center}.faire small{display:block;color:var(--mut);font-size:16px}
 .chasse{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}.chasse h3{margin:0 0 10px}.chasse ul{list-style:none;margin:0;padding:0}
 .chasse li a{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:start;padding:12px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;line-height:1.35}.chasse li a:hover b{text-decoration:underline}
-.chasse li b,.chasse li small{display:block}.chasse li small{color:var(--mut);font-size:15px}.chasse .exo b{color:var(--exo)}.chasse .ext{color:var(--moyen)}.chasse p{color:var(--mut);margin:0}
+.chasse li b,.chasse li small{display:block}.chasse li small{color:var(--mut);font-size:15px}.chasse .exo span>b:not(.d-niv b){color:var(--exo)}.chasse .ext{color:var(--moyen)}.chasse p{color:var(--mut);margin:0}
 .compte{display:flex;flex-wrap:wrap;gap:24px 40px;align-items:center;justify-content:space-between;background:var(--panel);padding:30px 32px}.compte p{margin:8px 0 0;color:var(--mut);max-width:60ch}
 .parties{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}
 .parties a{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;padding:22px 24px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 26%,#16212a),#16212a 70%);color:var(--ink);text-decoration:none}
@@ -30,7 +30,7 @@ footer{padding-block:var(--espace) 48px;color:var(--mut);font-size:15px}
 @media(max-width:980px){.jour{grid-template-columns:repeat(2,minmax(0,1fr))}.chasse{grid-template-columns:minmax(0,1fr);gap:36px}}
 @media(max-width:680px){.trouver kbd{display:none}.marque{gap:16px}.compte{padding:24px 20px}.gardiens{gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.gardiens a,.gardiens a:not([style]){display:grid;justify-items:center;align-content:center;gap:2px;min-height:78px;padding:8px 4px;font-size:15px;background-position:left;background-size:cover;box-shadow:inset 0 0 0 99px #0d151b80}.gardiens .cl{display:none}.gardiens .n{margin:0;font-size:19px}.jour{gap:10px}.jour a{min-height:190px;padding:14px}.jour b{font-size:18px}.faire a{padding:14px;gap:12px}}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=e5614a8a"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=5747b440"></script>
 <main class="large">
 <header class="marque"><span id="logo" style="display:contents"></span><div><h1 id="nom">Catalyst</h1><p>Quoi farmer, quoi garder, quoi jouer. En PvE.</p></div></header>
 <button type="button" class="d-champ trouver" id="trouver" hidden><i class="nv nv-loupe"></i>Arme, exotique ou build<kbd>/</kbd></button>
@@ -42,7 +42,7 @@ footer{padding-block:var(--espace) 48px;color:var(--mut);font-size:15px}
 <section class="d-section" id="s-parties"><h2>Tout ce que tu peux faire</h2><div class="parties" id="parties"></div></section>
 <div data-installer></div>
 </main>
-<footer class="large">Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes&nbsp;: © Bungie. Symboles&nbsp;: justrealmilk/destiny-icons (CC0).</footer>
+<footer class="large"><p data-credits></p></footer>
 <script>{
 const $=i=>document.getElementById(i),esc=D2.esc,site=D2.lien('compte'),va=(id,a='')=>esc((D2.lien(id)||'#')+a);
 $('logo').innerHTML=D2.logo;$('nom').textContent=D2.NOM;
@@ -112,8 +112,8 @@ if(site){
   if(m.status==='fulfilled')DIR=m.value;
   if(v.status==='fulfilled')XUR=Object.values(v.value?.sales?.data?.['2190858386']?.saleItems||{}).map(i=>{const h=D.exotiques[i.itemHash]?i.itemHash:D.copies[i.itemHash],e=h&&D.exotiques[h];return e&&{...e,hash:h}}).filter(Boolean);
   dessineJour();dessineChasse()}
- const rot=Promise.all([lit(fetch('rotations/data/rotations.json?v=7346df42',{cache:'no-cache'})),script('rotations/calcul.js?v=c5068bfe')]).then(([d])=>{D=d;dessineJour();dessineChasse()});
- script('compte/bungie.js?v=dc521046').then(async()=>{try{compte(await D2Compte.lire())}catch{compte(null)}
+ const rot=Promise.all([lit(fetch('rotations/data/rotations.json?v=1c13d436',{cache:'no-cache'})),script('rotations/calcul.js?v=c5068bfe')]).then(([d])=>{D=d;dessineJour();dessineChasse()});
+ script('compte/bungie.js?v=d745532d').then(async()=>{try{compte(await D2Compte.lire())}catch{compte(null)}
   rot.then(direct).catch(()=>{});await notes()}).catch(()=>{if(cpt==='attente')$('compte').hidden=false});
  addEventListener('d2compte:maj',e=>{compte(e.detail.compte);notes().catch(()=>{})});
  /* La page peut rester ouverte longtemps dans l'appli installée */

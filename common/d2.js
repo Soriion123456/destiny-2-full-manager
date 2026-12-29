@@ -125,12 +125,15 @@ const D2=(()=>{
  function nav(n=document.querySelector('.d-nav')){if(!n)return;n.setAttribute('aria-label','Parties de l’app');
   const page=n.dataset.page,ici=PAGES.find(p=>p[0]===page),acc=lien('accueil');
   const onglet=([id,t],c='')=>{const u=lien(id);return u||id===page?`<li class="${c}"><a href="${esc(id===page?'#':u)}"${id===page?' aria-current="page"':''}><i class="nv nv-${id}"></i>${t}</a></li>`:''};
-  const suite=PAGES.filter(p=>SOUS_PLUS.includes(p[0])).map(p=>onglet(p,'suite')).join('');
-  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(page==='accueil'?'#':acc||lien('builds'))}">${logo}${NOM}</a><ul>${acc?onglet(ACCUEIL,'tel'):''}${PAGES.map(p=>onglet(p,SOUS_PLUS.includes(p[0])?'suite':'')).join('')}${suite?`<li class="tel"><button type="button" data-plus aria-haspopup="dialog"${SOUS_PLUS.includes(page)?' class="ici"':''}><i class="nv nv-plus"></i>Plus</button></li>`:''}</ul>${peutChercher?'<button type="button" class="d-loupe" data-cherche aria-label="Rechercher" title="Rechercher ( / )"><i class="nv nv-loupe"></i></button>':''}</div>`;
+  const suite=PAGES.filter(p=>SOUS_PLUS.includes(p[0])).map(p=>onglet(p,'d-nav-suite')).join('');
+  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(page==='accueil'?'#':acc||lien('builds'))}">${logo}${NOM}</a><ul>${acc?onglet(ACCUEIL,'d-nav-tel'):''}${PAGES.map(p=>onglet(p,SOUS_PLUS.includes(p[0])?'d-nav-suite':'')).join('')}${suite?`<li class="d-nav-tel"><button type="button" data-plus aria-haspopup="dialog"${SOUS_PLUS.includes(page)?' class="ici"':''}><i class="nv nv-plus"></i>Plus</button></li>`:''}</ul>${peutChercher?'<button type="button" class="d-loupe" data-cherche aria-label="Rechercher" title="Rechercher ( / )"><i class="nv nv-loupe"></i></button>':''}</div>`;
   if(ici&&!document.title.includes(NOM))document.title=`${ici[1]}, ${NOM}`;
   if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
   n.onclick=e=>{if(e.target.closest('[data-cherche]'))return cherche();if(e.target.closest('[data-plus]'))return panneau(`<ul class="d-suite">${peutChercher?'<li><button type="button" data-cherche><i class="nv nv-loupe"></i>Rechercher</button></li>':''}${suite.replace(/<a /g,'<a data-ferme ')}</ul>`,'Plus').querySelector('[data-cherche]')?.addEventListener('click',()=>cherche());const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
  nav();
+ /* Mention légale, la même partout : <p data-credits></p> dans le pied de page */
+ const credits=()=>{for(const n of document.querySelectorAll('[data-credits]'))n.innerHTML='Projet de fan, sans lien avec Bungie. Destiny 2, ses images et ses icônes&nbsp;: © Bungie. Symboles&nbsp;: justrealmilk/destiny-icons (CC0).'};
+ document.readyState==='loading'?document.addEventListener('DOMContentLoaded',credits):credits();
  /* Appli installable (dossier appli/) : seulement sur le site */
  if(!surClaude&&location.protocol.startsWith('http')){const t=(n,a)=>document.head.append(Object.assign(document.createElement(n),a));
   t('link',{rel:'manifest',href:base+'../manifest.webmanifest'});t('link',{rel:'apple-touch-icon',href:base+'../appli/icones/icone-180.png'});t('meta',{name:'theme-color',content:'#0b1217'});t('script',{src:base+'../appli/appli.js?v=9f812d49'})}

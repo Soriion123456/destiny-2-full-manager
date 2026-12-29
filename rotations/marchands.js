@@ -33,7 +33,7 @@ const D2Marchands = (() => {
         const plugs = [...(ic.sockets?.data?.[k]?.sockets || []).filter(s => s.plugHash && s.isVisible !== false).map(s => s.plugHash), ...Object.values(ic.reusablePlugs?.data?.[k]?.plugs || {}).flat().filter(p => p.enabled !== false).map(p => p.plugItemHash)].map(h => M.perks[h] || h);
         const n = w && plugs.length ? C.noter(v.itemHash, w.name.en, plugs) : null, m = moi(v.itemHash), cle = v.itemHash + ':' + plugs.join(); if (vus.has(cle)) continue; vus.add(cle);
         const interet = !m ? 0 : !m.a ? (x ? 2 : !n || n.res.niveau >= 3 ? 2 : 1) : n && n.res.niveau >= 3 && n.res.niveau > m.niveau ? 2 : 0;
-        armes.push({...base, w: w || x, exo: !!x, forme: w ? D2.rangNiveau(w.notes.meta || w.notes.categorie) : x.niveau, roll: n?.res || null, moi: m, interet});
+        armes.push({...base, w: w || x, exo: !!x, forme: (w || x).niveau, roll: n?.res || null, moi: m, interet});
       }
       const ordre = (a, b) => b.interet - a.interet || (b.roll?.niveau || 0) - (a.roll?.niveau || 0) || b.forme - a.forme;
       return {armes: armes.sort(ordre), catalyseurs, fin: Date.parse(rep.vendors?.data?.[id]?.nextRefreshDate) || null};

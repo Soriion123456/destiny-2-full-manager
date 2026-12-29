@@ -27,7 +27,7 @@
   const vue = () => { try { return !!sessionStorage.getItem('d2fm.compte.pauseVue'); } catch { return false; } };
   function expire(oui) {
     z.querySelector('.expire:not(.panne)')?.remove(); if (!oui) { try { sessionStorage.removeItem('d2fm.compte.pauseVue'); } catch {} return; }
-    if (surCompte() || vue()) return;
+    if (surCompte() || /\/(loadouts|inventaire)\//.test(location.pathname) || vue()) return; // ces pages ont leur propre bouton « Se reconnecter »
     const n = document.createElement('div'); n.className = 'expire'; n.innerHTML = '<span><b>Actualisation en pause</b><small>Reconnecte-toi à Bungie pour continuer.</small></span><button type="button" class="reprendre">Reprendre</button><button type="button" class="fermer" aria-label="Fermer">×</button>';
     n.querySelector('.fermer').onclick = () => { try { sessionStorage.setItem('d2fm.compte.pauseVue', '1'); } catch {} n.remove(); };
     n.querySelector('.reprendre').onclick = () => { try { C.connexion(); } catch { location.href = racine + 'compte/index.html'; } };
