@@ -50,13 +50,17 @@ function evaluer(w, owned, perks) {
   const complet = !!(choix.t1 && choix.t2);
   let p = ((choix.t1 ? POINTS[choix.t1.note] : 0) + (choix.t2 ? POINTS[choix.t2.note] : 0)) / 2;
   if (combo?.roll.rank === 'god' || l.some(c => c.vid)) p = Math.max(p, 4);
+  // roll conseillé par d'autres sources récentes : au moins Bon, Excellent si deux sources ou plus. Ancien god roll : jamais à démanteler
+  const dans = c => cols.t1.includes(c[0]) && cols.t2.includes(c[1]), cite = (w.cites || []).find(dans), ancien = p < 2 && (w.anciens || []).some(dans);
+  if (cite) p = Math.max(p, cite[2].length > 1 ? 4.5 : 4);
+  if (ancien && !cite) p = 2;
   const note = p >= 4.5 ? 'S' : LETTRES[Math.floor(p)];
   const cat = w.notes.categorie, faible = cat === 'D' || cat === 'F';
   let verdict = 'SA'.includes(note) ? 'garder' : 'BC'.includes(note) ? 'correct' : 'demanteler';
   if (verdict === 'garder' && faible) verdict = 'correct';
   /* Niveau affiché, de 4 (Excellent) à 1 (Faible). Il juge le roll seul : la force de l'arme a sa propre note */
   const niveau = p >= 4.5 || l.some(c => c.n) ? 4 : p >= 4 ? 3 : p >= 2 ? 2 : 1;
-  return {niveau, verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche};
+  return {niveau, verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche, cite: cite || null, ancien: ancien && !cite};
 }
 
 /** Lecture d'un CSV (guillemets, virgules et retours à la ligne compris). */

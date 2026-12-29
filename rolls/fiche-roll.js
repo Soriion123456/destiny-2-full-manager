@@ -6,7 +6,7 @@
    n.par.get(instanceId) -> {weapon, owned, res, autreVersion} */
 const D2Roll = (() => {
   const PHRASES = ['', 'À démanteler', 'En attendant mieux', 'À garder', 'À garder'];
-  const nivArme = w => D2.rangNiveau(w.notes.meta || w.notes.categorie), nivExo = x => x.niveau || D2.rangNiveau(x.notes.meta, true);
+  const nivArme = w => w.niveau || D2.rangNiveau(w.notes.meta || w.notes.categorie), nivExo = x => x.niveau || D2.rangNiveau(x.notes.meta, true);
   /** Du meilleur au moins bon */
   const ordre = (a, b) => b.res.niveau - a.res.niveau || b.res.score - a.res.score;
   /** copies : tous les exemplaires notés de la même arme, triés avec ordre */
@@ -18,6 +18,7 @@ const D2Roll = (() => {
   function conseil(x, perks) {
     const n = x.res.niveau, w = x.weapon;
     if (x.autreVersion) return 'Autre version de l\'arme : note moins sûre.';
+    if (x.res.ancien) return 'Ancien god roll, dépassé aujourd\'hui selon Aegis.';
     if (n > 2) return nivArme(w) === 1 ? 'Bon roll, mais l\'arme est faible : à garder en attendant mieux.' : '';
     const m = ['t1', 't2'].filter(k => !'SA'.includes(x.res.choix[k]?.note || 'F') && w.reco[k].length).map(k => perks[w.reco[k][0]].name).map(o => o.fr || o.en);
     return m.length ? `Vise ${m.join(' et ')}.` : '';

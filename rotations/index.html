@@ -54,7 +54,7 @@ footer{padding-top:56px;padding-bottom:80px;color:var(--mut);font-size:15px}
 <footer class="large">Projet de fan, sans lien avec Bungie. Destiny 2, ses images et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</footer>
 <script src="../compte/bungie.js?v=dc521046"></script><!-- compte -->
 <script src="calcul.js?v=c5068bfe"></script>
-<script src="../rolls/verdict.js?v=88d9bc98"></script>
+<script src="../rolls/verdict.js?v=be57ec0c"></script>
 <script src="marchands.js?v=851bca0e"></script>
 <script>
 {
@@ -105,7 +105,7 @@ function pourToi(lieux){if(!L)return '';const l=lieux.flatMap(x=>x.armes.map(h=>
 
 /* ---- Compte relié ---- */
 let outils=null;const J1=f=>f.then(r=>{if(!r.ok)throw 0;return r.json()});
-const chargeOutils=()=>outils??=Promise.all([J1(fetch('data/marchands.json?v=9e533761',{cache:'no-cache'})),J1(fetch('../rolls/data/rolls.json?v=bd5d9ec7',{cache:'no-cache'})),J1(fetch('../rolls/data/exotiques.json?v=20ebcdd5',{cache:'no-cache'}))]).catch(e=>{outils=null;throw e});
+const chargeOutils=()=>outils??=Promise.all([J1(fetch('data/marchands.json?v=9e533761',{cache:'no-cache'})),J1(fetch('../rolls/data/rolls.json?v=6a04b37e',{cache:'no-cache'})),J1(fetch('../rolls/data/exotiques.json?v=47c7da2d',{cache:'no-cache'}))]).catch(e=>{outils=null;throw e});
 async function monCompte(c){if(!c)return;const k=c.items.map(i=>i.instanceId).sort().join()+(c.collections?.nombre??'');if(k===signe0)return;const [M,rolls,exo]=await chargeOutils();signe0=k;CPT=c;
  L={...D2Marchands.lecteur(M,rolls,exo,c),perks:rolls.perks,exo:h=>exo.armes.find(w=>w.hashes.includes(+h))};montre()}
 let luM=0,enM=false;

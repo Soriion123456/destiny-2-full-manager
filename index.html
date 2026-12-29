@@ -106,8 +106,8 @@ if(site){
   cpt='ok';CPT=c;$('compte').hidden=$('s-parties').hidden=true;$('gardiens').hidden=false;
   $('gardiens').innerHTML=c.characters.map(p=>`<li><a href="${va('inventaire')}"${p.embleme?` style="background-image:url('${esc(encodeURI(p.embleme))}')"`:''}>${D2.classe(p.classType)}${D2.CLASSES[p.classType]}<span class="n">${+p.light||''}</span></a></li>`).join('');
   if(ROLL)ROLL.n=ROLL.R.noter(c);dessineFaire();dessineChasse()}
- async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=88d9bc98');await script('rolls/fiche-roll.js?v=d4699615');await script('rolls/tri.js?v=0699ea4c');
-  const [R,e,o]=await Promise.all([D2Roll.charger('rolls/'),lit(fetch('rolls/data/exotiques.json?v=20ebcdd5',{cache:'no-cache'})).catch(()=>null),lit(fetch('rolls/data/obtention.json?v=9faa1f32',{cache:'no-cache'})).catch(()=>null)]);EXO=e;OBT=o;ROLL={R,n:R.noter(CPT)};dessineFaire();dessineChasse()}
+ async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=be57ec0c');await script('rolls/fiche-roll.js?v=280b8835');await script('rolls/tri.js?v=0699ea4c');
+  const [R,e,o]=await Promise.all([D2Roll.charger('rolls/'),lit(fetch('rolls/data/exotiques.json?v=47c7da2d',{cache:'no-cache'})).catch(()=>null),lit(fetch('rolls/data/obtention.json?v=9faa1f32',{cache:'no-cache'})).catch(()=>null)]);EXO=e;OBT=o;ROLL={R,n:R.noter(CPT)};dessineFaire();dessineChasse()}
  async function direct(){const [m,v]=await Promise.allSettled([D2Compte.lirePublic('/Destiny2/Milestones/'),D2Compte.lirePublic('/Destiny2/Vendors/?components=400,401,402')]);
   if(m.status==='fulfilled')DIR=m.value;
   if(v.status==='fulfilled')XUR=Object.values(v.value?.sales?.data?.['2190858386']?.saleItems||{}).map(i=>{const h=D.exotiques[i.itemHash]?i.itemHash:D.copies[i.itemHash],e=h&&D.exotiques[h];return e&&{...e,hash:h}}).filter(Boolean);
