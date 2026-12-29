@@ -4,15 +4,16 @@ const BUNGIE = 'https://www.bungie.net/Platform/App/OAuth/Token/';
 
 export default {
   async fetch(req, env) {
+    const regle = env.CLIENT_ID && env.CLIENT_SECRET && !env.CLIENT_SECRET.startsWith('colle_ici');
     const permis = req.headers.get('Origin') === env.ORIGINE;
     const rendre = (corps, status = 200) => new Response(corps === null ? null : JSON.stringify(corps), {status, headers: {
       'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', Vary: 'Origin',
       ...(permis && {'Access-Control-Allow-Origin': env.ORIGINE, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type'})}});
     if (req.method === 'OPTIONS') return rendre(null, 204);
-    if (req.method === 'GET') return rendre({relais: 'catalyst', pret: !!(env.CLIENT_ID && env.CLIENT_SECRET)});
+    if (req.method === 'GET') return rendre({relais: 'catalyst', pret: !!regle});
     if (req.method !== 'POST') return rendre({error: 'methode'}, 405);
     if (!permis) return rendre({error: 'origine'}, 403);
-    if (!env.CLIENT_ID || !env.CLIENT_SECRET) return rendre({error: 'relais_non_regle'}, 500);
+    if (!regle) return rendre({error: 'relais_non_regle'}, 500);
 
     let d; try { d = await req.json(); } catch {}
     const texte = v => typeof v === 'string' && v.length > 0 && v.length < 5000;
