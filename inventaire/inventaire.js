@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), esc = D2.esc, C = window.D2Compte;
 const ARMES = [['kinetic', 'Arme cinétique'], ['energy', 'Arme énergétique'], ['power', 'Arme lourde']];
 const ARMURE = [['helmet', 'Casque'], ['arms', 'Gantelets'], ['chest', 'Torse'], ['legs', 'Jambes'], ['classItem', 'Objet de classe']];
-const SECTIONS = [['armes', 'Armes', ARMES], ['armure', 'Armure', ARMURE]], RANGES = 9, RANGEES = 3;
+const SECTIONS = [['armes', 'Armes', ARMES], ['armure', 'Armure', ARMURE]], RANGES = 9;
 const estArme = i => ARMES.some(a => a[0] === i.slot), nom = i => i.name.fr || i.name.en;
 const fold = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
 const COFFRE = '<i class="nv nv-inventaire"></i>', LOCK = '<span class="v"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg></span>';
@@ -59,16 +59,10 @@ function tuile(i, f) {
   const n = niveau(i), st = reglages.tri === 'stats' && !estArme(i), p = st ? total(i) || '' : i.power ?? '', pris = coche?.has(i.instanceId);
   return `<button type="button" class="o ${i.exotic ? 'exo' : i.tier === 5 ? 'leg' : ''}${f && !f(i) ? ' non' : ''}${enCours.has(i.instanceId) ? ' cours' : ''}${pris ? ' pris' : ''}" data-id="${i.instanceId}" ${coche ? `aria-pressed="${pris}"` : ''} draggable="${peut() && !coche}" title="${esc(nom(i))}${n ? ` : ${D2.NIVEAUX[n]}` : ''}" aria-label="${esc(nom(i))}${n ? `, ${D2.NIVEAUX[n]}` : ''}${p ? `, ${st ? 'total des stats' : 'puissance'} ${p}` : ''}${i.locked ? ', lock' : ''}">${D2.icone(i.hash, 0, src(i))}${i.locked ? LOCK : ''}<span class="s">${estArme(i) ? D2.element(i.element) : i.classType < 3 ? D2.classe(i.classType) : ''}${p}</span>${n ? barres(n) : ''}</button>`;
 }
-/* Nombre de cases sur trois rangées du coffre, la hauteur d'un personnage plein */
-function parRangees() {
-  const s = getComputedStyle(document.body), c = parseFloat(s.getPropertyValue('--case')), e = parseFloat(s.getPropertyValue('--pas')), g = $('grille'), n = compte.characters.length;
-  const large = g.clientWidth - (matchMedia('(max-width:1180px)').matches ? 0 : n * (4 * c + 2 * e + 24 + 28));
-  return Math.max(3, Math.floor((large + e) / (c + e))) * RANGEES;
-}
 function dessine() {
   if (!compte) return;
   if (tire) { attente = true; return; } // pas de nouveau dessin pendant un glisser
-  const actif = document.activeElement?.dataset?.id, f = filtre(), P = compte.characters, max = parRangees(), dernier = P.length;
+  const actif = document.activeElement?.dataset?.id, f = filtre(), P = compte.characters, max = Infinity, dernier = P.length;
   const vu = k => k === vue ? ' vu' : '', cible = (v, k) => `data-vers="${v}" data-col="${k}"`;
   let h = '<div class="tetes">' + P.map((p, k) => `<div class="nom" data-perso="${p.id}"${p.embleme ? ` style="background-image:linear-gradient(90deg,#0008,#0003),url('${esc(p.embleme)}')"` : ''}>${D2.classe(p.classType)}${esc(D2.CLASSES[p.classType])}${tete(p.id) || `<span class="p">${p.light || ''}</span>`}</div>`).join('')
     + `<div class="nom">${COFFRE}Coffre${tete('coffre') || (compte.coffre?.max ? `<span class="p">${compte.coffre.occupe}<small> / ${compte.coffre.max}</small></span>` : '')}</div></div>`;

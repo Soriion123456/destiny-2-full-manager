@@ -2,10 +2,10 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Inventaire</title>
 <meta name="description" content="Tes personnages et ton coffre côte à côte. Déplace tes armes, vois leur roll et leur note."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Inventaire Destiny 2"><meta property="og:description" content="Tes personnages et ton coffre côte à côte. Déplace tes armes, vois leur roll et leur note."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/inventaire/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=8f78429c">
+<link rel="stylesheet" href="../common/base.css?v=be132169">
 <style>
 body{--case:60px;--pas:6px}
-.page{max-width:1760px;margin-inline:auto;padding-inline:max(18px,2vw)}main{padding-bottom:110px}
+.page{margin-inline:auto}main{padding-bottom:110px}
 .tete{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between;padding-block:32px 24px}.tete h1{font-size:34px}.tete p{margin:6px 0 0;color:var(--mut)}
 .outils{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 760px}.outils .d-champ{width:auto;background:#0a1116;min-height:48px;flex:1 1 150px}.outils input.d-champ{flex:3 1 250px}
 /* Une colonne par personnage, puis le coffre */
@@ -65,10 +65,30 @@ body:not(.filtres) .outils select,body:not(.filtres) .legende{display:none}.filt
 @media(hover:none){.souris{display:none}}@media(hover:hover){.doigt{display:none}}
 /* Appli installée sur téléphone : les onglets du site sont en bas (common/base.css) */
 @media(display-mode:standalone) and (max-width:680px){.vues{top:0}#barre{bottom:62px}#fait{bottom:70px}body.coche #fait{bottom:202px}}
-</style></head><body><nav class="d-nav" data-page="inventaire"></nav><script src="../common/d2.js?v=2d39c6af"></script>
+
+/* === Version 4 : dense, tout le coffre visible, une barre d'outils === */
+body{--case:54px;--pas:3px;--large:none}main{padding-bottom:80px}
+.tete{padding-block:10px;gap:8px}.tete>div:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.outils{flex:1 1 100%;gap:6px}.outils .d-champ,.outils input.d-champ{min-height:38px;flex:0 1 170px}.outils input.d-champ{flex:1 1 260px}.outils .tri{white-space:nowrap}
+.legende{display:none}
+.grille{column-gap:18px;grid-template-columns:repeat(var(--n),calc(4*var(--case) + 2*var(--pas) + 18px)) minmax(0,1fr)}
+.tetes{top:50px;margin-bottom:0;padding-block:4px;background:#0c1319f2}
+.nom{min-height:46px;padding:4px 12px;font-size:16px;gap:10px}.nom .cl,.nom .nv{width:24px;height:24px}.nom .p{font-size:17px}.nom small{font-size:14px}
+.titre{margin:10px 0 0;border:0}.titre button{min-height:32px;padding:2px 12px;gap:10px;font-size:15px;background:#ffffff0f}.titre button::before{width:7px;height:7px}
+.sorte{min-height:24px;margin:4px 0 2px;font-size:14px}.sorte h3{font-size:14px;font-weight:500}.sorte button{min-height:24px}
+.perso{gap:8px;padding:3px;margin:-3px;min-height:0}@media(min-width:1181px){.perso>.porte,.perso>.rang{position:sticky;top:112px}.sorte.seul~.perso:not([data-vers]) .rang{grid-template-columns:repeat(4,var(--case))}}.coffre{padding:3px;margin:-3px;min-height:0;grid-auto-rows:max-content}
+.porte{min-height:calc(var(--case) + 26px)}
+.o .s{height:18px;font-size:13px;gap:3px;background:#141d24}.o .s i{font-size:12px}.o .n{height:4px;gap:1px}.o .v{width:14px;height:14px;padding:1px;right:2px;top:2px}
+.o:hover,.o:focus-visible{box-shadow:0 0 0 2px #fff}
+.d-pan>.d-niv b{font-size:22px}.vers{margin:18px -20px -24px;padding:6px 20px 12px;bottom:-24px}.vers button{min-height:50px;font-size:14px}.ou{margin-bottom:14px}.d-pan h3{margin:16px 0 8px}
+@media(max-width:1180px){.vues{top:50px;gap:3px;padding-block:4px}.vues button{min-height:44px;padding:4px 2px;font-size:14px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:6px}.vues button i{width:18px;height:18px}}
+@media(max-width:680px){body{--case:calc((100vw - 56px)/6)}.tete:has(#outils:not([hidden])){padding-block:8px 4px}.outils{gap:6px}.outils input.d-champ{flex:1 1 40%!important}.outils #plus-filtres,.outils #cocher{flex:0 0 auto;padding:6px 10px}.vues{top:52px}.vues button{grid-template-columns:auto;gap:2px;min-height:46px;font-size:13px}.outils .tri{display:none}body.filtres .outils .tri{display:inline-flex;order:3}.o .s{font-size:12px}}
+@media(display-mode:standalone) and (max-width:680px){.vues{top:0}}
+@media(pointer:coarse){.titre button{min-height:40px}.sorte button{min-height:36px}}
+</style></head><body><nav class="d-nav" data-page="inventaire"></nav><script src="../common/d2.js?v=b84e6c03"></script>
 <header class="page tete"><div><h1>Inventaire</h1><p><span class="souris">Clique sur une arme pour voir son roll et sa note. Glisse-la pour la déplacer.</span><span class="doigt">Touche une arme pour voir son roll et sa note, ou la déplacer.</span></p></div>
 <div class="outils" id="outils" hidden><input type="search" class="d-champ" id="q" autocomplete="off" aria-label="Chercher dans l'inventaire" placeholder="Nom, type, élément ou perk" title="Tape - devant un mot pour l'exclure."><button type="button" class="d-btn" id="plus-filtres" aria-expanded="false">Filtres</button>
-<select class="d-champ" id="tri" aria-label="Trier le coffre"><option value="note">Tri : note</option><option value="recent">Tri : récents</option><option value="stats">Tri : stats d'armure</option><option value="power">Tri : puissance</option><option value="type">Tri : type</option><option value="nom">Tri : nom</option></select><button type="button" class="d-btn" id="cocher" aria-pressed="false" hidden>Sélectionner</button>
+<select class="d-champ" id="tri" aria-label="Trier le coffre"><option value="note">Tri : note</option><option value="recent">Tri : récents</option><option value="stats">Tri : stats d'armure</option><option value="power">Tri : puissance</option><option value="type">Tri : type</option><option value="nom">Tri : nom</option></select><button type="button" class="d-btn" id="cocher" aria-pressed="false" hidden>Sélectionner</button><a class="d-btn tri" href="../rolls/index.html#tri">Faire le tri</a>
 <div class="filtres-plus"><select class="d-champ" id="note" aria-label="Filtrer par note"><option value="">Note : toutes</option><option value="4">Excellent</option><option value="3">Bon</option><option value="2">Situationnel</option><option value="1">Faible</option><option value="0">Pas de note</option></select>
 <select class="d-champ" id="type" aria-label="Filtrer par type"><option value="">Type : tous</option></select>
 <select class="d-champ" id="element" aria-label="Filtrer par élément"><option value="">Élément : tous</option><option value="kinetic">Cinétique</option><option value="arc">Cryo-électrique</option><option value="solar">Solaire</option><option value="void">Abyssal</option><option value="stasis">Stase</option><option value="strand">Filobscur</option></select>
@@ -79,5 +99,5 @@ body:not(.filtres) .outils select,body:not(.filtres) .legende{display:none}.filt
 <script src="../compte/bungie.js?v=5f874013"></script>
 <script src="../rolls/verdict.js?v=be57ec0c"></script>
 <script src="../rolls/fiche-roll.js?v=280b8835"></script>
-<script src="inventaire.js?v=faa14465"></script>
+<script src="inventaire.js?v=3efd7802"></script>
 </body></html>

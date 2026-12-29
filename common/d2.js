@@ -16,10 +16,10 @@ const D2=(()=>{
  const local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
  const PAGES=[
   ['inventaire','Inventaire','../inventaire/index.html',null],
+  ['rolls','Armes','../rolls/index.html','https://claude.ai/artifact/RoVDjsLQXPgRcBSg9zWGsx'],
   ['builds','Builds','../builds/index.html','https://claude.ai/artifact/Jxd1TVjtvdsNVTWu1ZEUgo'],
   ['loadouts','Loadouts','../loadouts/index.html','https://claude.ai/artifact/6VEkgAABDmXX7XqWz6beUX'],
   ['armures','Armures','../armures/index.html',null],
-  ['rolls','Armes','../rolls/index.html','https://claude.ai/artifact/RoVDjsLQXPgRcBSg9zWGsx'],
   ['rotations','Rotations','../rotations/index.html',null],
   ['compte','Compte','../compte/index.html',null]];
  const SOUS_PLUS=['armures','rotations','compte'];/* rangés derrière « Plus » sur téléphone */
@@ -126,7 +126,7 @@ const D2=(()=>{
   const page=n.dataset.page,ici=PAGES.find(p=>p[0]===page),acc=lien('accueil');
   const onglet=([id,t],c='')=>{const u=lien(id);return u||id===page?`<li class="${c}"><a href="${esc(id===page?'#':u)}"${id===page?' aria-current="page"':''}><i class="nv nv-${id}"></i>${t}</a></li>`:''};
   const suite=PAGES.filter(p=>SOUS_PLUS.includes(p[0])).map(p=>onglet(p,'d-nav-suite')).join('');
-  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(page==='accueil'?'#':acc||lien('builds'))}">${logo}${NOM}</a><ul>${acc?onglet(ACCUEIL,'d-nav-tel'):''}${PAGES.map(p=>onglet(p,SOUS_PLUS.includes(p[0])?'d-nav-suite':'')).join('')}${suite?`<li class="d-nav-tel"><button type="button" data-plus aria-haspopup="dialog"${SOUS_PLUS.includes(page)?' class="ici"':''}><i class="nv nv-plus"></i>Plus</button></li>`:''}</ul>${peutChercher?'<button type="button" class="d-loupe" data-cherche aria-label="Rechercher" title="Rechercher ( / )"><i class="nv nv-loupe"></i></button>':''}</div>`;
+  n.innerHTML=`<div class="d-nav-in"><a class="d-logo" href="${esc(page==='accueil'?'#':acc||lien('builds'))}">${logo}${NOM}</a><ul>${acc?onglet(ACCUEIL,'d-nav-tel'):''}${PAGES.map(p=>onglet(p,p[0]==='compte'?'d-nav-suite d-nav-cpt':SOUS_PLUS.includes(p[0])?'d-nav-suite':'')).join('')}${suite?`<li class="d-nav-tel"><button type="button" data-plus aria-haspopup="dialog"${SOUS_PLUS.includes(page)?' class="ici"':''}><i class="nv nv-plus"></i>Plus</button></li>`:''}</ul>${peutChercher?'<button type="button" class="d-loupe" data-cherche aria-label="Rechercher" title="Rechercher ( / )"><i class="nv nv-loupe"></i><span>Arme, exotique, build…</span><kbd>/</kbd></button>':''}${lien('compte')?`<a class="d-moi" href="${esc(page==='compte'?'#':lien('compte'))}"${page==='compte'?' aria-current="page"':''} aria-label="Mon compte" title="Mon compte"><i class="nv nv-compte"></i></a>`:''}</div>`;
   if(ici&&!document.title.includes(NOM))document.title=`${ici[1]}, ${NOM}`;
   if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
   n.onclick=e=>{if(e.target.closest('[data-cherche]'))return cherche();if(e.target.closest('[data-plus]'))return panneau(`<ul class="d-suite">${peutChercher?'<li><button type="button" data-cherche><i class="nv nv-loupe"></i>Rechercher</button></li>':''}${suite.replace(/<a /g,'<a data-ferme ')}</ul>`,'Plus').querySelector('[data-cherche]')?.addEventListener('click',()=>cherche());const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
