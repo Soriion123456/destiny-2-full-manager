@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Catalyst</title>
 <meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français. Trois grandes entrées égales : créer un build autour d'un exotique, gérer ses loadouts, savoir si une arme et son roll valent le coup. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="common/base.css?v=53f2cfc8">
+<link rel="stylesheet" href="common/base.css?v=7cfc3311">
 <style>
 body{--voy-x:200px;--voy-y:-250px}
 .marque{display:flex;align-items:center;gap:26px;padding-block:clamp(44px,8vw,96px) clamp(40px,6vw,72px)}
@@ -23,11 +23,12 @@ body{--voy-x:200px;--voy-y:-250px}
 footer{padding-block:var(--espace) 48px;color:var(--mut);font-size:15px}
 @media(max-width:900px){.parties,.parties:has(a:nth-child(5)){grid-template-columns:minmax(0,1fr)}.parties:has(a:nth-child(5)) a:nth-child(n){grid-column:auto}.parties a{grid-template-rows:200px auto}.marque{gap:18px}.compte{padding:24px 20px}.texte{padding:24px 20px 28px}}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=c23117f1"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=c0a5fb08"></script>
 <main class="large">
 <header class="marque"><span id="logo" style="display:contents"></span><div><h1 id="nom">Catalyst</h1><p id="phrase">Tes builds, tes loadouts et tes rolls au même endroit.</p></div></header>
 <div class="parties" id="parties"></div>
 <section class="d-section compte" id="compte" hidden><div><h2 id="titre-compte">Relie ton compte Bungie</h2><p id="texte-compte">Tes personnages, tes armes et tes loadouts du jeu s’affichent alors tout seuls dans l’app.</p><ul class="persos" id="persos" hidden></ul></div><a class="d-btn go" id="lien-compte">Relier mon compte</a></section>
+<div data-installer></div>
 </main>
 <footer class="large">Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes&nbsp;: © Bungie. Symboles&nbsp;: justrealmilk/destiny-icons (CC0).</footer>
 <script>{
@@ -48,6 +49,6 @@ $('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,t,c,x,art,img])=>`<a 
 if(site){$('compte').hidden=false;$('lien-compte').href=site;
  const montre=c=>{if(!c?.characters?.length)return;$('titre-compte').textContent='Tes Gardiens';$('texte-compte').hidden=true;$('lien-compte').textContent='Mon compte';$('lien-compte').classList.remove('go');$('persos').hidden=false;
   $('persos').innerHTML=c.characters.map(p=>`<li><i class="cl cl${+p.classType}"></i>${D2.esc(D2.CLASSES[p.classType])} · ${+p.light||'?'}</li>`).join('')};
- const j=document.createElement('script');j.src='compte/bungie.js?v=437c4a74';j.onload=()=>D2Compte.lire().then(montre).catch(()=>{});document.head.append(j);
+ const j=document.createElement('script');j.src='compte/bungie.js?v=6396f98c';j.onload=()=>D2Compte.lire().then(montre).catch(()=>{});document.head.append(j);
  addEventListener('d2compte:maj',e=>montre(e.detail.compte))}
 }</script></body></html>

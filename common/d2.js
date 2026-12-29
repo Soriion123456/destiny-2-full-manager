@@ -102,5 +102,8 @@ const D2=(()=>{
   if(!document.querySelector('link[rel~=icon]')){const l=document.createElement('link');l.rel='icon';l.href='data:image/svg+xml,'+encodeURIComponent(logo.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('>','><rect width="32" height="32" fill="#0d151b"/>'));document.head.append(l)}
   n.onclick=e=>{const a=e.target.closest('[aria-current],[href="#"]');if(a){e.preventDefault();scrollTo({top:0})}}}
  nav();
+ /* Appli installable (dossier appli/) : seulement sur le site */
+ if(!surClaude&&location.protocol.startsWith('http')){const t=(n,a)=>document.head.append(Object.assign(document.createElement(n),a));
+  t('link',{rel:'manifest',href:base+'../manifest.webmanifest'});t('link',{rel:'apple-touch-icon',href:base+'../appli/icones/icone-180.png'});t('meta',{name:'theme-color',content:'#0b1217'});t('script',{src:base+'../appli/appli.js?v=9f812d49'})}
  return{NOM,logo,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,niveau,rangNiveau,NIVEAUX,panneau,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
 })();

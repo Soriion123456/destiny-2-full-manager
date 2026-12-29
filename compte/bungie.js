@@ -2,7 +2,7 @@
    Mode d'emploi : README.md. Rien n'est modifié dans le jeu en dehors des fonctions de `ecriture`, appelées sur demande de la personne. */
 window.D2Compte = (() => {
   const BASE = 'https://www.bungie.net', API = BASE + '/Platform', ICONES = BASE + '/common/destiny2_content/icons/';
-  const K = {conf: 'd2fm.compte.config', jeton: 'd2fm.compte.jeton', eq: 'd2fm.compte.equipement', etat: 'd2fm.compte.etat', suite: 'd2fm.compte.suite', lecture: 'd2fm.compte.lectureSeule'};
+  const K = {conf: 'd2fm.compte.config', jeton: 'd2fm.compte.jeton', eq: 'd2fm.compte.equipement', etat: 'd2fm.compte.etat', lecture: 'd2fm.compte.lectureSeule'};
   const racine = new URL('.', document.currentScript.src).href;
   const EMPL = {1498876634: 'kinetic', 2465295065: 'energy', 953998645: 'power', 3448274439: 'helmet', 3551918588: 'arms', 14239492: 'chest', 20886954: 'legs', 1585787867: 'classItem', 3284755031: 'subclass'};
   const ARMES = ['kinetic', 'energy', 'power'], ARMURE = ['helmet', 'arms', 'chest', 'legs', 'classItem'];
@@ -90,8 +90,9 @@ window.D2Compte = (() => {
   function connexion() {
     const c = config(); if (!c) throw new Erreur('config', 'Renseigne d’abord la clé d’API et le client_id.');
     const etat = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
-    sessionStorage.setItem(K.etat, etat);
-    if (location.href.startsWith(racine)) sessionStorage.removeItem(K.suite); else sessionStorage.setItem(K.suite, location.href);
+    const depart = {etat, suite: location.href.startsWith(racine) ? '' : location.href, limite: Date.now() + 15 * 60000};
+    try { sessionStorage.setItem(K.etat, JSON.stringify(depart)); } catch {}
+    ecrire(K.etat, depart); // aussi ici : sur Android, le retour peut s'ouvrir dans l'appli installée
     location.assign(`${BASE}/fr/OAuth/Authorize?client_id=${encodeURIComponent(c.clientId)}&response_type=code&state=${etat}`);
   }
   /** Traduit la raison donnée par Bungie, et la garde à la fin du message pour pouvoir dépanner. */
@@ -112,10 +113,12 @@ window.D2Compte = (() => {
     await pret;
     const u = new URL(location.href), code = u.searchParams.get('code'), refus = u.searchParams.get('error');
     if (!code && !refus) return false;
-    const attendu = sessionStorage.getItem(K.etat); sessionStorage.removeItem(K.etat);
+    let ici = null; try { ici = JSON.parse(sessionStorage.getItem(K.etat)); sessionStorage.removeItem(K.etat); } catch {}
+    const recu = u.searchParams.get('state'), departs = [ici, lireLS(K.etat)]; oter(K.etat); // un seul usage
+    const depart = recu && departs.find(d => d?.etat === recu && d.limite > Date.now());
     history.replaceState(null, '', u.pathname);
     if (refus) throw new Erreur('refus', 'La connexion a été annulée sur Bungie.');
-    if (!attendu || u.searchParams.get('state') !== attendu) throw new Erreur('etat', 'Cette connexion ne vient pas de cette page. Relance-la avec le bouton.');
+    if (!depart) throw new Erreur('etat', 'Cette connexion ne vient pas de cette page. Relance-la avec le bouton.');
     let r, d;
     try {
       r = relais ? await demander({code}) : await fetch(API + '/App/OAuth/Token/', {method: 'POST', body: new URLSearchParams({grant_type: 'authorization_code', code, client_id: config()?.clientId || ''})});
@@ -123,7 +126,7 @@ window.D2Compte = (() => {
     } catch { throw new Erreur('reseau', 'Bungie ne répond pas. Vérifie ta connexion, puis réessaie.'); }
     if (!r.ok || !d.access_token) throw refusJeton(d);
     garderJeton(d); oter(K.lecture); suivre();
-    const suite = sessionStorage.getItem(K.suite); sessionStorage.removeItem(K.suite);
+    const suite = depart.suite;
     if (suite && suite.startsWith(new URL('..', racine).href)) { location.replace(suite); return new Promise(() => {}); }
     return true;
   }

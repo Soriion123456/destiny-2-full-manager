@@ -69,7 +69,7 @@ function dessine() {
     }
   }
   $('grille').style.setProperty('--n', P.length); $('grille').innerHTML = h;
-  $('vues').hidden = false; $('vues').innerHTML = [...P.map(p => [D2.classe(p.classType), nomPerso(p)]), [COFFRE, 'Coffre']].map(([ic, t], k) => `<button type="button" data-vue="${k}" aria-pressed="${k === vue}">${ic}${esc(t)}</button>`).join('');
+  $('vues').hidden = false; $('vues').innerHTML = [...P.map(p => [D2.classe(p.classType), nomPerso(p), i => i.characterId === p.id]), [COFFRE, 'Coffre', i => i.location === 'vault']].map(([ic, t, ici], k) => `<button type="button" data-vue="${k}" aria-pressed="${k === vue}">${f ? `<span>${ic}${compte.items.filter(i => ici(i) && i.slot !== 'subclass' && f(i)).length}</span>` : ic}${esc(t)}</button>`).join('');
   if (actif) document.querySelector(`.o[data-id="${actif}"]`)?.focus({preventScroll: true});
 }
 function bandeau() {
@@ -171,7 +171,8 @@ document.addEventListener('click', e => {
   else if ('connexion' in d) { try { C.connexion(); } catch { location.href = '../compte/index.html'; } }
 });
 let frappe; $('q').addEventListener('input', () => { clearTimeout(frappe); frappe = setTimeout(dessine, 120); });
-$('note').addEventListener('change', dessine); $('tri').value = reglages.tri in TRIS ? reglages.tri : (reglages.tri = 'note');
+$('note').addEventListener('change', () => { $('plus-filtres').classList.toggle('actif', $('note').value !== ''); dessine(); });
+$('plus-filtres').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', document.body.classList.toggle('filtres'))); $('tri').value = reglages.tri in TRIS ? reglages.tri : (reglages.tri = 'note');
 $('tri').addEventListener('change', e => { reglages.tri = e.target.value; sauver(); dessine(); });
 let taille, largeur = innerWidth; addEventListener('resize', () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(taille); taille = setTimeout(dessine, 150); });
 /* Glisser : sur la colonne pour envoyer, sur l'objet équipé pour équiper */

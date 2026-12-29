@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><title>Mon compte Bungie</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=53f2cfc8">
+<link rel="stylesheet" href="../common/base.css?v=7cfc3311">
 <style>
 main{padding-block:8px 80px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .d-tete{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
@@ -16,7 +16,7 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 .persos button[aria-pressed=true]{outline:3px solid var(--act);outline-offset:2px}
 .persos b{font-size:22px}.persos .lum{font-size:26px;font-weight:700;color:var(--exo)}
 #contenu{display:grid;gap:24px;margin-top:24px}.mut{color:var(--mut)}
-</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=c23117f1"></script>
+</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=c0a5fb08"></script>
 <header class="large d-tete"><div><h1>Mon compte Bungie</h1><p id="etat" role="status">Ouverture…</p></div>
 <div class="barre"><button id="maj" class="d-btn go" hidden>Actualiser</button><button class="d-btn" id="reglages" hidden>Réglages</button><button class="d-btn" id="sortir" hidden>Déconnecter</button></div></header>
 <main class="large">
@@ -32,9 +32,10 @@ code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:an
 <section id="connecter" class="d-panneau" hidden><h2>Relie ton compte Destiny 2</h2><p>Retrouve tes personnages, tes armes et tes loadouts dans l’app.</p><button id="go" class="d-btn go">Se connecter avec Bungie</button><p class="mut">Tu te connectes sur le site de Bungie : ton mot de passe n’est jamais transmis à cette app. Elle lit ton équipement, et ne change quelque chose dans le jeu que si tu le demandes.</p></section>
 <section id="partage" class="d-panneau" hidden><h2>Dernière étape : le bouton pour tout le site</h2><p>La connexion marche dans ce navigateur. Pour avoir le bouton direct partout, téléphone compris :</p><ol><li>Clique sur « Copier les réglages ».</li><li><a id="fichier" target="_blank" rel="noopener" href="https://github.com/Soriion123456/destiny-2-full-manager/edit/main/compte/cle-bungie.json">Ouvre le fichier sur GitHub</a>, efface son contenu, colle, puis valide avec « Commit changes ».</li></ol><p class="mut">La clé d’API sera visible dans le code du site. C’est normal pour ce type de connexion : elle ne donne accès à aucun compte.</p><button id="copier" class="d-btn">Copier les réglages</button></section>
 <div id="compte" hidden><div id="persos" class="persos" role="group" aria-label="Personnage"></div><div id="contenu"></div></div>
+<div data-installer></div>
 </main>
 <footer class="large mut" style="padding-block:20px;font-size:14px">Images et noms du jeu © Bungie. Site de fan, sans lien avec Bungie.</footer>
-<script src="bungie.js?v=437c4a74"></script>
+<script src="bungie.js?v=6396f98c"></script>
 <script>{
 const C=D2Compte,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const CL=['Titan','Chasseur','Arcaniste'],EL={arc:'Cryo-électrique',solar:'Solaire',void:'Abyssal',stasis:'Stase',strand:'Filobscur',prismatic:'Prismatique',kinetic:'Cinétique'};
