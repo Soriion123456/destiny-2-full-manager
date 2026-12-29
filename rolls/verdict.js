@@ -9,6 +9,7 @@ function noterAttribut(w, col, h, perks) {
   if (i > 0) return {note: 'A', raison: 'conseillé'};
   const r = w.rolls.filter(r => r[col].includes(h));
   if (r.some(r => r.rank === 'god')) return w.reco[col].length ? {note: 'B', raison: 'bon dans certains combos'} : {note: 'A', raison: 'conseillé'};
+  if ((w.combos || []).some(c => c.vid && c[col === 't1' ? 'a' : 'b'] === h)) return {note: 'B', raison: 'bon dans certains combos'};
   if (r.length) return {note: 'C', raison: 'second choix'};
   // pas conseillé sur cette arme : sa valeur générale, plafonnée à C
   const t = perks[h]?.tier;
@@ -32,14 +33,16 @@ function evaluer(w, owned, perks) {
   for (const k of ['t1', 't2']) choix[k] = cols[k].map(h => ({h, ...noterAttribut(w, k, h, perks)})).sort((a, b) => POINTS[b.note] - POINTS[a.note])[0] || null;
   const combos = w.rolls.map(r => ({roll: r, a: r.t1.filter(h => cols.t1.includes(h)), b: r.t2.filter(h => cols.t2.includes(h))})).filter(c => c.a.length && c.b.length);
   const combo = combos.find(c => c.roll.rank === 'god') || combos[0] || null;
+  // combo complet présent sur l'exemplaire, avec son explication ; ceux cités en vidéo comptent comme recommandés
+  const l = (w.combos || []).filter(c => cols.t1.includes(c.a) && cols.t2.includes(c.b)), fiche = l.find(c => c.top) || l.find(c => c.vid) || l[0] || null;
   const complet = !!(choix.t1 && choix.t2);
   let p = ((choix.t1 ? POINTS[choix.t1.note] : 0) + (choix.t2 ? POINTS[choix.t2.note] : 0)) / 2;
-  if (combo?.roll.rank === 'god') p = Math.max(p, 4);
+  if (combo?.roll.rank === 'god' || l.some(c => c.vid)) p = Math.max(p, 4);
   const note = p >= 4.5 ? 'S' : LETTRES[Math.floor(p)];
   const cat = w.notes.categorie, faible = cat === 'D' || cat === 'F';
   let verdict = 'SA'.includes(note) ? 'garder' : 'BC'.includes(note) ? 'correct' : 'demanteler';
   if (verdict === 'garder' && faible) verdict = 'correct';
-  return {verdict, note, points: p, choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet};
+  return {verdict, note, points: p, choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche};
 }
 
 /** Lecture d'un CSV (guillemets, virgules et retours à la ligne compris). */

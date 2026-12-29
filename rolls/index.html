@@ -5,25 +5,30 @@
 <link rel="stylesheet" href="../common/base.css">
 <style>
 main{padding-bottom:20px}
-.onglets{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px}
-.onglets button{background:none;border:0;border-bottom:3px solid #0000;padding:10px 16px;font-weight:600;color:var(--mut);cursor:pointer}
-.onglets button[aria-selected=true]{color:var(--ink);border-color:var(--act)}
 /* Note : la lettre porte le sens, la couleur aide */
 .nt{display:inline-grid;place-items:center;width:var(--n,34px);height:var(--n,34px);font-weight:700;font-size:calc(var(--n,34px)*.58);line-height:1;color:#0d151b;background:#8fa0aa;flex:none}
 .nt[data-n=S]{background:#7fe0d2}.nt[data-n=A]{background:#6fdc97}.nt[data-n=B]{background:#cfe07a}.nt[data-n=C]{background:#f2cf63}.nt[data-n=D]{background:#f5a66b}.nt[data-n=F]{background:#ff9384}.nt[data-n="-"]{background:#ffffff1f;color:var(--mut)}
+/* Repères : losanges pour un attribut, symbole pour un verdict */
+.pp{display:inline-flex;gap:5px;align-items:center;flex:none;padding:0 2px}.pp i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid #ffffff66}.pp i.p{background:var(--act);border-color:var(--act)}
+.vt{display:inline-grid;place-items:center;width:var(--n,24px);height:var(--n,24px);flex:none;background:#8fa0aa;color:#0d151b}.vt svg{width:66%;height:66%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:square}
+.vt[data-v=garder]{background:var(--ok)}.vt[data-v=correct]{background:var(--moyen)}.vt[data-v=demanteler]{background:var(--bad)}
 /* Liste */
-.filtres{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(130px,1fr));gap:8px;margin-bottom:14px}.filtres label{display:grid;gap:4px;font-size:15px;color:var(--mut)}
+.filtres{display:grid;grid-template-columns:minmax(200px,2fr) repeat(3,minmax(130px,1fr));gap:8px;margin-bottom:12px}.filtres label{display:grid;gap:4px;font-size:15px;color:var(--mut)}
 .filtres select{background:#0a1116}
 .armes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:6px;list-style:none;margin:0;padding:0}
-.armes li>a{color:inherit;text-decoration:none}
-.armes button,.armes li>a{width:100%;height:100%;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:var(--panel);border:1px solid #ffffff14;padding:8px 12px 8px 8px;cursor:pointer}
-.armes button:hover,.armes li>a:hover{border-color:#fff;background:var(--panel2)}.armes d-ico,.tete d-ico.g{border:2px solid var(--leg)}
+.armes>li{display:flex;flex-direction:column;background:var(--panel);border:1px solid #ffffff14}
+.armes .une{color:inherit;text-decoration:none;flex:none;width:100%;display:grid;grid-template-columns:60px minmax(0,1fr) auto;gap:14px;align-items:center;text-align:left;background:none;border:0;padding:8px 12px 8px 8px;cursor:pointer}
+.armes .une:hover,.ex button:hover{background:var(--panel2);box-shadow:inset 0 0 0 1px #fff}.armes .une d-ico,.tete d-ico.g{border:2px solid var(--leg)}
 .armes b{display:block;font-weight:600;line-height:1.25}.armes small{display:block;color:var(--mut);font-size:15px;line-height:1.35}
 .armes .deux{display:flex;gap:4px}.armes .deux>span{display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mut)}
+.ex{list-style:none;margin:0;padding:0;border-top:1px solid #ffffff1f;background:#0a111680}
+.ex button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 10px;align-items:center;text-align:left;background:none;border:0;padding:7px 12px;cursor:pointer;line-height:1.3;font-size:15px}.ex li+li{border-top:1px solid #ffffff14}
+.ex button>small{text-align:right;font-size:14px}.ex .tout{display:block;color:var(--act)}.ex .court{display:flex;gap:5px;min-height:38px;padding:5px 12px}.ex .court .vt{--n:20px}.ex .court span:last-child{margin-left:5px}
 .verd{font-weight:700}.verd[data-v=garder]{color:var(--ok)}.verd[data-v=correct]{color:var(--moyen)}.verd[data-v=demanteler]{color:var(--bad)}
 .info{color:var(--mut)}.plus{margin-top:16px;text-align:center}
 .neuf{background:var(--panel);border-left:4px solid var(--act);padding:16px;margin-bottom:20px}.neuf h2{margin-bottom:10px}
-.barre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.barre .d-btn:not([aria-pressed=true]){background:#22313b}.barre .vt{--n:18px;margin-right:8px;vertical-align:-3px}
+.relie{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;background:var(--panel);border-left:4px solid var(--act);padding:14px 18px;margin-bottom:16px}.relie p{margin:0;max-width:70ch}
 /* Fiche */
 .retour{margin:20px 0 12px}
 .tete{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 30%,#17222a),#17222a 70%);padding:20px;border-top:2px solid var(--accent)}
@@ -31,161 +36,191 @@ main{padding-bottom:20px}
 .notes{display:flex;gap:8px}.notes>div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 12px;align-items:center;background:#0a1116b3;padding:12px 14px 12px 12px;width:210px}
 .notes .nt{--n:52px;grid-row:span 2}.notes b{align-self:end;line-height:1.2}.notes small{align-self:start;color:var(--mut);font-size:14px;line-height:1.3}
 .dit{background:var(--panel);padding:14px 20px;margin:0 0 20px}.dit p{margin:0;max-width:85ch}.dit p+p{margin-top:6px}
+.mes{margin:0 0 20px}.mes ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.exb{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:0 12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);padding:8px 16px 8px 8px;cursor:pointer;line-height:1.3;height:100%}.exb:hover{border-color:#fff}.exb[aria-pressed=true]{background:#2b5f86;border-color:#fff}.exb .vt{--n:32px}.exb .ic{display:flex;gap:4px}.exb b{display:block;font-weight:600}.exb small{color:var(--mut);font-size:15px}.exb[aria-pressed=true] small{color:#dcebf5}.exb[aria-pressed=true] .verd{color:inherit}
 .fiche{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.cols h3{font-size:17px;padding-bottom:8px;border-bottom:1px solid var(--line)}
-.fiche .aide{margin:0 0 12px;color:var(--mut)}.col h4{margin:14px 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
-.pk{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 28px;gap:12px;align-items:center;text-align:left;background:#0a111699;border:1px solid var(--line);padding:7px 10px 7px 7px;margin-top:4px;cursor:pointer;line-height:1.3}
-.pk .nt{--n:26px}.pk b{font-weight:600;display:block}.pk small{display:none;font-size:15px;color:var(--mut);margin-top:2px}
-.pk.bon{background:#1d3a40;border-color:#7fe0d280}.pk.bon small,.pk[aria-pressed=true] small{display:block}.pk.bon small{color:#cfe3e4}
-.pk:hover{border-color:#fff}.pk[aria-pressed=true]{background:#2b5f86;border-color:#fff;box-shadow:inset 4px 0 0 #fff}.pk[aria-pressed=true] small{color:#dcebf5}
+.fiche .aide{margin:4px 0 12px;color:var(--mut)}.aide .pp{vertical-align:middle;margin:0 2px 0 8px}.col h4{margin:14px 0 6px;font-size:15px;font-weight:600;color:var(--mut)}
+.pk{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:#0a111699;border:1px solid var(--line);padding:7px 10px 7px 7px;margin-top:4px;cursor:pointer;line-height:1.3}
+.pk b{font-weight:600;display:block}.pk .ro{display:block;font-size:14px;color:var(--mut)}.pk .ef{display:none;font-size:15px;color:var(--mut);margin-top:2px}
+.pk.bon{background:#1d3a40;border-color:#7fe0d280}.pk.bon .ef,.pk[aria-pressed=true] .ef{display:block}.pk.bon .ef{color:#cfe3e4}.pk.bon .ro{color:var(--act)}
+.pk:hover{border-color:#fff}.pk[aria-pressed=true]{background:#2b5f86;border-color:#fff;box-shadow:inset 4px 0 0 #fff}.pk[aria-pressed=true] .ef,.pk[aria-pressed=true] .ro{color:#dcebf5}.pk[aria-pressed=true] .pp i.p{background:#fff;border-color:#fff}
 .pk:not(.bon):not([aria-pressed=true]) d-ico{opacity:.6}
 .fins{margin-top:28px}.fins .cols{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}.fins ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}.fins li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:center;line-height:1.3;color:var(--mut)}.fins li.bon{color:var(--ink);font-weight:600}.fins li:not(.bon) d-ico{opacity:.55}
 aside{position:sticky;top:72px;display:grid;gap:12px}
 .res{padding:18px;background:#22313b}.res[data-v=garder]{background:#17603a}.res[data-v=correct]{background:#665417}.res[data-v=demanteler]{background:#7a2d27}
-.res .haut{display:flex;gap:14px;align-items:center}.res .haut .nt{--n:56px}.res h3{font-size:28px}.res p{margin:10px 0 0}.res ul{margin:10px 0 0;padding-left:20px}
-.combos{background:var(--panel);padding:18px}.combos ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.combo{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center;text-align:left;background:#0a111699;border:1px solid var(--line);padding:10px;cursor:pointer;line-height:1.3}
-.combo:hover{border-color:#fff}.combo[aria-pressed=true]{background:#2b5f86;border-color:#fff}.combo .ic{display:flex;align-items:center;gap:4px;grid-row:span 2}.combo b{font-weight:600}.combo small{color:var(--mut);font-size:15px}.combo[aria-pressed=true] small{color:#dcebf5}
-.mieux{background:var(--panel);padding:18px}.mieux .armes{margin-top:10px;grid-template-columns:minmax(0,1fr)}.mieux .armes button{background:#0a111699}
+.res .haut{display:flex;gap:14px;align-items:center}.res .haut .vt{--n:56px}.res h3{font-size:28px}.res p{margin:10px 0 0}.res ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}.res li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;line-height:1.35}.res .pp{align-self:start;margin-top:6px}.res .pp i.p{background:#fff;border-color:#fff}
+.combos{margin:0 0 28px}.combos ul{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.combo{width:100%;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:8px 12px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);padding:12px 14px;cursor:pointer;line-height:1.35}
+.combo:hover{border-color:#fff}.combo.top{border-top:2px solid var(--act)}.combo[aria-pressed=true]{background:#2b5f86;border-color:#fff}
+.combo .ic{display:flex;align-items:center;gap:4px}.combo b{font-weight:600;font-size:17px;line-height:1.25}.combo .si,.combo .tx{grid-column:1/-1}
+.si{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;font-weight:600;color:#e4ecef}.si span{display:inline-flex;gap:6px;align-items:center}.si svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;color:var(--accent);flex:none}.combo[aria-pressed=true] .si svg{color:#fff}
+.combo .tx{display:grid;gap:5px;font-size:15px;color:#cdd7dc;align-self:start}.combo .tx i{font-style:normal;color:var(--mut)}.combo[aria-pressed=true] .tx,.combo[aria-pressed=true] .tx i{color:#e6f0f7}
+.combo em{font-style:normal;display:block;font-size:14px;font-weight:600;color:var(--act)}.combo[aria-pressed=true] em{color:#fff}
+.combos .d-btn{display:none;width:100%;margin-top:8px}.vids ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:14px}.vids p{margin:0}.vids small{color:var(--mut);font-size:15px}
+.mieux{background:var(--panel);padding:18px}.mieux .armes{margin-top:10px;grid-template-columns:minmax(0,1fr)}.mieux .armes>li{background:#0a111699}
 section{padding-top:52px}.drop{border:2px dashed #ffffff59;padding:16px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:var(--panel)}.drop.over{border-color:#fff}.drop input{min-height:0;max-width:100%}
 .mini{display:none;position:sticky;bottom:8px;z-index:3;margin-top:12px;gap:12px;align-items:center;width:100%;text-align:left;padding:8px 12px 8px 8px;border:1px solid #fff;background:#22313b;font-weight:700;cursor:pointer;box-shadow:0 6px 24px #000a}.mini[data-v=garder]{background:#17603a}.mini[data-v=correct]{background:#665417}.mini[data-v=demanteler]{background:#7a2d27}.mini span:last-child{margin-left:auto;font-weight:400;font-size:15px}
 summary{cursor:pointer;padding:10px 0;font-weight:600}.err{color:var(--bad)}
 footer{padding-top:52px;padding-bottom:90px;color:var(--mut);font-size:15px}footer p,footer li{max-width:80ch}
-@media(max-width:1000px){.fiche{grid-template-columns:minmax(0,1fr)}aside{position:static}.tete{grid-template-columns:auto minmax(0,1fr)}.notes{grid-column:1/-1}.notes>div{flex:1;width:auto}.mini:not([hidden]){display:flex}}
+@media(max-width:1000px){.fiche{grid-template-columns:minmax(0,1fr)}aside{display:contents}.res{order:-1}.tete{grid-template-columns:auto minmax(0,1fr)}.notes{grid-column:1/-1}.notes>div{flex:1;width:auto}.mini:not([hidden]){display:flex}}
 @media(max-width:760px){.filtres{grid-template-columns:1fr 1fr}.filtres label:first-child{grid-column:1/-1}.fins .cols{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.tete{padding:14px;gap:14px}.tete d-ico.g{--t:68px!important}.notes>div{padding:10px;gap:0 10px}.notes .nt{--n:40px}.cols{gap:8px}.pk{grid-template:auto 1fr/36px minmax(0,1fr);padding:8px;gap:4px 8px;font-size:15px}.pk d-ico{--t:36px!important}.pk>span:nth-child(2){grid-row:span 2;align-self:center}.pk .nt{--n:24px;grid-area:2/1;justify-self:center;align-self:start}.pk small{font-size:14px}.dit{padding:14px 16px}}
+@media(max-width:560px){.combos ul{grid-template-columns:minmax(0,1fr)}.combos:not(.ouvert) li:nth-child(n+4){display:none}.combos:not(.ouvert) .d-btn{display:block}.exb,.mes li{width:100%}.barre{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw);scrollbar-width:none}.barre button{flex:none}.tete{padding:14px;gap:14px}.tete d-ico.g{--t:68px!important}.notes>div{padding:10px;gap:0 10px}.notes .nt{--n:40px}.cols{gap:8px}.pk{grid-template:auto 1fr/36px minmax(0,1fr);padding:8px;gap:4px 8px;font-size:15px}.pk d-ico{--t:36px!important}.pk>span:nth-child(2){grid-row:span 2;align-self:center}.pk .pp{grid-area:2/1;justify-self:center;align-self:start;gap:4px;margin-top:4px}.pk .pp i{width:7px;height:7px}.pk .ef{font-size:14px}.dit{padding:14px 16px}}
 </style></head><body><nav class="d-nav" data-page="rolls"></nav><script src="../common/d2.js"></script>
-<header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Choisis une arme : tu vois tout de suite sa note, les attributs à garder et les combos à viser en PvE.</p></header>
+<header class="d-tete large"><h1>Cette arme, je la garde ?</h1><p id="sous">Toutes les armes légendaires, notées pour le PvE. Tes exemplaires apparaissent directement sous chaque arme, avec l'avis.</p></header>
 <main class="large">
 <div id="vueListe"><div id="neuf" aria-live="polite"></div>
-<div class="onglets" role="tablist"><button role="tab" data-o="miennes" type="button">Mes armes</button><button role="tab" data-o="toutes" type="button">Toutes les armes</button></div>
 <div id="contenu"></div></div>
 <div id="vueFiche" hidden></div>
 </main>
 <footer class="large"><details id="calcul"><summary>Comment les notes sont calculées</summary>
 <ul><li><b>Dans sa catégorie :</b> la note du tableau PvE d'Aegis, qui compare l'arme aux autres du même type. Un S chez les glaives ne vaut donc pas un S chez les fusils de précision. Son rang E devient F ici.</li>
 <li><b>Méta générale :</b> notre calcul. La force de la famille d'armes en contenu difficile compte pour deux tiers, la note dans la catégorie pour un tiers. L'arme gagne jusqu'à un cran si Aegis la cite dans sa liste d'armes à avoir en priorité.</li>
-<li><b>Attribut :</b> S pour le premier choix de l'arme, A pour les autres conseillés, B s'il est bon dans certains combos seulement. Un attribut qui n'est pas conseillé sur cette arme garde sa valeur générale, sans dépasser C.</li>
-<li><b>Roll :</b> la moyenne des deux attributs principaux, au minimum A s'ils forment ensemble un combo recommandé. À partir de A, il est à garder. B ou C, correct. D ou F, à démanteler. Un très bon roll sur une arme classée D ou F reste « correct ». Le canon et le chargeur ne changent pas le verdict.</li></ul></details>
-<p>Un « bon roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, manifeste de Bungie pour les noms, les textes et la liste des attributs possibles. Données lues le 29 décembre 2026.</p>
+<li><b>Attribut :</b> trois losanges pour le meilleur choix sur cette arme, deux s'il est très bon, un s'il est bon dans certains combos seulement, aucun sinon.</li>
+<li><b>Exemplaire :</b> on regarde les deux attributs principaux. À garder si les deux sont très bons, ou s'ils forment un combo recommandé. Correct si un seul est très bon, ou si les deux sont seulement bons dans certains combos. À démanteler dans les autres cas. Une arme classée D ou F ne dépasse pas « Correct ». Le canon et le chargeur ne changent pas l'avis.</li>
+<li><b>Combos :</b> ils viennent des attributs conseillés par Aegis, des listes de 48klocs et des vidéos citées. La situation et l'explication sont écrites par nous, à partir de l'effet officiel de chaque attribut.</li></ul></details>
+<p>Un « bon roll » reste un avis d'experts, pas une règle du jeu. Sources : <a href="https://docs.google.com/spreadsheets/d/1JM-0SlxVDAi-C6rGVlLxa-J1WGewEeL8Qvq4htWZHhY" target="_blank" rel="noopener">tableau PvE d'Aegis</a> (juillet à décembre 2026), <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">48klocs/dim-wish-list-sources</a> (licence MIT, © 2019 Dave Solomon) pour les combos, les vidéos de <span id="srcv"></span>, manifeste de Bungie pour les noms, les textes et la liste des attributs possibles. Données lues le 29 décembre 2026.</p>
 <p>Projet de fan, sans lien avec Bungie. Destiny 2 et ses icônes : © Bungie. Symboles : justrealmilk/destiny-icons (CC0).</p></footer>
 <script src="../compte/bungie.js"></script><!-- compte -->
 <script src="verdict.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i),esc=D2.esc,USE={adds:'nettoyer les groupes',coriaces:'ennemis coriaces',boss:'dégâts sur les boss',utilitaire:'soutien et contrôle'};
+const $=i=>document.getElementById(i),esc=x=>D2.esc(x).replace(/« /g,'«\u00a0').replace(/ ([»:;?!])/g,'\u00a0$1'),USE={adds:'nettoyer les groupes',coriaces:'ennemis coriaces',boss:'dégâts sur les boss',utilitaire:'soutien et contrôle'};
 const KEY='d2fm.rolls',PTS={S:5,A:4,B:3,C:2,D:1,F:0};
-let D,C,onglet='toutes',filt='tous',max=60,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0;
+const ROLE={G:'Groupes',B:'Dégâts',S:'Survie',E:'Équipe',K:'Contrôle',A:'Compétences',M:'Munitions',D:'Déplacement',R:'Confort'},QUAL={S:'Roll excellent',A:'Très bon roll',B:'Roll moyen',C:'Roll moyen',D:'Roll faible',F:'Roll faible'},NIV={S:[3,'Meilleur choix'],A:[2,'Très bon'],B:[1,'Bon dans certains combos']};
+const SY={G:'<circle cx="4" cy="11.5" r="2.4"/><circle cx="12" cy="11.5" r="2.4"/><circle cx="8" cy="4.5" r="2.4"/>',B:'<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.8"/>',C:'<path d="M8 1.5 14 4v4c0 3.4-2.4 5.4-6 6.5C4.400 13.400 2 11.400 2 8V4Z"/>',S:'<path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4Z"/>',E:'<circle cx="5.500" cy="5" r="2.500"/><circle cx="11.500" cy="6" r="2"/><path d="M1.500 14c0-6 8-6 8 0M11 10.500c2.500-.5 3.800 1 3.800 3.500"/>',K:'<path d="M8 1.500v13M2.400 4.750l11.200 6.500M13.600 4.750 2.400 11.250"/>',A:'<path d="M9.500 1.500 3 9h4l-.8 5.500L13 7H8.700Z"/>',M:'<path d="M5 14.500V6.500C5 4.500 6.500 2.500 8 1.500c1.500 1 3 3 3 5v8Z"/>',D:'<path d="m2 3 5 5-5 5M8.500 3l5 5-5 5"/>',R:'<path d="M13.500 8A5.500 5.500 0 1 1 11.800 4M12.300 1v3.400H8.900"/>'};
+let D,C,filt='toutes',max=60,W=null,sel=new Set(),src=null,inv=null,persos={},saved=[],F={q:'',g:'',e:'',t:'meta'},neufs=[],posListe=0,MES=[],PAR=new Map();
 try{saved=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch{}};
 const nm=w=>w.name.fr||w.name.en,P=h=>D.perks[h],pn=h=>nm(P(h)),fold=x=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/’/g,"'").toLowerCase();
 const maj=s=>s[0].toUpperCase()+s.slice(1),et=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l.at(-1);
 const nt=(n,l)=>`<span class="nt" data-n="${n||'-'}" ${l?`role="img" aria-label="${l} ${n||'sans note'}"`:'aria-hidden="true"'}>${n||'?'}</span>`;
-const sous=w=>`${D2.element(w.element)} ${esc(w.type)}${w.version?', version '+w.version:''}`;
+const pp=n=>{const v=NIV[n];return v?`<span class="pp" role="img" aria-label="${v[1]}" title="${v[1]}">${[1,2,3].map(i=>`<i class="${i<=v[0]?'p':''}"></i>`).join('')}</span>`:''};
+const vt=v=>`<span class="vt" data-v="${v}" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="${{garder:'m3 8.500 3.500 3.500L13 4.500',correct:'M3 8h10',demanteler:'m4 4 8 8M12 4l-8 8'}[v]}"/></svg></span>`;
+const sit=l=>`<span class="si">${l.map(x=>`<span><svg viewBox="0 0 16 16" aria-hidden="true">${SY[x]}</svg>${D.situations[x]}</span>`).join('')}</span>`;
+const sous=w=>`${D2.element(w.element)} ${esc(w.type)}${w.version?', version '+w.version:''}${w.distinct?.length&&!w.version?`<br>Version avec ${esc(w.distinct.map(pn).join(' ou '))}`:''}`;
 const deux=w=>`<span class="deux"><span>${nt(w.notes.categorie,'Note dans sa catégorie')}type</span><span>${nt(w.notes.meta,'Note méta')}méta</span></span>`;
-const carte=(w,detail,droite,attr)=>`<li><button type="button" ${attr||`data-w="${D.weapons.indexOf(w)}"`}>${D2.icone(w.hashes[0],56)}<span><b>${esc(nm(w))}</b><small>${detail||sous(w)}</small></span>${droite||deux(w)}</button></li>`;
+const lieu=x=>x.i!=null?'En mémoire':x.location=='vault'?'Coffre':x.location=='postmaster'?'Commis des postes':x.characterId?(D2.CLASSES[persos[x.characterId]]||'Personnage')+(x.location=='equipped'?', équipée':''):'';
+const noms=x=>['t1','t2'].map(k=>x.res.choix[k]&&pn(x.res.choix[k].h)).filter(Boolean).join(' + ');
+const egal=x=>(PAR.get(x.weapon)||[]).filter(y=>y.res.points===x.res.points).length>1;
+const rang=x=>x.meilleur?egal(x)?', à égalité':', ton meilleur':x.exemplaires>1?', tu as mieux':'';
+const attr=x=>x.i!=null?`data-s="${x.i}"`:`data-i="${inv.items.indexOf(x)}"`;
+/* Une arme et, dessous, les exemplaires du compte */
+const court=(w,ex)=>`<ul class="ex"><li><button type="button" class="court" data-w="${D.weapons.indexOf(w)}">${ex.slice(0,6).map(x=>vt(x.res.verdict)).join('')}<span>${ex.length>1?`Tu en as ${ex.length}, le meilleur : `:'Tu l\'as : '}<span class="verd" data-v="${ex[0].res.verdict}">${VERDICT[ex[0].res.verdict].toLowerCase()}</span></span></button></li></ul>`;
+const carte=(w,ex=[],tous=ex.length)=>`<li><button type="button" class="une" data-w="${D.weapons.indexOf(w)}">${D2.icone(w.hashes[0],56)}<span><b>${esc(nm(w))}</b><small>${sous(w)}</small></span>${deux(w)}</button>${tous=='court'&&ex.length?court(w,ex):ex.length?`<ul class="ex">${ex.slice(0,3).map(x=>`<li><button type="button" ${attr(x)}>${vt(x.res.verdict)}<span><span class="verd" data-v="${x.res.verdict}">${VERDICT[x.res.verdict]}</span>${rang(x)}<small>${esc(noms(x))}</small></span><small>${esc(lieu(x))}</small></button></li>`).join('')}${ex.length>3?`<li><button type="button" class="tout" data-w="${D.weapons.indexOf(w)}">Voir les ${tous} exemplaires</button></li>`:''}</ul>`:''}</li>`;
 
 /* ---- Liste ---- */
-function dessineListe(){document.querySelectorAll('.onglets button').forEach(b=>b.setAttribute('aria-selected',b.dataset.o===onglet));onglet==='toutes'?toutes():miennes()}
-function toutes(){
- if(!$('q')){$('contenu').innerHTML=`<div class="filtres"><label>Chercher une arme ou un attribut<input type="search" class="d-champ" id="q" autocomplete="off" placeholder="Nom français ou anglais"></label>
+/* Réunit les armes du compte et les rolls gardés en mémoire, rangés par arme */
+function indexe(){const S=saved.map((s,i)=>{const w=D.weapons.find(w=>w.name.en===s.w),o=w&&s.p.map(h=>C.canon(h)??h),res=w&&evaluer(w,o,D.perks);return res&&{weapon:w,owned:o,res,i}}).filter(Boolean);
+ MES=[...(inv?.items||[]),...S];PAR=new Map();for(const x of MES){if(!PAR.has(x.weapon))PAR.set(x.weapon,[]);PAR.get(x.weapon).push(x)}for(const l of PAR.values())l.sort((a,b)=>b.res.points-a.res.points)}
+const VUE={miennes:()=>true,garder:x=>x.res.verdict=='garder',correct:x=>x.res.verdict=='correct',demanteler:x=>x.res.verdict=='demanteler',doublons:x=>PAR.get(x.weapon).length>1};
+function dessineListe(){
+ if(!$('q')){$('contenu').innerHTML=`<div id="relie"></div><div class="filtres"><label>Chercher une arme ou un attribut<input type="search" class="d-champ" id="q" autocomplete="off" placeholder="Nom français ou anglais"></label>
  <label>Type<select class="d-champ" id="fg"><option value="">Tous</option>${Object.entries(D.groupes).map(([k,v])=>`<option value="${k}">${maj(v)}</option>`).join('')}</select></label>
  <label>Élément<select class="d-champ" id="fe"><option value="">Tous</option>${Object.entries(D2.ELEMENTS).filter(([k])=>k!='prismatic').map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
- <label>Trier par<select class="d-champ" id="ft"><option value="meta">Méta générale</option><option value="cat">Note du type</option><option value="nom">Nom</option></select></label></div><p class="info" id="nb" aria-live="polite"></p><ul class="armes" id="grille"></ul><p class="plus"><button type="button" class="d-btn" id="plus">Afficher plus d'armes</button></p>`;
-  $('q').value=F.q;$('fg').value=F.g;$('fe').value=F.e;$('ft').value=F.t}
- const q=fold(F.q.trim()),v=n=>n?PTS[n]:-1,ids=q.length>2?new Set(Object.keys(D.perks).filter(h=>P(h).effet&&[P(h).name.fr,P(h).name.en].some(x=>fold(x).includes(q))).map(Number)):new Set();
- const r=w=>v(w.notes.meta)*10+v(w.notes.categorie)-w.rang/w.sur,c=w=>v(w.notes.categorie)*10-w.rang/w.sur;
- const l=D.weapons.filter(w=>(!F.g||w.groupe===F.g||w.groupe==='Other'&&w.type===D.weapons.find(x=>x.groupe===F.g).type&&F.g!=='Rocket_Sidearms')&&(!F.e||w.element===F.e)&&(!q||[w.name.en,w.name.fr].some(x=>fold(x).includes(q))||[...w.reco.t1,...w.reco.t2].some(h=>ids.has(h)))).sort(F.t==='nom'?(a,b)=>nm(a).localeCompare(nm(b),'fr'):F.t==='cat'?(a,b)=>c(b)-c(a):(a,b)=>r(b)-r(a));
- $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} légendaire${l.length>1?'s':''}${ids.size?'. Les armes où cet attribut est conseillé sont incluses':''}.`:'Aucune arme trouvée. Seules les armes légendaires sont notées ici.';
- $('grille').innerHTML=l.slice(0,max).map(w=>carte(w)).join('');$('plus').hidden=l.length<=max}
-const lieu=x=>x.location=='vault'?'Coffre':x.location=='postmaster'?'Commis des postes':x.characterId?(D2.CLASSES[persos[x.characterId]]||'Personnage')+(x.location=='equipped'?', équipée':''):'';
-const carteMienne=(x,attr)=>carte(x.weapon,`<span class="verd" data-v="${x.res.verdict}">${VERDICT[x.res.verdict]}</span>${x.meilleur?', ton meilleur sur '+x.exemplaires:x.exemplaires>1?', tu as mieux':''}<br>${esc(['t1','t2'].map(k=>x.res.choix[k]&&pn(x.res.choix[k].h)).filter(Boolean).join(' + '))}${lieu(x)?'<br>'+esc(lieu(x)):''}`,nt(x.res.note,'Note du roll'),attr);
-const sansAvis=()=>`<p>Ces armes légendaires ne sont pas jugées. Ça ne veut pas dire qu'elles sont mauvaises : regarde-les sur light.gg avant de les démanteler.</p><ul class="armes">${[...inv.sansAvis].sort((a,b)=>a.classee-b.classee||a.nom.localeCompare(b.nom,'fr')).map(x=>`<li><a href="https://www.light.gg/db/items/${x.hash}/" target="_blank" rel="noopener">${D2.icone(x.hash,56)}<span><b>${esc(x.nom)}</b><small>${x.classee?'Attributs non reconnus sur cet exemplaire':'Absente des classements utilisés'}${lieu(x)?'<br>'+esc(lieu(x)):''}</small></span><small>light.gg</small></a></li>`).join('')}</ul>`;
-function miennes(){const S=saved.map((s,i)=>{const w=D.weapons.find(w=>w.name.en===s.w),o=w&&s.p.map(h=>C.canon(h)??h),res=w&&evaluer(w,o,D.perks);return res&&{weapon:w,owned:o,res,i}}).filter(Boolean),enLigne=window.D2Compte?.statut().enLigne;
- let h='';
- if(inv?.erreur)h+=`<p class="err">${inv.erreur=='langue'?"Aucun attribut reconnu. Mets DIM en français ou en anglais dans ses réglages, puis refais l'export.":"Ce fichier ne ressemble pas à l'export d'armes de DIM. Il faut le fichier destiny-weapon.csv."}</p>`;
- if(inv?.items){const n=v=>inv.items.filter(x=>x.res.verdict==v).length,l=inv.items.filter(x=>filt=='tous'||(filt=='doublons'?x.exemplaires>1:x.res.verdict==filt)).sort((a,b)=>filt=='doublons'?nm(a.weapon).localeCompare(nm(b.weapon),'fr')||b.res.points-a.res.points:b.res.points-a.res.points||(PTS[b.weapon.notes.meta]??-1)-(PTS[a.weapon.notes.meta]??-1));
-  h+=`<div class="barre">${[['tous','Toutes',inv.items.length],...Object.entries(VERDICT).map(([k,t])=>[k,t,n(k)]),['doublons','En plusieurs exemplaires',inv.items.filter(x=>x.exemplaires>1).length],...(inv.sansAvis.length?[['sans','Sans avis',inv.sansAvis.length]]:[])].map(([k,t,c])=>`<button type="button" class="d-btn" data-f="${k}" aria-pressed="${k==filt}">${t} (${c})</button>`).join('')}</div>
-  <p class="info">${inv.quand?'Compte Bungie lu à '+esc(inv.quand)+'. ':''}${inv.items.length} armes notées sur ${inv.total}. Exotiques, non notées : ${inv.exotiques}.</p>
-  ${filt=='sans'?sansAvis():l.length?`<ul class="armes">${l.slice(0,max).map(x=>carteMienne(x,`data-i="${inv.items.indexOf(x)}"`)).join('')}</ul>`:'<p>Aucune arme dans cette liste.</p>'}${filt!='sans'&&l.length>max?'<p class="plus"><button type="button" class="d-btn" id="plus">Afficher plus d\'armes</button></p>':''}`}
- else if(enLigne)h+=`<p>${esc(inv?.message||'Relie ton compte Bungie : toutes tes armes seront notées, et les nouvelles apparaîtront ici toutes seules.')}</p><p><a class="d-btn go" href="../compte/">Ouvrir mon compte</a></p>`;
- else h+=`<p>La liste de tes armes se remplit toute seule sur le <a href="https://soriion123456.github.io/destiny-2-full-manager/rolls/" target="_blank" rel="noopener">site en ligne</a>, une fois ton compte Bungie relié. Ici, tu peux importer un fichier.</p>`;
- if(S.length)h+=`<section><h2>Rolls que tu as gardés en mémoire</h2><ul class="armes" style="margin-top:12px">${S.map(x=>carteMienne(x,`data-s="${x.i}"`)).join('')}</ul></section>`;
- if(!inv?.quand)h+=`<details ${enLigne?'':'open'}><summary>Importer mes armes depuis DIM</summary><p class="info">Dans <a href="https://app.destinyitemmanager.com" target="_blank" rel="noopener">DIM</a>, ouvre les réglages et télécharge le tableau des armes (destiny-weapon.csv). Le fichier reste dans ton navigateur.</p><div class="drop" id="drop"><label for="csv"><b>Fichier d'armes DIM</b></label><input type="file" id="csv" accept=".csv,text/csv"></div></details>`;
- $('contenu').innerHTML=h}
-function dessineNeufs(){$('neuf').innerHTML=neufs.length?`<div class="neuf"><h2>Vient de tomber</h2><ul class="armes">${neufs.map(x=>carteMienne(x,`data-i="${inv.items.indexOf(x)}"`)).join('')}</ul></div>`:''}
+ <label>Trier par<select class="d-champ" id="ft"></select></label></div><div class="barre" id="barre" role="group" aria-label="Armes à afficher"></div><p class="info" id="nb" aria-live="polite"></p><ul class="armes" id="grille"></ul><p class="plus"><button type="button" class="d-btn" id="plus">Afficher plus d'armes</button></p>`;
+  $('q').value=F.q;$('fg').value=F.g;$('fe').value=F.e}
+ const sans=inv?.sansAvis||[],n=k=>MES.filter(VUE[k]).length;
+ if(!MES.length&&!sans.length)filt='toutes';if(F.t=='roll'&&!MES.length)F.t='meta';
+ $('ft').innerHTML=[['meta','Méta générale'],['cat','Note du type'],...(MES.length?[['roll','Mes meilleurs rolls']]:[]),['nom','Nom']].map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$('ft').value=F.t;
+ $('barre').hidden=!MES.length&&!sans.length;$('barre').innerHTML=[['toutes','Toutes les armes'],['miennes',`Celles que j'ai (${PAR.size})`],...Object.entries(VERDICT).map(([k,t])=>[k,`${vt(k)}${t} (${n(k)})`]),['doublons',`En double (${[...PAR.values()].filter(l=>l.length>1).length})`],...(sans.length?[['sans',`Sans avis (${sans.length})`]]:[])].map(([k,t])=>`<button type="button" class="d-btn" data-f="${k}" aria-pressed="${k==filt}">${t}</button>`).join('');
+ relie();
+ const q=fold(F.q.trim());
+ if(filt=='sans'){const l=[...sans].filter(x=>!q||fold(x.nom).includes(q)).sort((a,b)=>a.classee-b.classee||a.nom.localeCompare(b.nom,'fr'));$('plus').hidden=true;
+  $('nb').textContent='Ces armes légendaires ne sont pas jugées. Ça ne veut pas dire qu\'elles sont mauvaises : regarde-les sur light.gg avant de les démanteler.';
+  $('grille').innerHTML=l.map(x=>`<li><a class="une" href="https://www.light.gg/db/items/${x.hash}/" target="_blank" rel="noopener">${D2.icone(x.hash,56)}<span><b>${esc(x.nom)}</b><small>${x.classee?'Attributs non reconnus sur cet exemplaire':'Absente des classements utilisés'}${lieu(x)?'<br>'+esc(lieu(x)):''}</small></span><small>light.gg</small></a></li>`).join('');return}
+ const v=n=>n?PTS[n]:-1,ids=q.length>2?new Set(Object.keys(D.perks).filter(h=>P(h).effet&&[P(h).name.fr,P(h).name.en].some(x=>fold(x).includes(q))).map(Number)):new Set();
+ const r=w=>v(w.notes.meta)*10+v(w.notes.categorie)-w.rang/w.sur,c=w=>v(w.notes.categorie)*10-w.rang/w.sur,ex=w=>filt=='toutes'?PAR.get(w)||[]:(PAR.get(w)||[]).filter(VUE[filt]),m=w=>(ex(w)[0]?.res.points??-9)*100+r(w);
+ const l=D.weapons.filter(w=>(filt=='toutes'||ex(w).length)&&(!F.g||w.groupe===F.g||w.groupe==='Other'&&w.type===D.weapons.find(x=>x.groupe===F.g).type&&F.g!=='Rocket_Sidearms')&&(!F.e||w.element===F.e)&&(!q||[w.name.en,w.name.fr].some(x=>fold(x).includes(q))||[...w.reco.t1,...w.reco.t2].some(h=>ids.has(h)))).sort(F.t==='nom'?(a,b)=>nm(a).localeCompare(nm(b),'fr'):F.t==='cat'?(a,b)=>c(b)-c(a):F.t==='roll'?(a,b)=>m(b)-m(a):(a,b)=>r(b)-r(a));
+ const possede=filt=='toutes'?l.filter(w=>PAR.has(w)).length:0;
+ $('nb').textContent=l.length?`${l.length} arme${l.length>1?'s':''} légendaire${l.length>1?'s':''}${possede?`, dont ${possede} que tu as`:''}${ids.size?'. Les armes où cet attribut est conseillé sont incluses':''}.${inv?.quand?` Compte lu à ${inv.quand}.`:''}`:filt=='toutes'?'Aucune arme trouvée. Seules les armes légendaires sont notées ici.':'Aucune arme dans cette liste.';
+ $('grille').innerHTML=l.slice(0,max).map(w=>carte(w,ex(w),filt=='toutes'?'court':PAR.get(w).length)).join('');$('plus').hidden=l.length<=max}
+/* Bandeau : relier le compte, ou importer un fichier */
+function relie(){const enLigne=window.D2Compte?.statut().enLigne,z=$('relie');if(inv?.items){z.innerHTML='';return}
+ if(z.innerHTML&&!inv)return;
+ z.innerHTML=(enLigne?`<div class="relie"><p>${esc(inv?.message||'Relie ton compte Bungie : tes exemplaires apparaîtront sous chaque arme, avec l\'avis. Les nouvelles armes s\'ajoutent toutes seules.')}</p><a class="d-btn go" href="../compte/">Ouvrir mon compte</a></div>`:`<div class="relie"><p>Sur le site en ligne, avec ton compte Bungie relié, tes exemplaires apparaissent sous chaque arme avec l'avis. Ici, tu peux importer un fichier.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/rolls/" target="_blank" rel="noopener">Ouvrir le site</a></div>`)
+ +`<details ${inv?.erreur?'open':''}><summary>Importer mes armes depuis DIM</summary>${inv?.erreur?`<p class="err">${inv.erreur=='langue'?"Aucun attribut reconnu. Mets DIM en français ou en anglais dans ses réglages, puis refais l'export.":"Ce fichier ne ressemble pas à l'export d'armes de DIM. Il faut le fichier destiny-weapon.csv."}</p>`:''}<p class="info">Dans <a href="https://app.destinyitemmanager.com" target="_blank" rel="noopener">DIM</a>, ouvre les réglages et télécharge le tableau des armes (destiny-weapon.csv). Le fichier reste dans ton navigateur.</p><div class="drop" id="drop"><label for="csv"><b>Fichier d'armes DIM</b></label><input type="file" id="csv" accept=".csv,text/csv"></div></details>`}
+function dessineNeufs(){$('neuf').innerHTML=neufs.length?`<div class="neuf"><h2>Vient de tomber</h2><ul class="armes">${neufs.map(x=>carte(x.weapon,[x])).join('')}</ul></div>`:''}
 
 /* ---- Fiche ---- */
 const connus=h=>P(h)&&P(h).effet!=null;
-function ouvrir(w,owned,origine){if($('vueFiche').hidden)posListe=scrollY;W=w;src=origine||null;sel=new Set((owned||[]).filter(connus));fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
+/* Sans exemplaire précisé, on montre le meilleur que tu as */
+function ouvrir(w,owned,origine){if($('vueFiche').hidden)posListe=scrollY;const x=owned?null:PAR.get(w)?.[0];if(x){owned=x.owned;origine=x}W=w;src=origine||null;sel=new Set((owned||[]).filter(connus));fiche();scrollTo({top:0});try{history.replaceState(null,'',origine?.id?'#arme='+origine.id:'#w='+w.hashes[0])}catch{}}
+function prendre(x){if(W!==x.weapon)return ouvrir(x.weapon,x.owned,x);src=x;sel=new Set(x.owned.filter(connus));selection();try{history.replaceState(null,'',x.id?'#arme='+x.id:'#w='+W.hashes[0])}catch{}}
 function fermer(){W=null;$('vueFiche').hidden=true;$('vueListe').hidden=false;document.querySelector('.d-tete').hidden=false;document.body.style.removeProperty('--accent');try{history.replaceState(null,'',location.pathname+location.search)}catch{}dessineListe();scrollTo({top:posListe})}
-const ligne=(k,h)=>{const n=noterAttribut(W,k,h,D.perks),bon='SA'.includes(n.note);return`<button type="button" class="pk ${bon?'bon':''}" data-p="${h}" aria-pressed="${sel.has(h)}">${D2.icone(h,44)}<span><b>${esc(pn(h))}</b><small>${esc(P(h).effet)}</small></span>${nt(n.note,'Note')}</button>`};
+const ligne=(k,h)=>{const n=noterAttribut(W,k,h,D.perks).note,ro=(P(h).roles||[]).filter(x=>ROLE[x]).slice(0,2).map(x=>ROLE[x]);return`<button type="button" class="pk ${n=='S'||n=='A'?'bon':''}" data-p="${h}" aria-pressed="${sel.has(h)}">${D2.icone(h,44)}<span><b>${esc(pn(h))}</b><span class="ro">${ro.join(', ')}</span><span class="ef">${esc(P(h).effet)}</span></span>${pp(n)}</button>`};
 function colonne(k,t){const l=W.pool[k].map(h=>[h,noterAttribut(W,k,h,D.perks).note]),r=h=>{const i=W.reco[k].indexOf(h);return i<0?99:i};l.sort((a,b)=>PTS[b[1]]-PTS[a[1]]||r(a[0])-r(b[0])||pn(a[0]).localeCompare(pn(b[0]),'fr'));
  const b=l.filter(x=>PTS[x[1]]>=4),m=l.filter(x=>x[1]=='B'),a=l.filter(x=>PTS[x[1]]<3);
  return`<div class="col"><h3>${t}</h3>${b.length?'<h4>À garder</h4>'+b.map(x=>ligne(k,x[0])).join(''):''}${m.length?'<h4>Bons dans certains combos</h4>'+m.map(x=>ligne(k,x[0])).join(''):''}${a.length?'<h4>Les autres</h4>'+a.map(x=>ligne(k,x[0])).join(''):''}</div>`}
-function combos(){const vu=new Set(),L=[];
- for(const r of [...W.rolls].sort((a,b)=>(b.rank=='god')-(a.rank=='god'))){if(r.rank!='god')continue;const o=k=>[...r[k]].sort((a,b)=>PTS[noterAttribut(W,k,b,D.perks).note]-PTS[noterAttribut(W,k,a,D.perks).note])[0],a=o('t1'),b=o('t2'),k=a+'-'+b;const d=L.find(x=>x.k===k);if(d){if(!d.u.includes(USE[r.use]))d.u.push(USE[r.use]);continue}L.push({k,a,b,u:[USE[r.use]]})}
- if(W.reco.t1[0]&&W.reco.t2[0]){const a=W.reco.t1[0],b=W.reco.t2[0],d=L.find(x=>x.k===a+'-'+b);if(d)d.top=1;else L.unshift({k:a+'-'+b,a,b,u:[],top:1})}
- return L.sort((a,b)=>!!b.top-!!a.top).slice(0,5)}
-const raisonNote=()=>{const f=D.familles[W.famille.id],g=D.groupes[W.groupe],t=[];
+const pourquoi=c=>c.why||[c.a,c.b].map(h=>`${pn(h)} : ${P(h).apport}.`).join(' ');
+function combo(c){const e=c.top?'Le meilleur en général':c.repli?'Solution de repli, en attendant mieux':c.vid?'Cité par '+et([...new Set(c.vid)].map(v=>D.videos[v].auteur)):'';
+ return`<li><button type="button" class="combo ${c.top?'top':''}" data-c="${c.a}-${c.b}"><span class="ic">${D2.icone(c.a,40)}${D2.icone(c.b,40)}</span><span>${e?`<em>${e}</em>`:''}<b>${esc(pn(c.a))} + ${esc(pn(c.b))}</b></span>${sit(c.s)}<span class="tx"><span><i>Pourquoi :</i> ${esc(pourquoi(c))}</span><span><i>À prendre :</i> ${esc(c.s.map(x=>D.quand[x]).slice(0,1).map(x=>x[0].toLowerCase()+x.slice(1)).join(' '))}</span>${c.lim?`<span><i>Attention :</i> ${esc(c.lim.map((x,i)=>i?x:x[0].toLowerCase()+x.slice(1)).join(' '))}</span>`:''}</span></button></li>`}
+const duree=t=>`${Math.floor(t/60)} min ${String(t%60).padStart(2,'0')}`;
+const videos=()=>W.videos?`<div class="mieux vids"><h3>En vidéo</h3><ul>${W.videos.map(x=>{const v=D.videos[x.v];return`<li><p><b>${esc(v.auteur)}</b> : ${esc(x.txt)}</p><small><a href="https://www.youtube.com/watch?v=${x.v}&amp;t=${x.t}s" target="_blank" rel="noopener">Voir le passage à ${duree(x.t)}</a>, vidéo en anglais du ${new Date(v.date+'T12:00').toLocaleDateString('fr-FR',{dateStyle:'long'})}</small></li>`}).join('')}</ul></div>`:'';
+const mes=()=>{const l=PAR.get(W)||[];$('mes').innerHTML=l.length?`<h2>${l.length>1?`Tes ${l.length} exemplaires`:'Ton exemplaire'}</h2><ul>${l.map(x=>`<li><button type="button" class="exb" ${attr(x)} aria-pressed="${x===src}">${vt(x.res.verdict)}<span class="ic">${['t1','t2'].map(k=>x.res.choix[k]?D2.icone(x.res.choix[k].h,36):'').join('')}</span><span><b><span class="verd" data-v="${x.res.verdict}">${VERDICT[x.res.verdict]}</span>${rang(x)}</b><small>${esc(noms(x))}${lieu(x)?'<br>'+esc(lieu(x)):''}</small></span></button></li>`).join('')}</ul>`:''};
+const raisonNote=()=>{const f=D.familles[W.famille.id],t=[],autre=W.distinct?D.weapons.find(x=>x!==W&&x.name.en===W.name.en):null;
  if(f)t.push(`<p><b>Sa famille, ${esc(W.famille.nom.fr)}, est notée ${f.note} :</b> ${esc(f.texte[0].toLowerCase()+f.texte.slice(1))}</p>`);
  else t.push('<p>Cette famille d\'armes n\'est pas classée par Aegis : pas de note méta.</p>');
  if(W.priorite)t.push(`<p><b>${W.priorite.choix==1?'Arme à avoir':'Bonne alternative'} pour :</b> ${esc(W.priorite.role)}.</p>`);
  if(W.ailleurs.length)t.push(`<p>Cette arme existe en plusieurs versions : ${esc(et(W.ailleurs.map(pn)))} ne tombe pas sur toutes.</p>`);
+ if(autre)t.push(`<p>Il existe une autre version de cette arme, avec d'autres attributs. <button type="button" class="d-btn" data-w="${D.weapons.indexOf(autre)}">Voir l'autre version</button></p>`);
  return t.join('')};
 function resultat(){const r=sel.size?evaluer(W,[...sel],D.perks):null,o=$('res');if(!o)return;
- if(!r||(!r.complet&&!src)){delete o.dataset.v;$('mini').hidden=true;o.innerHTML=`<h3>Ton roll</h3><p>${r?'Touche maintenant ton autre attribut principal.':'Touche les attributs de ton exemplaire dans les deux colonnes.'}</p>`;return}
- o.dataset.v=$('mini').dataset.v=r.verdict;$('mini').hidden=false;$('mini').innerHTML=`${nt(r.note,'Note du roll')}<span>${VERDICT[r.verdict]}</span><span>Voir pourquoi</span>`;const c=['t1','t2'].map(k=>r.choix[k]).filter(Boolean),n=c.map(x=>`<b>${esc(pn(x.h))}</b> (${x.note}) : ${x.raison}`);
- o.innerHTML=`<div class="haut">${nt(r.note,'Note du roll')}<div>${src?'Ton exemplaire'+(lieu(src)?', '+esc(lieu(src).toLowerCase()):''):'Ton roll'}<h3>${VERDICT[r.verdict]}</h3></div></div><ul>${n.map(x=>`<li>${x}</li>`).join('')}</ul>`+
- (r.combo?.roll.rank=='god'?`<p>Combo recommandé pour : ${et(r.usages.map(u=>USE[u]))}.</p>`:'')+
- (r.verdict=='garder'?'':r.faible&&'SA'.includes(r.note)?`<p>Très bon roll, mais l'arme est classée ${W.notes.categorie} dans sa catégorie. Garde-la en attendant mieux.</p>`:r.verdict=='correct'?'<p>Utilisable. Garde-la en attendant mieux.</p>':'<p>Tu peux la démanteler, sauf si tu y tiens.</p>')+
- (src?.meilleur?`<p>C'est ton meilleur roll sur ${src.exemplaires} exemplaires.</p>`:src?.exemplaires>1?`<p>Tu as un meilleur exemplaire de cette arme.</p>`:'')+
+ if(!r||(!r.complet&&!src)){delete o.dataset.v;$('mini').hidden=true;o.innerHTML=`<h3>Je la garde ?</h3><p>${r?'Touche maintenant ton autre attribut principal.':'Touche les attributs de ton exemplaire dans les deux colonnes, l\'avis s\'affiche ici.'}</p>`;return}
+ o.dataset.v=$('mini').dataset.v=r.verdict;$('mini').hidden=false;$('mini').innerHTML=`${vt(r.verdict)}<span>${VERDICT[r.verdict]}</span><span>Voir pourquoi</span>`;
+ const mieux=['t1','t2'].filter(k=>PTS[r.choix[k]?.note||'F']<4&&W.reco[k].length).map(k=>`${k=='t1'?'en premier':'en deuxième'}, ${W.reco[k].slice(0,2).map(h=>`<b>${esc(pn(h))}</b>`).join(' ou ')}`),bonRoll='SA'.includes(r.note);
+ o.innerHTML=`<div class="haut">${vt(r.verdict)}<div>${src?(src.i!=null?'Roll gardé en mémoire':'Ton exemplaire'+(lieu(src)?', '+esc(lieu(src).toLowerCase()):'')):'Ce roll'}<h3>${VERDICT[r.verdict]}</h3>${QUAL[r.note]}</div></div><ul>${['t1','t2'].map(k=>r.choix[k]).filter(Boolean).map(x=>`<li>${pp(x.note)||'<span class="pp"><i></i><i></i><i></i></span>'}<span><b>${esc(pn(x.h))}</b> : ${x.raison}</span></li>`).join('')}</ul>`+
+ (!bonRoll?'':r.fiche?`<p>${esc(pourquoi(r.fiche))}</p>`:r.combo?.roll.rank=='god'?`<p>Combo recommandé pour : ${et(r.usages.map(u=>USE[u]))}.</p>`:'')+
+ (mieux.length&&!bonRoll?`<p>Pour faire mieux, vise ${mieux.join(' ; ')}.</p>`:'')+
+ (r.verdict=='garder'?'':r.faible&&bonRoll?`<p>Très bon roll, mais l'arme est classée ${W.notes.categorie} dans sa catégorie. Garde-la en attendant mieux.</p>`:r.verdict=='correct'?'<p>Utilisable, garde-la en attendant mieux.</p>':'<p>Tu peux la démanteler, sauf si tu y tiens.</p>')+
+ (src?.meilleur?`<p>${egal(src)?`Un autre de tes ${src.exemplaires} exemplaires fait aussi bien.`:`C'est ton meilleur roll sur ${src.exemplaires} exemplaires.`}</p>`:src?.exemplaires>1?`<p>Tu as un meilleur exemplaire de cette arme.</p>`:'')+
  (src?.autreVersion?'<p>Ton exemplaire est une autre version de l\'arme : l\'avis est moins sûr.</p>':'')+
  (src?(src.i!=null?'<p><button type="button" class="d-btn" id="oublier">Retirer de ma mémoire</button></p>':''):'<p><button type="button" class="d-btn" id="garde">Garder en mémoire</button></p>');
 }
-function selection(){document.querySelectorAll('#vueFiche .pk').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.p)));document.querySelectorAll('.combo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.split('-').every(h=>sel.has(+h))));resultat()}
+function selection(){document.querySelectorAll('#vueFiche .pk').forEach(b=>b.setAttribute('aria-pressed',sel.has(+b.dataset.p)));document.querySelectorAll('.combo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.split('-').every(h=>sel.has(+h))));mes();resultat()}
 function fiche(){const w=W,g=D.groupes[w.groupe];$('vueListe').hidden=true;$('vueFiche').hidden=false;document.querySelector('.d-tete').hidden=true;document.body.style.setProperty('--accent',`var(--${w.element})`);
- const L=combos(),mieux=D.weapons.filter(x=>x.groupe===w.groupe&&x!==w&&x.rang<w.rang).slice(0,3);
+ const L=w.combos||[],mieux=D.weapons.filter(x=>x.groupe===w.groupe&&x!==w&&x.rang<w.rang).slice(0,3);
  const fin=(k,t)=>{const l=[...w.reco[k],...w.pool[k].filter(h=>!w.reco[k].includes(h))];return l.length?`<div><h3>${t}</h3><ul>${l.map((h,i)=>`<li class="${w.reco[k].includes(h)?'bon':''}">${D2.icone(h,36)}<span>${esc(pn(h))}${w.reco[k].includes(h)&&l.length>1?' <span class="info">conseillé</span>':''}</span></li>`).join('')}</ul></div>`:''};
  $('vueFiche').innerHTML=`<button type="button" class="d-btn retour" id="retour">Retour aux armes</button>
- <div class="tete">${D2.icone(w.hashes[0],96).replace('<d-ico','<d-ico class="g"')}<div><h2>${esc(nm(w))}</h2><p>${sous(w)}, ${esc(w.famille.nom.fr.toLowerCase())}${nm(w)!=w.name.en?`<br><span lang="en">${esc(w.name.en)}</span>`:''} · <a href="https://www.light.gg/db/items/${w.hashes[0]}/" target="_blank" rel="noopener">Voir sur light.gg</a></p></div>
+ <div class="tete">${D2.icone(w.hashes[0],96).replace('<d-ico','<d-ico class="g"')}<div><h2>${esc(nm(w))}</h2><p>${D2.element(w.element)} ${esc(w.type)}${w.version?', version '+w.version:''}, ${esc(w.famille.nom.fr.toLowerCase())}${nm(w)!=w.name.en?`<br><span lang="en">${esc(w.name.en)}</span>`:''} · <a href="https://www.light.gg/db/items/${w.hashes[0]}/" target="_blank" rel="noopener">Voir sur light.gg</a></p></div>
  <div class="notes"><div>${nt(w.notes.categorie,'Dans sa catégorie')}<b>Dans sa catégorie</b><small>${w.rang}${w.rang==1?'re':'e'} sur ${w.sur} ${esc(g)}</small></div><div>${nt(w.notes.meta,'Méta générale')}<b>Méta générale</b><small>face à toutes les armes</small></div></div></div>
- <div class="dit">${raisonNote()}</div>
- <div class="fiche"><div><p class="aide">Touche les attributs que tu as sur ton exemplaire. Les cases bleu-vert sont celles à garder.</p><div class="cols">${colonne('t1','Premier attribut')}${colonne('t2','Deuxième attribut')}</div><button type="button" class="mini" id="mini" hidden></button>
- <div class="fins"><h2>Les petits plus</h2><p class="info">Agréables à avoir, mais ils ne changent pas le verdict.</p><div class="cols">${fin('b','Canon')}${fin('m','Chargeur')}${fin('o','Attribut d\'origine')}</div></div></div>
+ <div class="dit">${raisonNote()}</div><div class="mes" id="mes"></div>
+ <div class="fiche"><div>${L.length?`<div class="combos"><h2>Combos à viser</h2><p class="aide">Touche un combo pour le voir dans les colonnes plus bas.</p><ul>${L.map(combo).join('')}</ul>${L.length>3?`<button type="button" class="d-btn" id="suite">Voir ${L.length-3>1?'les '+(L.length-3)+' autres combos':'l\'autre combo'}</button>`:''}</div>`:''}
+ <h2>Tous ses attributs</h2><p class="aide">Touche ceux de ton exemplaire. ${pp('S')} meilleur choix ${pp('A')} très bon ${pp('B')} bon dans certains combos</p><div class="cols">${colonne('t1','Premier attribut')}${colonne('t2','Deuxième attribut')}</div><button type="button" class="mini" id="mini" hidden></button>
+ <div class="fins"><h2>Les petits plus</h2><p class="info">Agréables à avoir, mais ils ne changent pas l'avis.</p><div class="cols">${fin('b','Canon')}${fin('m','Chargeur')}${fin('o','Attribut d\'origine')}</div></div></div>
  <aside><div class="res" id="res" aria-live="polite"></div>
- ${L.length?`<div class="combos"><h3>Combos à viser</h3><ol>${L.map(c=>`<li><button type="button" class="combo" data-c="${c.k}"><span class="ic">${D2.icone(c.a,40)}+${D2.icone(c.b,40)}</span><b>${esc(pn(c.a))} + ${esc(pn(c.b))}</b><small>${c.top?'Premier choix de chaque colonne'+(c.u.length?', '+c.u.join(', '):''):maj(c.u.join(', '))}</small></button></li>`).join('')}</ol></div>`:''}
+ ${videos()}
  ${mieux.length?`<div class="mieux"><h3>Mieux classées : ${esc(g)}</h3><ul class="armes">${mieux.map(x=>carte(x)).join('')}</ul></div>`:''}</aside></div>`;
  selection()}
 
 /* ---- Compte Bungie ---- */
 function recevoir(c,nouveaux){persos=Object.fromEntries(c.characters.map(p=>[p.id,p.classType]));inv=evaluerCompte(c.items,D,D2Compte.attributsPourVerdict);inv.quand=new Date(c.majA).toLocaleTimeString('fr-FR',{timeStyle:'short'});
- const ids=new Set([...(nouveaux||[]).map(i=>i.instanceId),...neufs.map(x=>x.id)]);neufs=inv.items.filter(x=>ids.has(x.id)).slice(0,6)}
+ const ids=new Set([...(nouveaux||[]).map(i=>i.instanceId),...neufs.map(x=>x.id)]);neufs=inv.items.filter(x=>ids.has(x.id)).slice(0,6);indexe()}
 const parAdresse=()=>{const m=/^#(arme|w)=(\d+)$/.exec(location.hash);if(!m)return false;if(m[1]=='w'){const w=C.arme(m[2]);if(w){ouvrir(w);return true}return false}const x=inv?.items?.find(x=>x.id===m[2]);if(x){ouvrir(x.weapon,x.owned,x);return true}return false};
-async function compte(){const B=window.D2Compte;if(!B||!B.statut().enLigne)return;try{const c=await B.lire();if(c){recevoir(c);onglet='miennes'}}catch(e){console.error(e);inv={message:'Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer.'}}}
-addEventListener('d2compte:maj',e=>{if(!D)return;recevoir(e.detail.compte,e.detail.changements?.nouveaux);dessineNeufs();if(W){if(src?.id&&!src.csv){const x=inv.items.find(x=>x.id===src.id);if(x)src=x}resultat()}else if(onglet==='miennes')dessineListe();if(!W)parAdresse()});
+async function compte(){const B=window.D2Compte;if(!B||!B.statut().enLigne)return;try{const c=await B.lire();if(c)recevoir(c)}catch(e){console.error(e);inv={message:'Tes armes n\'ont pas pu être lues. Ouvre la page du compte pour réessayer.'}}}
+addEventListener('d2compte:maj',e=>{if(!D)return;recevoir(e.detail.compte,e.detail.changements?.nouveaux);dessineNeufs();if(W){if(src?.id)src=inv.items.find(x=>x.id===src.id)||null;mes();resultat()}else dessineListe();if(!W)parAdresse()});
 addEventListener('hashchange',()=>D&&parAdresse());
-async function load(f){if(!f)return;inv=evaluerExport(await f.text(),D);filt='tous';miennes()}
+async function load(f){if(!f)return;inv=evaluerExport(await f.text(),D);indexe();filt=inv.items?'miennes':'toutes';dessineListe()}
 
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.o){onglet=d.o;max=60;$('contenu').innerHTML='';dessineListe()}
- else if(d.w)ouvrir(D.weapons[d.w]);
- else if(d.i){const x=inv.items[d.i];ouvrir(x.weapon,x.owned,x)}
- else if(d.s){const s=saved[d.s],w=D.weapons.find(w=>w.name.en===s.w);ouvrir(w,s.p.map(h=>C.canon(h)??h),{i:+d.s})}
- else if(d.f){filt=d.f;max=60;miennes()}
+ if(d.w)ouvrir(D.weapons[d.w]);
+ else if(d.i)prendre(inv.items[d.i]);
+ else if(d.s)prendre(MES.find(x=>x.i==d.s));
+ else if(d.f){filt=d.f;max=60;dessineListe()}
  else if(t.id=='plus'){max+=90;dessineListe()}
  else if(t.id=='retour')fermer();
+ else if(t.id=='suite')t.closest('.combos').classList.add('ouvert');
  else if(t.id=='mini')$('res').scrollIntoView({block:'center'});
  else if(d.p){const h=+d.p;src=null;const on=!sel.has(h);for(const k of['t1','t2'])if(W.pool[k].includes(h)&&on&&!W.pool[k=='t1'?'t2':'t1'].includes(h))W.pool[k].forEach(x=>sel.delete(x));on?sel.add(h):sel.delete(h);selection()}
  else if(d.c){src=null;sel=new Set(d.c.split('-').map(Number));selection()}
- else if(t.id=='garde'){saved.unshift({w:W.name.en,p:[...sel]});keep();t.textContent='Gardé dans « Mes armes »';t.disabled=true}
- else if(t.id=='oublier'){saved.splice(src.i,1);keep();fermer()}});
-document.addEventListener('input',e=>{const k={q:'q',fg:'g',fe:'e',ft:'t'}[e.target.id];if(k){F[k]=e.target.value;max=60;toutes()}});
+ else if(t.id=='garde'){saved.unshift({w:W.name.en,p:[...sel]});keep();indexe();src=MES.find(x=>x.i===0)||null;mes();resultat()}
+ else if(t.id=='oublier'){saved.splice(src.i,1);keep();indexe();src=null;mes();resultat()}});
+document.addEventListener('input',e=>{const k={q:'q',fg:'g',fe:'e',ft:'t'}[e.target.id];if(k){F[k]=e.target.value;max=60;dessineListe()}});
 document.addEventListener('change',e=>{if(e.target.id=='csv')load(e.target.files[0])});
 for(const t of['dragover','dragleave','drop'])document.addEventListener(t,e=>{const z=e.target.closest?.('#drop');if(!z)return;e.preventDefault();z.classList.toggle('over',t=='dragover');if(t=='drop')load(e.dataTransfer.files[0])});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&W&&!document.querySelector('#d-bulle:not([hidden])'))fermer()});
 const boot=async st=>{try{D=await(await fetch('data/rolls.json')).json()}catch(e){console.error(e);$('contenu').innerHTML='<p class="err">Le fichier des armes n\'a pas pu être lu. Recharge la page.</p>';return}
- C=chercheur(D);if(st?.F)Object.assign(F,st.F);await compte();if(st?.onglet)onglet=st.onglet;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()};
-const h=window.claude?.hot;h?.snapshot?.(()=>({F,onglet,w:W?.hashes[0],p:[...sel]}));h?.ready?h.ready(boot):boot(h?.data);
+ C=chercheur(D);if(st?.F)Object.assign(F,st.F);$('srcv').innerHTML=et(Object.entries(D.videos).map(([k,v])=>`<a href="https://www.youtube.com/watch?v=${k}" target="_blank" rel="noopener">${esc(v.auteur)}</a>`));await compte();indexe();if(st?.filt)filt=st.filt;dessineListe();if(st?.w){const w=C.arme(st.w);if(w)ouvrir(w,st.p)}else parAdresse()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({F,filt,w:W?.hashes[0],p:[...sel]}));h?.ready?h.ready(boot):boot(h?.data);
 }
 </script></body></html>
