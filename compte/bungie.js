@@ -237,8 +237,8 @@ window.D2Compte = (() => {
       const r = await action('Items/EquipItems', {itemIds: ids, characterId}, 120), m = new Map((r?.equipResults || []).map(x => [String(x.itemInstanceId), x.equipStatus]));
       return ids.map(id => { const c = m.get(String(id)); return {instanceId: id, ok: c === 1, message: c === 1 ? '' : c === undefined ? 'Cet objet n’est pas sur ce personnage.' : erreurBungie(c, 'code ' + c, true).message}; });
     },
-    /** Verrouille (oui = true) ou déverrouille. characterId : le porteur, ou n'importe quel personnage si l'objet est au coffre. */
-    verrouiller: ({instanceId, characterId, oui}) => action('Items/SetLockState', {state: !!oui, itemId: instanceId, characterId: characterId || connu?.persos?.[0]?.id}, 120),
+    /** Verrouille (etat = true) ou déverrouille. characterId : le porteur, ou n'importe quel personnage si l'objet est au coffre. */
+    verrouiller: ({instanceId, characterId, etat}) => action('Items/SetLockState', {state: !!etat, itemId: instanceId, characterId: characterId || connu?.persos?.[0]?.id}, 120),
     insererPlug: ({instanceId, characterId, socketIndex, plugHash}) => action('Items/InsertSocketPlugFree', {plug: {socketIndex, socketArrayType: 0, plugItemHash: plugHash}, itemId: instanceId, characterId}, 520),
     equiperLoadout: (characterId, index) => action('Loadouts/EquipLoadout', {loadoutIndex: index, characterId}, 1030),
     enregistrerLoadout: async (characterId, index, i) => action('Loadouts/SnapshotLoadout', {...identite(i), loadoutIndex: index, characterId}, 1030),
