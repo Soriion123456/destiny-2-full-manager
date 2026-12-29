@@ -15,7 +15,7 @@ export default {
       try {
         const r = await fetch(BUNGIE, {method: 'POST', body: new URLSearchParams({grant_type: 'authorization_code', code: 'verif', client_id: env.CLIENT_ID, client_secret: env.CLIENT_SECRET.trim()}), headers: {Origin: env.ORIGINE}});
         const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
-        return rendre({relais: 'catalyst', pret: true, statut: r.status, reponse: j ? {error: j.error, error_description: j.error_description} : 'illisible', type: r.headers.get('content-type'), longueur: env.CLIENT_SECRET.trim().length});
+        return rendre({relais: 'catalyst', pret: true, statut: r.status, reponse: j ? {error: j.error, error_description: j.error_description} : 'illisible', type: r.headers.get('content-type')});
       } catch (e) { return rendre({relais: 'catalyst', pret: true, panne: String(e)}); }
     }
     if (req.method !== 'POST') return rendre({error: 'methode'}, 405);
