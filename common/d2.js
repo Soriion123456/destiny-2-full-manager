@@ -117,7 +117,7 @@ const D2=(()=>{
   z.onclick=e=>{if(e.target.closest('[data-suite]')){max+=40;dessine();return}const a=e.target.closest('a[data-cle]');if(a)try{localStorage.setItem(RECENTS,JSON.stringify([a.dataset.cle,...recents().filter(k=>k!==a.dataset.cle)].slice(0,6)))}catch{}};
   c.parentNode.onkeydown=e=>{const l=[c,...z.querySelectorAll('a')],i=l.indexOf(document.activeElement);if(e.key==='Enter'&&i===0&&l[1]){e.preventDefault();l[1].click()}const p={ArrowDown:1,ArrowUp:-1}[e.key];if(p&&i>=0){e.preventDefault();l[Math.max(0,Math.min(l.length-1,i+p))].focus()}};
   dessine();c.focus();c.setSelectionRange(q.length,q.length);
-  if(!liste)fetch(base+'recherche.json?v=d0207dfb',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{liste=j;dessine()}).catch(()=>{z.innerHTML='<p class="vide">La recherche n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.</p>'})}
+  if(!liste)fetch(base+'recherche.json?v=ad6e3ff4',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{liste=j;dessine()}).catch(()=>{z.innerHTML='<p class="vide">La recherche n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.</p>'})}
  const peutChercher=!surClaude;
  if(peutChercher)document.addEventListener('keydown',e=>{if(e.isComposing||document.querySelector('dialog[open]'))return;const t=e.target,saisie=t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);if(e.key==='/'&&!saisie&&!e.ctrlKey&&!e.metaKey&&!e.altKey||e.key?.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();cherche()}});
 

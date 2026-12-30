@@ -23,7 +23,7 @@ main{padding-top:12px;min-height:60vh}.cache{position:absolute;width:1px;height:
 /* À la une : quatre colonnes, la note passe à côté du type quand c'est étroit */
 .une{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}.une>article{container-type:inline-size}.une .vue{margin-bottom:2px}
 @container (max-width:339px){.arme{column-gap:10px;padding-right:10px}.arme>span:not(.d-niv){display:contents}.arme>d-ico{grid-row:1/span 3;align-self:start}.arme>span:not(.d-niv)>b{grid-column:2/-1;hyphens:auto}.arme>span:not(.d-niv)>small{grid-column:2/-1}.arme>span:not(.d-niv)>small.ty{grid-column:2}.arme>.d-niv{grid-column:3;grid-row:2;min-width:0;text-align:right}.arme>.d-niv .b{display:none}}
-.tout{width:100%;min-height:44px;margin-top:2px;border:0;background:var(--panel);color:var(--act);font-weight:600;cursor:pointer}.tout:hover{background:var(--panel2);color:var(--ink)}.une .tout{display:none}
+.tout{width:100%;min-height:44px;margin-top:2px;border:0;background:var(--panel);color:var(--act);font-weight:600;cursor:pointer}.tout:hover{background:var(--panel2);color:var(--ink)}.une button.tout{display:none}a.tout{display:flex;align-items:center;justify-content:center;min-height:38px;margin:0 0 2px;text-decoration:none}
 .defi+.defi{margin-top:10px}.defi .vue{height:96px}.defi .txt{margin:0;padding:8px 14px;background:var(--panel);color:var(--mut);font-size:14px}.defi .armes{margin-top:2px}
 .d-pan .armes{margin:0 -20px}.d-pan .arme{padding-inline:20px}.d-pan .ext{color:var(--exo)}
 /* Aujourd'hui */
@@ -45,11 +45,11 @@ footer{padding-block:28px 40px;color:var(--mut);font-size:14px}
 @media(min-width:1181px){.secteurs .vue{height:172px}}
 @media(max-width:1180px){.xur-in{grid-template-columns:minmax(0,1fr)}.grand{grid-template-columns:minmax(0,1fr)}.une{grid-template-columns:repeat(2,minmax(0,1fr))}.cote{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start}}
 @media(max-width:760px){.haut{flex-wrap:wrap}.haut p{width:100%;margin:0;text-align:left}.d-onglets{width:100%}.d-onglets button{flex:1 1 auto;justify-content:center;padding-inline:8px}
-.une{grid-template-columns:minmax(0,1fr);gap:14px}.une .armes>li:nth-child(n+4){display:none}.une .tout{display:block}.trois{grid-template-columns:minmax(0,1fr)}.secteurs{grid-template-columns:minmax(0,1fr);gap:4px}.secteurs .vue{height:124px}.signe{min-height:44px}.disto{order:-1}
+.une{grid-template-columns:minmax(0,1fr);gap:14px}.une .armes>li:nth-child(n+4){display:none}.une button.tout{display:block}a.tout{min-height:44px}.trois{grid-template-columns:minmax(0,1fr)}.secteurs{grid-template-columns:minmax(0,1fr);gap:4px}.secteurs .vue{height:124px}.signe{min-height:44px}.disto{order:-1}
 .d-pan .armes{margin:0 -14px}.d-pan .arme{padding-inline:14px}.deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}.cote{display:contents}.grand{gap:18px}.cote .bloc.toi-b,.disto{order:-1}.suite li:nth-child(n+5),.secteurs-b .d-bar small{display:none}
 .rang thead{display:none}.rang tr{display:block;padding:8px 0;border-top:1px solid var(--line)}.rang tr:first-child{border:0}.rang td{display:block;padding:1px 0;border:0}.rang td[data-t]::before{content:attr(data-t) " : ";color:var(--mut)}}
 @media(max-width:360px){.d-onglets button{font-size:14px;padding-inline:4px}}
-</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=b84e6c03"></script>
+</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=68e3581c"></script>
 <main class="large"><h1 class="cache">Rotations</h1>
 <div class="haut"><div class="d-onglets" role="tablist" aria-label="Rotations" id="onglets"></div><p id="fin"></p></div>
 <div id="vue" role="tabpanel" tabindex="-1"><p>Chargement…</p></div>
@@ -91,7 +91,8 @@ const ligne=(h,plus='')=>{const a=D.armes[h],u=D2.lien('rolls'),c=`${D2.icone(h,
 const armes=l=>`<ul class="armes">${l.map(h=>ligne(h)).join('')}</ul>`;
 const BUTINS=[];const bouton=(titre,intro,groupes,texte,cls='tout')=>`<button type="button" class="${cls}" data-butin="${BUTINS.push({titre,intro,groupes})-1}">${texte}</button>`;
 const ext=l=>l.length?`<p class="ext">${esc(l.join(' et '))}</p>`:'<p>Gratuit pour tous</p>';
-const carte=(x,genre)=>`<article><div class="vue">${img(x.img)}<span class="lab">${genre}</span><h3>${esc(x.nom)}</h3>${ext(x.ext)}</div>${armes(x.armes)}${bouton(x.nom,x.ext.length?`<p class="ext">${esc(x.ext.join(' et '))}</p>`:'',[['',x.armes]],`Voir ses ${x.armes.length} armes`)}</article>`;
+const conseils=h=>`<a class="tout conseils" href="../activites/index.html#${h}">Builds conseillés</a>`;
+const carte=(x,genre)=>`<article><div class="vue">${img(x.img)}<span class="lab">${genre}</span><h3>${esc(x.nom)}</h3>${ext(x.ext)}</div>${conseils(x.hash)}${armes(x.armes)}${bouton(x.nom,x.ext.length?`<p class="ext">${esc(x.ext.join(' et '))}</p>`:'',[['',x.armes]],`Voir ses ${x.armes.length} armes`)}</article>`;
 const CHAMP={bloqueur:['Bloqueur','Brise-bouclier','Barrier'],surcharge:['Surchargé','Perturbation','Overload'],implacable:['Implacable','Chancellement','Unstoppable']};
 const signe=(c,nom,type,texte,en)=>`<button type="button" class="signe" data-bulle data-nom="${esc(nom)}" data-type="${esc(type)}" data-texte="${esc(texte)}" data-en="${esc(en||'')}">${c}</button>`;
 const secteur=s=>`<li class="vue">${img(s.img)}<span class="lab">${esc(s.dest)}</span><h3>${esc(s.nom)}</h3><div class="signes">${s.champ.map(c=>signe(`<img src="img/champion-${c}.webp" alt="">${CHAMP[c][0]}`,'Champion '+CHAMP[c][0].toLowerCase(),'À arrêter avec '+CHAMP[c][1],'Prends une arme ou un effet qui donne '+CHAMP[c][1]+'.',CHAMP[c][2])).join('')}${s.bouc.length?signe(s.bouc.map(D2.element).join(''),s.bouc.length>1?'Boucliers':'Bouclier',s.bouc.map(b=>D2.ELEMENTS[b]).join(' et '),'Une arme du même élément casse le bouclier bien plus vite.'):''}</div></li>`;
@@ -124,7 +125,7 @@ function vueSemaine(){const s=semaine(),d=direct(),sur=!d||d.accord,raids=d?d.ra
  return `<div class="grand"><section class="bloc"><h2 class="d-bar">À la une<small>Farmables à volonté</small></h2>${sur?'':'<p class="msg" style="margin-bottom:10px">L’ordre habituel a changé cette semaine. Pour les donjons, l’alerte Grand-maître et le Panthéon, regarde dans le jeu.</p>'}<div class="une">${raids.map(x=>carte(x,'Raid')).join('')}${sur?s.donjons.map(x=>carte(x,'Donjon')).join(''):''}</div></section>
  <div class="cote">${pourToi([...raids,...(sur?s.donjons:[])])}${sur?`<section class="bloc"><h2 class="d-bar">Les défis de la semaine</h2>
  <article class="defi"><div class="vue">${img(s.alerte.img)}<span class="lab">Alerte Grand-maître</span><h3>${esc(s.alerte.nom)}</h3></div><p class="txt">Rang B ou mieux : une arme T5 spéciale, avec un perk d’origine en plus.</p></article>
- <article class="defi"><div class="vue">${img('pantheon-reprise')}<span class="lab">Panthéon</span><h3>${esc(s.reprise.nom)} et ${esc(s.rappel.nom)}</h3></div>${bouton('Le Panthéon','<p>Deux boss de raid à affronter en équipe, sans refaire le raid entier.</p>',[['',D.pantheonArmes]],`Voir ses ${D.pantheonArmes.length} armes`)}</article></section>`:''}</div></div>`}
+ <article class="defi"><div class="vue">${img('pantheon-reprise')}<span class="lab">Panthéon</span><h3>${esc(s.reprise.nom)} et ${esc(s.rappel.nom)}</h3></div>${conseils('pantheon')}${bouton('Le Panthéon','<p>Deux boss de raid à affronter en équipe, sans refaire le raid entier.</p>',[['',D.pantheonArmes]],`Voir ses ${D.pantheonArmes.length} armes`)}</article></section>`:''}</div></div>`}
 const source=()=>{const d=direct();return `<p class="src">${{semaine:d?`Raids confirmés en direct par Bungie.${d.accord?` Le reste est calculé, vérifié le ${verifie()}.`:''}`:`Calculé d’après l’ordre du jeu, vérifié le ${verifie()}.`,jour:`Calculé d’après l’ordre du jeu, vérifié le ${verifie()}.`,marchands:R.xur(D,now()).la&&etatX==='ok'||MAR?'Lu en direct chez Bungie. Les stats de chaque pièce se voient dans le jeu.':''}[ici]}</p>`};
 const large=()=>matchMedia('(min-width:761px)').matches?' open':'';
 function replisSemaine(){const d=direct();if(d&&!d.accord)return '';const n=R.numero(D,now()),l=[1,2,3,4,5,6].map(i=>R.semaine(D,n+i)),noms=x=>x.map(y=>esc(y.nom)).join(', ');
