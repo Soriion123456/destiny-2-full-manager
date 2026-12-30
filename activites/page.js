@@ -1,7 +1,7 @@
 /* Page Raids et donjons. Données : data/activites.json (outils/generer.py). Adresse : #HASH de l'activité */
 (async()=>{
 const $=i=>document.getElementById(i),esc=D2.esc,CL=['Titan','Chasseur','Arcaniste'],CLE='d2fm.classe';
-let D;try{D=await(await fetch('data/activites.json?v=fb39d38d')).json();await D2.pret}catch{$('vue').innerHTML='<p class="err">Les données ne se chargent pas. Vérifie ta connexion, puis recharge la page.</p>';return}
+let D;try{D=await(await fetch('data/activites.json?v=0f5fc928')).json();await D2.pret}catch{$('vue').innerHTML='<p class="err">Les données ne se chargent pas. Vérifie ta connexion, puis recharge la page.</p>';return}
 let cl=1,dif='normal';try{const v=localStorage.getItem(CLE);if(v==='0'||v==='1'||v==='2')cl=+v;if(localStorage.getItem('d2fm.act.dif')==='maitre')dif='maitre'}catch{}
 const garde=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},PAR=new Map(D.activites.map(a=>[String(a.hash),a]));
 const ob=h=>({hash:h,...D.objets[h]}),slot=h=>D2.slot(ob(h)),nom=h=>esc(D.objets[h].nom),objet=(h,s)=>D2.objet(ob(h),s);
@@ -25,7 +25,7 @@ function carte(b,a){const v=D.videos[a.type],m=dif==='maitre'&&b.maitre,s=b.supe
 <div class="bas">${b.debuff.length?`<div><span>Affaiblir</span>${b.debuff.map(d=>d.o?slot(d.o):`<span>${esc(b.debuff.length>1?d.t:d.t.replace(/^ou t/,"T"))}</span>`).join('')}</div>`:''}${s?`<div><span>Super</span>${s.map(slot).join('')}</div>`:''}${ext(yt(v.id,b.t),'Vidéo')}</div></li>`}
 
 function superBloc(){return `<section class="bloc"><h2 class="d-bar">Super conseillé<small>sauf indication du boss</small></h2><div class="duo">${D.defaut[cl].map(([h,s,t])=>`<div>${objet(h)}${objet(s)}${t?`<p>${esc(t[0].toUpperCase()+t.slice(1))}</p>`:''}</div>`).join('')}</div></section>`}
-function buildsBloc(){return `<section class="bloc"><h2 class="d-bar">Builds de boss pour ${CL[cl]}<small>complets, tirés d'un guide ou d'une vidéo</small></h2><div class="liens">${D.builds[cl].map(b=>`<a href="../builds/#build=${esc(b.id)}">${b.o.slice(0,2).map(h=>D2.icone(h,40)).join('')}<span><b>${esc(b.titre)}</b><small>${b.o.map(nom).join(', ')}</small></span></a>`).join('')}</div></section>`}
+function buildsBloc(){return `<section class="bloc"><h2 class="d-bar">Builds de boss pour ${CL[cl]}<small>complets, tirés d'un guide ou d'une vidéo</small></h2><div class="liens">${D.builds[cl].map(b=>`<a href="../builds/#build=${esc(b.id)}">${b.o.slice(0,2).map(h=>D2.icone(h,40)).join('')}<span><b>${esc(b.titre)}${b.style&&!b.o.some(h=>D.objets[h].nom===b.style)?` · ${esc(b.style)}`:''}</b><small>${b.o.map(nom).join(', ')}</small></span></a>`).join('')}</div></section>`}
 
 function vue(){
  const a=trouve()||D.activites[0],t=a.type;document.title=a.nom+' : builds conseillés';
