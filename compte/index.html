@@ -2,35 +2,37 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Mon compte Bungie</title>
 <meta name="description" content="Tes personnages, tes armes et tes loadouts du jeu, lus directement chez Bungie."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Relier ton compte Bungie à Catalyst"><meta property="og:description" content="Tes personnages, tes armes et tes loadouts du jeu, lus directement chez Bungie."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/compte/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=cf6453d4">
+<link rel="stylesheet" href="../common/base.css?v=104c6a27">
 <style>
-main{padding-block:14px 60px}
+main{padding-block:18px 60px}
 h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
-.tete{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;min-height:54px;margin-bottom:14px;padding:8px 8px 8px 14px;background:var(--panel);border-left:3px solid var(--act)}.tete.coupe{border-color:var(--bad)}.tete.attente{border-color:var(--solar)}.tete.non:not(:has(button:not([hidden]))){display:none}
-.tete p{margin:0}.tete>div:first-of-type{flex:1 1 320px;line-height:1.35}#etat{color:var(--mut);font-size:14px}
+.tete{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-bottom:28px;padding:14px 16px 14px 20px;background:var(--panel);border-left:5px solid #fff}.tete.coupe{border-color:var(--bad)}.tete.attente{border-color:var(--solar)}.tete.non:not(:has(button:not([hidden]))){display:none}
+.tete p{margin:0}.tete>div:first-of-type{flex:1 1 320px}#lien{font-size:17px}#etat{color:var(--mut);font-size:15px}
 .barre{display:flex;flex-wrap:wrap;gap:8px}
-#msg{border-left:3px solid var(--bad);background:var(--panel);padding:10px 14px;margin:0 0 14px}#msg.ok{border-color:var(--act)}
-.grand{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}.grand>*,#contenu{display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}.grand [hidden],#cote:empty,#contenu:empty{display:none}
-.d-panneau h2{margin:0 0 8px;font-size:18px}.d-panneau>p{max-width:70ch}
+#msg{border-left:5px solid var(--bad);background:var(--panel);padding:14px 18px;margin:0 0 20px}#msg.ok{border-color:#fff}
+.grand{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}.grand>*,#contenu{display:grid;gap:34px;min-width:0;grid-template-columns:minmax(0,1fr)}.grand [hidden],#cote:empty,#contenu:empty{display:none}
+.d-panneau{border:0;padding:26px 28px}.d-panneau h2{margin:0 0 8px}.d-panneau>p{max-width:70ch}
 ol{padding-left:24px;display:grid;gap:12px;margin:14px 0}
 label{display:grid;gap:4px;max-width:520px}form{display:grid;gap:14px}
 table{border-collapse:collapse;width:100%;margin-top:10px}td,th{text-align:left;padding:6px 12px 6px 0;border-top:1px solid var(--line);font-weight:400}th{color:var(--mut);width:34%}
-code{font-family:ui-monospace,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}td button{margin-left:8px}
-.alertes,.mats{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.alertes li{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;background:var(--panel);border-left:3px solid var(--solar);padding:8px 8px 8px 12px;line-height:1.35}.alertes li.urgent{border-color:var(--bad)}
-.alertes span{flex:1 1 260px}.alertes b,.alertes small{display:block}.alertes small{color:var(--mut);font-size:14px}.ras{margin:0;padding:10px 12px;background:var(--panel);color:var(--mut)}
-.persos{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
-.perso{background:var(--panel);min-width:0}.perso header{min-height:56px;padding:6px 14px 6px 68px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2) left/cover no-repeat;text-shadow:0 1px 4px #000,0 0 2px #000}
-.perso header b{font-size:18px}.perso .lum{font-size:20px;font-weight:700;color:var(--exo)}.perso>div{padding:12px 14px}
-.ligne{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:12px;align-items:center;margin:0;font-variant-numeric:tabular-nums}.perso .ligne{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
-.jauge{height:8px;background:#ffffff21}.jauge i{display:block;height:100%;background:var(--ink)}.jauge.haut i{background:var(--solar)}.jauge.plein i{background:var(--bad)}
-.mats{gap:4px;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))}.mats li{display:flex;gap:10px;align-items:center;background:var(--panel);padding:6px 10px 6px 6px;line-height:1.25;min-width:0}.mats img{flex:none}.mats span{min-width:0}.mats b,.mats small{display:block}.mats b{font-variant-numeric:tabular-nums}.mats small{color:var(--mut);font-size:14px;overflow-wrap:anywhere}.mats em{margin-left:auto;font-style:normal;font-size:14px;font-weight:700;color:var(--solar)}
-.totaux{display:grid;gap:10px;background:var(--panel);padding:12px 14px}.totaux .ligne{grid-template-columns:130px minmax(40px,1fr) auto}
-.bloc{padding:12px 14px;background:var(--panel)}.bloc p{margin:0 0 12px}.d-plus{margin:0}.d-plus ul{margin:0;padding-left:20px;display:grid;gap:8px}
-.mut{color:var(--mut)}aside [data-installer]{margin:0}aside .inst.inst{padding:12px 14px;gap:10px 14px;margin:0}aside .inst.inst img{width:44px;height:44px;border-radius:10px}aside .inst.inst>div{flex:1 1 200px}aside .inst p{margin:4px 0 0;font-size:14px}aside .inst h2{font-size:15px}
-@media(max-width:1080px){.grand{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:560px){.mats{grid-template-columns:1fr 1fr}.tete .barre{width:100%}.tete .barre .d-btn{flex:1}}
-</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=1c0d9e12"></script>
+code{font-family:ui-monospace,Consolas,monospace;font-size:15px;overflow-wrap:anywhere}td button{margin-left:8px}
+.persos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.perso{background:var(--panel);min-width:0}.perso header{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:6px;min-height:124px;padding:12px 18px 12px 128px;background:var(--panel2) left/cover no-repeat;isolation:isolate}.perso header::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(270deg,#0c0e13d9,#0c0e1300 72%)}
+.perso header b{display:flex;align-items:center;gap:8px;font:700 28px/1 var(--titre);text-shadow:0 1px 6px #000}.perso .lum{font:700 54px/.9 var(--titre);color:var(--exo);text-shadow:0 1px 8px #000}
+.chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px;margin:0;padding:20px 18px;list-style:none}.chiffres li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:2px 8px;align-items:center}.chiffres d-ico{--t:24px}.chiffres b{font:700 32px/1 var(--titre);font-variant-numeric:tabular-nums}.chiffres span{grid-column:1/-1;color:var(--mut);font-size:15px}
+.ligne{display:grid;grid-template-columns:auto minmax(40px,1fr) auto;gap:12px;align-items:center;margin:0;font-variant-numeric:tabular-nums}.perso .ligne{margin:0 18px;padding:14px 0 18px;border-top:1px solid var(--line)}
+.jauge{height:10px;background:#ffffff26}.jauge i{display:block;height:100%;background:#fff}.jauge.haut i{background:var(--solar)}.jauge.plein i{background:var(--bad)}
+.alertes,.mats{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alertes li{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;background:color-mix(in srgb,var(--solar) 16%,var(--panel));border-left:5px solid var(--solar);padding:14px 16px 14px 18px}.alertes li.urgent{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--panel))}
+.alertes span{flex:1 1 260px}.alertes b,.alertes small{display:block}.alertes b{font:700 24px/1.1 var(--titre)}.alertes small{margin-top:4px;color:#fff;font-size:15px}.ras{margin:0;padding:14px 16px;background:var(--panel);color:var(--mut)}
+.mats{grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr))}.mats li{display:flex;gap:14px;align-items:center;background:var(--panel);padding:12px 14px 12px 12px;line-height:1.25;min-width:0}.mats img{flex:none;width:52px;height:52px}.mats span{min-width:0}.mats b,.mats small{display:block}.mats b{font:700 28px/1 var(--titre);font-variant-numeric:tabular-nums}.mats small{margin-top:3px;color:var(--mut);font-size:15px}.mats em{font-style:normal;font-weight:700;color:var(--solar);white-space:nowrap}
+.totaux{display:grid;gap:18px;background:var(--panel);padding:20px 18px}.totaux .ligne{grid-template-columns:1fr auto;gap:8px 12px}.totaux .jauge{grid-column:1/-1;grid-row:2}.totaux b{font:700 24px/1 var(--titre)}
+.bloc{padding:18px;background:var(--panel)}.bloc p{margin:0 0 16px}.d-plus{margin:0}.d-plus ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.mut{color:var(--mut)}aside [data-installer]{margin:0}aside .inst.inst{padding:18px;gap:12px 16px;margin:0}aside .inst.inst img{width:52px;height:52px;border-radius:12px}aside .inst.inst>div{flex:1 1 200px}aside .inst p{margin:6px 0 0;font-size:15px}aside .inst h2{font-size:24px}
+@media(max-width:1180px){.grand{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){main{padding-top:12px}.tete{margin-bottom:22px}.grand>*,#contenu,.grand{gap:28px}.tete .barre{width:100%}.tete .barre .d-btn{flex:1}
+.mats{grid-template-columns:1fr 1fr;gap:6px}.mats li{gap:10px;padding:10px 8px}.mats img{width:40px;height:40px}.mats b{font-size:23px}.mats small{font-size:14.5px}}
+</style></head><body><nav class="d-nav" data-page="compte"></nav><script src="../common/d2.js?v=a5b28063"></script>
 <main class="large"><h1>Mon compte Bungie</h1>
 <div class="tete" id="tete"><div><p id="lien"></p><p id="etat" role="status">Ouverture…</p></div>
 <div class="barre"><button id="maj" class="d-btn" hidden>Actualiser</button><button class="d-btn" id="reglages" hidden>Réglages</button><button class="d-btn" id="sortir" hidden>Déconnecter</button></div></div>
@@ -80,12 +82,13 @@ function alertes(){const l=[];
   if(plein.length)l.push([2,`${n} : ${plein.length>1?plein.length+' emplacements pleins':'un emplacement plein'}`,`${plein.map(s=>SLOTS[s]).join(', ')}. Le prochain drop ira au Commis des postes.`])}
  if(d.coffre&&d.coffre.occupe>=d.coffre.max-50)l.push([d.coffre.occupe>=d.coffre.max?0:1,`Coffre : ${nb(d.coffre.occupe)} places sur ${nb(d.coffre.max)}`,'Fais le tri dans tes armes pour libérer de la place.','rolls','#tri','Faire le tri']);
  return l.sort((a,b)=>a[0]-b[0])}
+const chiffres=c=>`<ul class="chiffres">${Object.values(D2.STATS).map(([n,h])=>`<li>${D2.icone(h)}<b>${c.stats?.[h.slice(1)]??'–'}</b><span>${n}</span></li>`).join('')}</ul>`;
 function compte(){const al=alertes(),x=d.collections?.totalArmes&&d.collections?.totalArmures?d.collections:null,co=d.coffre;
  $('cote').innerHTML=`${co||x?`<section><h2 class="d-bar">Coffre et exotiques</h2><div class="totaux" title="Exotiques débloqués dans tes Collections, avec les classes que tu as">${co?`<p class="ligne"><span>Coffre</span>${jauge(co.occupe,co.max)}<b>${nb(co.occupe)} / ${nb(co.max)}</b></p>`:''}${x?`<p class="ligne"><span>Armes exotiques</span>${jauge2(x.armes,x.totalArmes)}<b>${x.armes} / ${x.totalArmes}</b></p><p class="ligne"><span>Armures exotiques</span>${jauge2(x.armures,x.totalArmures)}<b>${x.armures} / ${x.totalArmures}</b></p>`:''}</div></section>`:''}`;
- $('contenu').innerHTML=`<section><h2 class="d-bar">À surveiller</h2>${al.length?`<ul class="alertes">${al.map(a=>`<li class="${a[0]?'':'urgent'}"><span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span><a class="d-btn" href="${esc(D2.lien(a[3]||'inventaire')+(a[4]||''))}">${a[5]||'Ouvrir l’inventaire'}</a></li>`).join('')}</ul>`:`<p class="ras">Rien à signaler${d.coffre&&d.characters.every(c=>c.courrier)?' : tu as de la place partout':''}.</p>`}</section>
- <section><h2 class="d-bar">Tes personnages</h2><div class="persos">${d.characters.map(c=>`<article class="perso"><header ${c.embleme?`style="background-image:url('${esc(encodeURI(c.embleme))}')"`:''}><b>${D2.classe(c.classType)} ${CL[c.classType]||'Gardien'}</b><span class="lum" aria-label="Puissance ${c.light}">${c.light}</span></header>
- <div>${D2.stats(Object.keys(D2.STATS).map(k=>({stat:k,valeur:c.stats?.[D2.STATS[k][1].slice(1)]})))}${c.courrier?`<p class="ligne"><span>Commis des postes</span>${jauge(c.courrier.occupe,c.courrier.max)}<b>${c.courrier.occupe} / ${c.courrier.max}</b></p>`:''}</div></article>`).join('')}</div></section>
- ${d.materiaux?`<section><h2 class="d-bar">Tes matériaux</h2><ul class="mats">${d.materiaux.map(m=>`<li>${ico(m.icon)}<span><b>${nb(m.quantite)}</b><small title="${esc(m.name.en)}">${esc(m.name.fr)}</small></span>${m.quantite>=m.max?'<em>Max</em>':''}</li>`).join('')}</ul></section>`:''}
+ const surv=`<section><h2 class="d-bar">À surveiller</h2>${al.length?`<ul class="alertes">${al.map(a=>`<li class="${a[0]?'':'urgent'}"><span><b>${esc(a[1])}</b><small>${esc(a[2])}</small></span><a class="d-btn" href="${esc(D2.lien(a[3]||'inventaire')+(a[4]||''))}">${a[5]||'Ouvrir l’inventaire'}</a></li>`).join('')}</ul>`:`<p class="ras">Rien à signaler${d.coffre&&d.characters.every(c=>c.courrier)?' : tu as de la place partout':''}.</p>`}</section>`,pers=`<section><h2 class="d-bar">Tes personnages</h2><div class="persos">${d.characters.map(c=>`<article class="perso"><header ${c.embleme?`style="background-image:url('${esc(encodeURI(c.embleme))}')"`:''}><b>${D2.classe(c.classType)} ${CL[c.classType]||'Gardien'}</b><span class="lum" aria-label="Puissance ${c.light}">${c.light}</span></header>
+ ${chiffres(c)}${c.courrier?`<p class="ligne"><span>Commis des postes</span>${jauge(c.courrier.occupe,c.courrier.max)}<b>${c.courrier.occupe} / ${c.courrier.max}</b></p>`:''}</article>`).join('')}</div></section>`;
+ $('contenu').innerHTML=`${al.length?surv+pers:pers+surv}
+ ${d.materiaux?`<section><h2 class="d-bar">Tes matériaux</h2><ul class="mats">${d.materiaux.map(m=>`<li>${ico(m.icon)}<span><b>${nb(m.quantite)}</b><small title="${esc(m.name.en)}">${esc(m.name.fr)}${m.quantite>=m.max?' <em>Max</em>':''}</small></span></li>`).join('')}</ul></section>`:''}
  ${d.coffreLu?'':'<p>Le coffre n’a pas pu être lu. Vérifie l’autorisation de lecture de l’inventaire sur le portail Bungie.</p>'}${d.inconnus?`<p class="mut">${d.inconnus} objet${d.inconnus>1?'s trop récents pour être reconnus ont été ignorés':' trop récent pour être reconnu a été ignoré'}.</p>`:''}${d.gardeEnMemoire?'':'<p>Ce navigateur n’a pas pu garder la copie : les autres pages ne verront pas ton équipement.</p>'}`}
 const jauge2=(n,max)=>`<span class="jauge" aria-hidden="true"><i style="width:${max?n/max*100:0}%"></i></span>`;
 async function maj(){if(!C.statut().connecte)return aller();$('maj').disabled=true;$('etat').textContent='Lecture de ton équipement…';let e=null;try{d=await C.actualiser()}catch(x){e=x}$('maj').disabled=false;vue();dire(e&&(e.message||'Erreur inattendue.'))}

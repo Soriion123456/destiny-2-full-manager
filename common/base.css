@@ -1,5 +1,5 @@
 /* Base commune de l'app Destiny 2 : couleurs, composants, symboles. Fichier généré : voir common/STYLE.md. */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Saira+Condensed:wght@600;700&display=swap");
 body{--bg:#0d151b;--panel:#16212af2;--panel2:#22313bf2;--line:#ffffff24;--ink:#f5f8f9;--mut:#c3ced3;--act:#7fe0d2;--act-ink:#08211d;--exo:#e9c845;--exo-fond:#ceae33;--leg:#c59be0;--leg-fond:#522f65;--bad:#ff9384;--ok:#6fdc97;--moyen:#f2cf63;
 --solar:#ff8a3d;--arc:#7fd0f5;--void:#c08ff0;--stasis:#7d9dff;--strand:#4fe08a;--prismatic:#f48fd0;--kinetic:#e6e6e6;--accent:var(--act);
 --nt-s:#7fe0d2;--nt-a:#6fdc97;--nt-b:#cfe07a;--nt-c:#f2cf63;--nt-d:#f5a66b;--nt-e:#fb9a76;--nt-f:#ff7f7f;--espace:56px;
@@ -223,3 +223,59 @@ h1{font-size:24px;letter-spacing:-.01em}h2{font-size:18px}h3{font-size:16px}
 .d-suite :is(a,button){min-height:50px;font-size:16px}.cherche li b{font-size:15px}.cherche li small,.cherche .def p,.cherche h3{font-size:14px}.cherche li a{padding:6px 8px}.cherche ul{margin-top:10px}
 @media(max-width:820px){.d-haut{gap:14px;padding:12px 14px;grid-template-columns:auto minmax(0,1fr)}.d-haut>.d-slot{--t:60px}.d-haut h1{font-size:20px;margin:0}.d-haut .d-niv{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.d-haut .d-niv .b{margin:0}.d-haut .d-niv b{font-size:17px}.d-ou{padding:8px 14px}.d-cols{gap:14px}}
 [data-cle]>.nv{width:32px;height:32px;margin:8px}
+
+/* === Version 5 : Arsenal. Images des armes, couleurs franches, grands titres, note sur un bandeau plein === */
+body{--bg:#0c0e13;--panel:#171a22;--panel2:#232833;--line:#ffffff2b;--ink:#fff;--mut:#d3d7df;--act:#fff;--act-ink:#0c0e13;--exo:#ffd54a;--ok:#38d982;--bad:#ff7a73;--moyen:#ffc53d;
+--nt-s:#38d982;--nt-a:#4db1ff;--nt-b:#4db1ff;--nt-c:#ffc53d;--nt-d:#ff5e57;--nt-e:#ff5e57;--nt-f:#ff5e57;--titre:"Saira Condensed","Arial Narrow",Inter,sans-serif;background:#0c0e13;font-size:16px;line-height:1.45}
+body::before{background:radial-gradient(120vw 520px at 70% -120px,color-mix(in srgb,var(--accent) 16%,#2a2d38),#0c0e13 78%)}
+h1,h2,.d-logo,.d-bar{font-family:var(--titre);letter-spacing:0;line-height:1.05}h1{font-size:44px}h2{font-size:28px}h3{font-size:18px}
+a{color:#fff;text-underline-offset:3px}
+.n4{--n:#38d982;--k:#04210f}.n3{--n:#4db1ff;--k:#03182b}.n2{--n:#ffc53d;--k:#2a1c00}.n1{--n:#ff5e57;--k:#2b0301}.n0{--n:#aab1bd;--k:#14171d}
+.oe{--n:#ffd54a;--k:#2a1f00}.o3,.o2{--n:#38d982;--k:#04210f}.o1{--n:#ffc53d;--k:#2a1c00}.o0{--n:#ff5e57;--k:#2b0301}.ox{--n:#aab1bd;--k:#14171d}
+/* Titre de bloc */
+.d-bar{min-height:0;margin:0 0 12px;padding:0;background:none;border:0;font-size:28px;font-weight:700}.d-bar :is(small,a){font:500 15px/1.3 Inter,system-ui,sans-serif}
+/* Note : le mot sur un aplat de couleur */
+.d-niv{--k0:var(--n);display:inline-block;text-align:left}.d-niv b,.d-niv.petit b{display:inline-block;background:var(--n);color:var(--k);font:700 24px/1 var(--titre);padding:7px 20px 7px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}.d-niv.petit b{font-size:18px;padding:5px 15px 5px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+.d-niv .b,.d-niv.petit .b{display:none}.d-niv.n4{--k:#04210f}.d-niv.n3{--k:#03182b}.d-niv.n2{--k:#2a1c00}.d-niv.n1{--k:#2b0301}.d-niv.n0{--k:#14171d}.d-niv small{color:var(--mut);font-size:15px}
+.d-verdict{display:inline-flex;align-items:center;gap:22px;max-width:100%;background:var(--n);color:var(--k);padding:13px 38px 13px 20px;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);font-weight:600;font-size:17px;line-height:1.3}.d-verdict b{font:700 46px/1 var(--titre)}
+/* Un roll en couleur */
+.d-roll{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:12px}
+.d-roll>button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:190px;padding:16px 18px;border:0;border-top:5px solid var(--n);background:color-mix(in srgb,var(--n) 21%,#11141b);color:#fff;text-align:left;cursor:pointer;line-height:1.2}.d-roll>button:hover{background:color-mix(in srgb,var(--n) 32%,#11141b)}
+.d-roll d-ico{--t:56px;background-color:#0000;margin-bottom:6px}.d-roll .no b{display:block;font-size:19px}.d-roll .no small{color:var(--mut);font-size:15px}.d-roll em{margin-top:auto;padding-top:8px;font-style:normal;font-weight:700;font-size:15px;color:color-mix(in srgb,var(--n) 82%,#fff)}
+/* Carte d'une arme */
+.d-armes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin:0;padding:0;list-style:none}
+.d-arme{position:relative;display:block;width:100%;height:214px;overflow:hidden;padding:0;border:0;border-bottom:5px solid var(--n);background:#1b1f29;color:#fff;text-align:left;text-decoration:none;cursor:pointer;line-height:1.2;contain:layout paint}
+.d-arme>img{position:absolute;right:-6%;top:-16px;width:118%;aspect-ratio:16/9;object-fit:cover;transition:transform .2s}.d-arme:hover>img{transform:scale(1.04)}.d-arme>d-ico{--t:84px;position:absolute;right:20px;top:44px}
+.d-arme::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0c0e13f5 30%,#0c0e1300 82%)}.d-arme:hover{box-shadow:0 0 0 2px #fff}.d-arme:focus-visible{outline:3px solid #fff}
+.d-arme .tag{position:absolute;z-index:2;left:0;top:0;background:var(--n);color:var(--k);font:700 20px/1 var(--titre);padding:7px 20px 7px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 11px) 100%,0 100%)}
+.d-arme .coin{position:absolute;z-index:2;right:0;top:0;padding:7px 11px;background:#0c0e13b3;font-size:14px;font-weight:600}
+.d-arme .z{position:absolute;z-index:2;left:14px;right:14px;bottom:10px;display:grid;gap:3px}.d-arme .t{font:700 25px/1 var(--titre)}.d-arme.exo .t{color:var(--exo)}.d-arme small{font-size:14.5px;color:#e3e6ec}
+.d-arme .pp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;font-size:14.5px;font-weight:600;line-height:1.12}.d-arme .pp>span{display:flex;gap:8px;align-items:center;min-height:34px}.d-arme .pp d-ico{--t:32px;background-color:#0c0e13;border-radius:50%;box-shadow:0 0 0 2px var(--n)}.d-arme .pp .ox d-ico{box-shadow:none}
+.d-arme .in{margin-top:3px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Grande image en tête de fiche : <div class="d-heros" style="--g:url(...),url(...)"><div class="large">…</div></div> */
+.d-heros{position:relative;margin:0 calc(50% - 50vw);isolation:isolate}.d-heros::before{content:"";position:absolute;inset:0;z-index:-2;background-color:#171a22;background-image:var(--g);background-position:70% 30%;background-size:cover;background-repeat:no-repeat}.d-heros::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#0c0e13 2%,#0c0e13e0 26%,#0c0e1300 58%),linear-gradient(90deg,#0c0e13d9,#0c0e1300 58%)}
+.d-heros>.large{display:flex;flex-direction:column;min-height:clamp(620px,calc(100vh - 54px),860px);padding-block:16px 28px}.d-heros h1{font-size:clamp(46px,5.4vw,84px);line-height:.95;margin:4px 0 8px;max-width:12em}.d-heros .ty{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:18px;font-weight:600}.d-heros .ar{margin:0;color:#e3e6ec;max-width:56ch}.d-heros .d-verdict{align-self:flex-start;margin-top:18px}.d-heros .pied{margin-top:auto;padding-top:26px}.d-heros h2{margin:0 0 12px;font-size:30px}
+/* Reste des composants */
+.d-btn{background:#ffffff1f;border-color:#ffffff59}.d-btn.go,.d-btn[aria-pressed=true],.d-onglets button[aria-pressed=true],.d-onglets button[aria-selected=true]{background:#fff;color:#0c0e13;border-color:#fff}.d-onglets button{background:#232833;color:#fff}.d-champ{background:#0c0e13;border-color:#ffffff59}
+.d-haut{background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 58%,#12151c),color-mix(in srgb,var(--accent) 14%,#12151c) 80%)}.d-haut h1{font-size:40px}
+.d-objet b,.d-pk{font-size:16px}.d-objet small,.d-ligne small,.d-stats small{font-size:15px}
+.d-nav a.d-logo{font-size:22px}
+@media(max-width:1000px){.d-roll>button{padding:12px;min-height:170px}.d-roll .no b{font-size:16px}}
+@media(max-width:820px){h1{font-size:32px}h2,.d-bar{font-size:25px}.d-haut h1{font-size:26px}
+.d-heros::before{background-position:78% 0;background-size:auto 300px}.d-heros::after{background:linear-gradient(0deg,#0c0e13 calc(100% - 300px),#0c0e13a6 calc(100% - 190px),#0c0e1326 100%)}.d-heros>.large{min-height:0;padding-top:12px}.d-heros .ty{margin-top:104px;font-size:16px;text-shadow:0 1px 6px #000}.d-heros h1{font-size:42px;text-shadow:0 2px 12px #000}.d-verdict{gap:16px;padding:11px 28px 11px 14px;font-size:15px}.d-verdict b{font-size:36px}.d-heros .d-verdict{margin-top:14px}.d-heros h2{font-size:27px;margin-bottom:8px}
+.d-roll{grid-auto-flow:row;gap:6px}.d-roll>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:62px;padding:8px 12px;border-top:0;border-left:5px solid var(--n)}.d-roll d-ico{--t:42px;margin:0}.d-roll .no small{font-size:14px}.d-roll em{margin:0;padding:0;max-width:130px;text-align:right;font-size:14px}
+.d-arme{height:196px}}
+.d-nav{background:#0c0e13;border-color:#ffffff24}
+.d-arme .pp>span,.d-roll .no,.d-arme .t{hyphens:auto;overflow-wrap:anywhere;min-width:0}.d-arme .pp>span>span{min-width:0}.d-arme .t{text-shadow:0 1px 8px #0c0e13}
+.d-roll .de{display:block;margin-top:8px;color:#fff;font-size:16px;line-height:1.4;max-width:70ch;white-space:pre-line}
+@media(max-width:820px){.d-roll .de{grid-column:1/-1;margin:0 0 4px;font-size:15px}}
+.d-verdict b{flex:none}
+
+/* Le même roll en lignes, pour un panneau étroit : D2.roll(l,{liste:true}) */
+.d-roll.liste{grid-auto-flow:row;gap:6px}.d-roll.liste>button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:62px;padding:8px 12px;border-top:0;border-left:5px solid var(--n)}.d-roll.liste d-ico{--t:42px;margin:0}.d-roll.liste .no b{font-size:16px}.d-roll.liste .no small{font-size:14px}.d-roll.liste em{margin:0;padding:0;max-width:130px;text-align:right;font-size:14px}.d-roll.liste .de{grid-column:1/-1;margin:0 0 4px;font-size:15px}
+/* Haut d'un panneau : l'image et la note */
+.d-vue{position:relative;margin:0 0 14px;background:#171a22}.d-vue img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;object-position:60% 40%}.d-vue .d-verdict{position:absolute;left:0;bottom:0;padding:9px 30px 9px 14px;gap:14px;font-size:15px}.d-vue .d-verdict b{font-size:32px}
+/* Priorité sur les classes n1 à n4 des pages */
+:is(.d-verdict,.d-arme,.d-niv).n4{--n:#38d982;--k:#04210f!important}:is(.d-verdict,.d-arme,.d-niv).n3{--n:#4db1ff;--k:#03182b!important}:is(.d-verdict,.d-arme,.d-niv).n2{--n:#ffc53d;--k:#2a1c00!important}:is(.d-verdict,.d-arme,.d-niv).n1{--n:#ff5e57;--k:#2b0301!important}:is(.d-verdict,.d-arme,.d-niv).n0{--n:#aab1bd;--k:#14171d!important}
+.d-pan,.d-pan :is(header,footer){background-color:#12151c}.d-pan{border-color:#ffffff2b}.d-bulle{background:#12151c}
+.d-verdict[class]{color:var(--k)}

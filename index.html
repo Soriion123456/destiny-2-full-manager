@@ -3,30 +3,30 @@
 <meta name="description" content="Quoi farmer, quoi garder, quoi jouer dans Destiny 2. Builds, god rolls, loadouts, inventaire et rotations, en français, pour le PvE."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Catalyst, ton compagnon Destiny 2"><meta property="og:description" content="Quoi farmer, quoi garder, quoi jouer dans Destiny 2. Builds, god rolls, loadouts, inventaire et rotations, en français, pour le PvE."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français : quoi farmer cette semaine, armes et exotiques à aller chercher, builds, loadouts, inventaire, notes d'armes. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="common/base.css?v=cf6453d4">
+<link rel="stylesheet" href="common/base.css?v=104c6a27">
 <style>
 body{--voy-x:200px}
-main{padding-top:14px}
-.grand{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}.grand>*{display:grid;gap:20px}#s-jour,#s-chasse{min-width:0}
-.jour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.jour a{display:grid;align-content:end;min-height:158px;padding:12px 14px;color:#fff;text-decoration:none;background:linear-gradient(#0c131900 20%,#0c1319e6 80%),var(--i) center/cover #22313b;line-height:1.3}
-.jour small{font-size:14px;font-weight:600;color:var(--act)}.jour b{font-size:17px}.jour span{font-size:14px;color:#dbe4e8}
+main{padding-top:18px}
+.grand{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}.grand>*{display:grid;gap:34px}#s-jour,#s-chasse{min-width:0}
+.jour{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.jour a{position:relative;display:grid;align-content:end;min-height:250px;padding:16px 18px;color:#fff;text-decoration:none;background:linear-gradient(#0c0e1300 25%,#0c0e13f2 88%),var(--i) center/cover #232833;line-height:1.3}
+.jour small{position:absolute;left:0;top:0;padding:8px 14px;background:#0c0e13c7;font-size:15px;font-weight:600}.jour b{font:700 28px/1.05 var(--titre)}.jour span{margin-top:6px;font-size:15px;color:#e3e6ec}
 .jour a:hover,.parties a:hover,.gardiens a:hover{box-shadow:0 0 0 2px #fff}
-.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.chasse,.faire,.gardiens,.parties{list-style:none;margin:0;padding:0}
-.chasse li a{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:6px 12px 6px 6px;background:var(--panel);color:var(--ink);text-decoration:none;line-height:1.35}.chasse li+li{margin-top:2px}.chasse li a:hover,.faire a:hover{background:var(--panel2)}
-.chasse li b,.chasse li small{display:block}.chasse li small{color:var(--mut);font-size:14px}.chasse .exo span>b:not(.d-niv b){color:var(--exo)}.chasse .ext{color:var(--moyen)!important}.rien{margin:0;padding:10px 12px;background:var(--panel);color:var(--mut)}
-.gardiens{display:grid;gap:4px}.gardiens a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px 0 62px;background:#22313b left center/auto 100% no-repeat;color:#fff;text-decoration:none;font-size:16px;font-weight:700;text-shadow:0 1px 4px #000}.gardiens a:not([style]){padding-left:14px}.gardiens .n{margin-left:auto;font-size:18px}.gardiens .cl{width:22px;height:22px}
-.faire a{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 12px;background:var(--panel);color:var(--ink);text-decoration:none;line-height:1.3}.faire li+li{margin-top:2px}.faire .q{flex:none;min-width:48px;font-size:18px;font-weight:700;color:var(--act);text-align:center}.faire b{font-weight:600}.faire small{display:block;color:var(--mut);font-size:14px}
-.compte{padding:16px 18px;background:var(--panel);border-left:3px solid var(--act)}.compte p{margin:4px 0 14px;color:var(--mut)}
-.parties{display:grid;gap:2px}.parties a{display:grid;grid-template-columns:26px 1fr;gap:0 14px;align-items:center;padding:9px 14px;background:var(--panel);color:var(--ink);text-decoration:none;line-height:1.35}.parties .nv{grid-row:span 2;width:24px;height:24px;color:var(--c)}.parties span{color:var(--mut);font-size:14px}
-footer{padding-block:36px 40px;color:var(--mut);font-size:14px}
-@media(max-width:1080px){.grand{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){main{padding-top:10px}.deux{grid-template-columns:minmax(0,1fr)}.jour{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.jour a{min-height:118px;padding:8px 10px}.jour b{font-size:15px}
-.cote{display:contents}.grand{gap:18px}.grand>div:not(.cote){order:1}.grand>div:not(.cote){gap:18px}.cote [data-installer]{order:2}.chasse li:nth-child(n+5){display:none}#s-gardiens{order:0}#s-faire{order:0}#compte{order:0}
-.gardiens{grid-template-columns:repeat(3,minmax(0,1fr))}#s-gardiens .d-bar{display:none}.gardiens a,.gardiens a:not([style]){justify-content:center;gap:8px;min-height:44px;padding:0 6px;font-size:0;background-size:cover;box-shadow:inset 0 0 0 99px #0c131966}.gardiens .n{margin:0;font-size:17px}}
-.prep{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 0;font-size:14px}.prep b{font-weight:500;color:var(--mut);margin-right:8px}.prep a{display:flex;align-items:center;min-height:32px;padding:0 12px;background:#ffffff12;color:var(--ink);font-weight:600;text-decoration:none}.prep a:hover{background:#ffffff29}.prep a:last-child{background:none;color:var(--act)}@media(pointer:coarse){.prep a{min-height:44px}}.prep:empty{display:none}
+.deux{display:grid;gap:34px}.faire,.gardiens{list-style:none;margin:0;padding:0}
+.d-arme .in{white-space:normal}.d-arme .ext{color:#ffd978}.d-arme .z{gap:4px}.rien{margin:0;padding:14px 16px;background:var(--panel);color:var(--mut)}
+.gardiens{display:grid;gap:8px}.gardiens a{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 18px 0 80px;background:#232833 left center/auto 100% no-repeat;color:#fff;text-decoration:none;font:700 24px/1 var(--titre);text-shadow:0 1px 4px #000}.gardiens a:not([style]){padding-left:18px}.gardiens .n{margin-left:auto;font-size:28px;color:var(--exo)}.gardiens .cl{width:26px;height:26px}
+.faire{display:grid;gap:8px}.faire a{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;min-height:72px;padding:10px 14px 10px 0;background:var(--panel);color:var(--ink);text-decoration:none;line-height:1.3}.faire a:hover{background:var(--panel2)}.faire .q{font:700 32px/1 var(--titre);text-align:center}.faire b{font-weight:600}.faire small{display:block;color:var(--mut);font-size:15px}
+.compte{padding:22px;background:var(--panel)}.compte h2{margin:0}.compte p{margin:8px 0 16px;color:var(--mut)}
+.parties{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}.parties a{display:grid;grid-template-columns:44px 1fr;gap:6px 14px;align-content:start;align-items:center;padding:20px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 34%,#171a22),#171a22 70%);color:var(--ink);text-decoration:none;line-height:1.4}.parties .nv{width:40px;height:40px}.parties b{font:700 28px/1 var(--titre)}.parties span{grid-column:1/-1;color:var(--mut)}
+footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
+@media(max-width:1180px){.grand{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){main{padding-top:12px}.jour{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.jour a{min-height:168px;padding:12px}.jour b{font-size:22px}.jour small{padding:5px 9px;font-size:14px}.jour span{font-size:14px}
+.cote{display:contents}.grand,.deux,.grand>div:not(.cote){gap:28px}.grand>div:not(.cote){order:1}.cote [data-installer]{order:2}.d-armes li:nth-child(n+5){display:none}#s-gardiens,#s-faire,#compte{order:0}
+.parties{grid-template-columns:minmax(0,1fr);gap:8px}.parties a{padding:14px 16px}
+.gardiens{grid-template-columns:repeat(3,minmax(0,1fr))}#s-gardiens .d-bar{display:none}.gardiens a,.gardiens a:not([style]){justify-content:center;gap:8px;min-height:50px;padding:0 6px;font-size:0;background-size:cover;box-shadow:inset 0 0 0 99px #0c0e1380}.gardiens .n{margin:0;font-size:22px}}
+.prep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.prep b{font-weight:600;margin-right:6px}.prep a{display:flex;align-items:center;min-height:40px;padding:0 16px;background:#232833;color:var(--ink);font-weight:600;text-decoration:none}.prep a:hover{background:#343b49}.prep a:last-child{background:none;text-decoration:underline}@media(pointer:coarse){.prep a{min-height:44px}}.prep:empty{display:none}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=1c0d9e12"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=a5b28063"></script>
 <main class="large"><h1 id="nom" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Catalyst</h1>
 <div class="grand"><div>
 <section class="bloc" id="s-jour" hidden><h2 class="d-bar">Cette semaine<small id="reste"></small></h2><div class="jour" id="jour"></div><p class="prep" id="prep"></p></section>
@@ -76,7 +76,7 @@ if(site){
  function armesAFarmer(){const s=semaine(),n=ROLL.n,W=Object.values(ROLL.R.data.weapons),l=[],vues=new Set();
   for(const [genre,liste] of [['Raid',s.raids],['Donjon',s.donjons]])for(const a of liste)for(const h of a.armes){const f=D.armes[h],w=W.find(w=>w.hashes.includes(h));if(!f||f.exo||!w||f.niveau<3||vues.has(w))continue;vues.add(w);
    const mes=CPT.items.filter(i=>w.hashes.includes(i.hash)),m=Math.max(0,...mes.map(i=>n.niveau(i)));if(m>2||mes.length&&!m)continue;
-   l.push({h,nom:f.nom,sous:`${D2.element(f.element)} ${esc(f.type)}`,niv:f.niveau,ou:`${genre}&nbsp;: ${esc(a.nom)}`,ext:a.ext,etat:mes.length?`Ton meilleur roll est ${D2.NIVEAUX[m].toLowerCase()}.`:'',a:mes.length?1:0})}
+   l.push({h,nom:f.nom,sous:`${D2.element(f.element)} ${esc(f.type)}`,niv:f.niveau,ou:`${genre}&nbsp;: ${esc(a.nom)}`,ext:a.ext,etat:mes.length?`Ton roll : ${D2.NIVEAUX[m]}`:'Pas encore à toi',a:mes.length?1:0})}
   return l.sort((a,b)=>b.niv-a.niv||a.a-b.a||a.ext.length-b.ext.length)}
  /* Exotiques pas encore débloqués : ceux que Xûr vend, puis les armes notées Excellent */
  function exosAPrendre(){const c=CPT.collections?.exotiques;if(!c)return null;const a=new Set([...c,...CPT.items.filter(i=>i.exotic).map(i=>i.hash)]),noms=new Set(CPT.items.filter(i=>i.exotic).map(i=>i.name?.fr)),l=[],mis=new Set();
@@ -85,9 +85,9 @@ if(site){
   const r=[];for(const e of EXO.armes){const o=OBT.armes[e.hashes[0]],nom=e.name.fr||e.name.en;if(e.niveau!==4||mis.has(nom)||noms.has(nom)||e.hashes.some(h=>a.has(h))||o?.etat!=='oui'||!o.ou?.length)continue;
    r.push({h:e.hashes[0],nom,sous:`${D2.element(e.element)} ${esc(e.type)}`,niv:4,ou:esc(o.ou[0]),ext:(o.voies?.[0]?.ext||o.ext||[]).map(k=>OBT.extensions[k]?.nom).filter(Boolean),x:1})}
   return[...l.filter(e=>e.niv>2),...r]}
- const ligne=e=>`<li><a class="${e.x?'exo':''}" href="${e.lien||va('rolls','#w='+e.h)}">${D2.icone(e.h,52)}<span><b>${esc(e.nom)}</b><small>${e.sous}, ${e.ou.replace(/^./,m=>m.toLowerCase())}</small>${e.ext.length?`<small class="ext">Il faut&nbsp;: ${esc(e.ext.join(' et '))}</small>`:''}${e.etat?`<small>${e.etat}</small>`:''}</span>${D2.niveau(e.niv,{petit:true})}</a></li>`;
+ const ligne=e=>`<li>${D2.carteArme({hash:e.h,nom:e.nom,exo:e.x,niveau:e.niv,coin:e.etat,sous:e.sous,info:`${e.ou}${e.ext.length?`<br><span class="ext">Il faut&nbsp;: ${esc(e.ext.join(' et '))}</span>`:''}`,href:(e.lien||va('rolls','#w='+e.h)).replace(/&amp;/g,'&')})}</li>`;
  function dessineChasse(){if(!D||!CPT||!ROLL)return;const a=armesAFarmer(),x=EXO&&OBT?exosAPrendre():null;
-  $('chasse').innerHTML=`<section><h2 class="d-bar">À farmer dans les raids et donjons</h2>${a.length?`<ul class="chasse">${a.slice(0,6).map(ligne).join('')}</ul>`:'<p class="rien">Tu as déjà un bon roll sur toutes les armes bien notées de la semaine.</p>'}</section>`+(x?`<section><h2 class="d-bar">Exotiques à débloquer</h2>${x.length?`<ul class="chasse">${x.slice(0,6).map(ligne).join('')}</ul>`:'<p class="rien">Tu as déjà toutes les armes exotiques notées Excellent.</p>'}</section>`:'');
+  $('chasse').innerHTML=`<section><h2 class="d-bar">À farmer dans les raids et donjons</h2>${a.length?`<ul class="d-armes">${a.slice(0,6).map(ligne).join('')}</ul>`:'<p class="rien">Tu as déjà un bon roll sur toutes les armes bien notées de la semaine.</p>'}</section>`+(x?`<section><h2 class="d-bar">Exotiques à débloquer</h2>${x.length?`<ul class="d-armes">${x.slice(0,6).map(ligne).join('')}</ul>`:'<p class="rien">Tu as déjà toutes les armes exotiques notées Excellent.</p>'}</section>`:'');
   $('s-chasse').hidden=false}
 
  function dessineFaire(){if(!CPT)return;const l=[],s=n=>n>1?'s':'',met=(q,t,x,u)=>l.push(`<li><a href="${u}"><span class="q">${q}</span><span><b>${t}</b><small>${x}</small></span></a></li>`);
@@ -103,7 +103,7 @@ if(site){
   cpt='ok';CPT=c;$('compte').hidden=$('s-parties').hidden=true;$('s-gardiens').hidden=false;
   $('gardiens').innerHTML=c.characters.map(p=>`<li><a href="${va('inventaire')}"${p.embleme?` style="background-image:url('${esc(encodeURI(p.embleme))}')"`:''}>${D2.classe(p.classType)}${D2.CLASSES[p.classType]}<span class="n">${+p.light||''}</span></a></li>`).join('');
   if(ROLL)ROLL.n=ROLL.R.noter(c);dessineFaire();dessineChasse()}
- async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=be57ec0c');await script('rolls/fiche-roll.js?v=280b8835');await script('rolls/tri.js?v=0699ea4c');
+ async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=be57ec0c');await script('rolls/fiche-roll.js?v=12c0bc8d');await script('rolls/tri.js?v=0699ea4c');
   const [R,e,o]=await Promise.all([D2Roll.charger('rolls/'),lit(fetch('rolls/data/exotiques.json?v=47c7da2d',{cache:'no-cache'})).catch(()=>null),lit(fetch('rolls/data/obtention.json?v=9faa1f32',{cache:'no-cache'})).catch(()=>null)]);EXO=e;OBT=o;ROLL={R,n:R.noter(CPT)};dessineFaire();dessineChasse()}
  async function direct(){const [m,v]=await Promise.allSettled([D2Compte.lirePublic('/Destiny2/Milestones/'),D2Compte.lirePublic('/Destiny2/Vendors/?components=400,401,402')]);
   if(m.status==='fulfilled')DIR=m.value;

@@ -54,10 +54,10 @@ const TRIS = {
   type: (a, b) => (estArme(a) ? String(a.type).localeCompare(String(b.type), 'fr') : a.classType - b.classType) || niveau(b) - niveau(a) || force(a, b)};
 
 /* ---- Dessin ---- */
-const barres = n => `<span class="n n${n}">${[1, 2, 3, 4].map(k => `<i${k <= n ? ' class="on"' : ''}></i>`).join('')}</span>`;
+/* Une case : l'image, l'élément ou la classe dans un coin, puis la puissance sur un aplat à la couleur de la note (classes n1 à n4 de common/base.css) */
 function tuile(i, f) {
   const n = niveau(i), st = reglages.tri === 'stats' && !estArme(i), p = st ? total(i) || '' : i.power ?? '', pris = coche?.has(i.instanceId);
-  return `<button type="button" class="o ${i.exotic ? 'exo' : i.tier === 5 ? 'leg' : ''}${f && !f(i) ? ' non' : ''}${enCours.has(i.instanceId) ? ' cours' : ''}${pris ? ' pris' : ''}" data-id="${i.instanceId}" ${coche ? `aria-pressed="${pris}"` : ''} draggable="${peut() && !coche}" title="${esc(nom(i))}${n ? ` : ${D2.NIVEAUX[n]}` : ''}" aria-label="${esc(nom(i))}${n ? `, ${D2.NIVEAUX[n]}` : ''}${p ? `, ${st ? 'total des stats' : 'puissance'} ${p}` : ''}${i.locked ? ', lock' : ''}">${D2.icone(i.hash, 0, src(i))}${i.locked ? LOCK : ''}<span class="s">${estArme(i) ? D2.element(i.element) : i.classType < 3 ? D2.classe(i.classType) : ''}${p}</span>${n ? barres(n) : ''}</button>`;
+  return `<button type="button" class="o${i.exotic ? ' exo' : ''}${n ? ' n' + n : ''}${f && !f(i) ? ' non' : ''}${enCours.has(i.instanceId) ? ' cours' : ''}${pris ? ' pris' : ''}" data-id="${i.instanceId}" ${coche ? `aria-pressed="${pris}"` : ''} draggable="${peut() && !coche}" title="${esc(nom(i))}${n ? ` : ${D2.NIVEAUX[n]}` : ''}" aria-label="${esc(nom(i))}${n ? `, ${D2.NIVEAUX[n]}` : ''}${p ? `, ${st ? 'total des stats' : 'puissance'} ${p}` : ''}${i.locked ? ', lock' : ''}">${D2.icone(i.hash, 0, src(i))}${i.locked ? LOCK : ''}<span class="e">${estArme(i) ? D2.element(i.element) : i.classType < 3 ? D2.classe(i.classType) : ''}</span><span class="s">${p}</span></button>`;
 }
 /* Ne remplace que les blocs qui changent : avec un coffre plein, tout redessiner se sent sur un téléphone.
    Qui modifie une case à la main appelle salir(), pour que le bloc soit refait au prochain dessin. */
@@ -75,7 +75,7 @@ function dessine() {
   const actif = document.activeElement?.dataset?.id, f = filtre(), P = compte.characters, dernier = P.length;
   const vu = k => k === vue ? ' vu' : '', cible = (v, k) => `data-vers="${v}" data-col="${k}"`;
   const h = []; // un texte par bloc de la grille
-  h.push('<div class="tetes">' + P.map((p, k) => `<div class="nom" data-perso="${p.id}"${p.embleme ? ` style="background-image:linear-gradient(90deg,#0008,#0003),url('${esc(p.embleme)}')"` : ''}>${D2.classe(p.classType)}${esc(D2.CLASSES[p.classType])}${tete(p.id) || `<span class="p">${p.light || ''}</span>`}</div>`).join('')
+  h.push('<div class="tetes">' + P.map((p, k) => `<div class="nom${p.embleme ? ' em' : ''}" data-perso="${p.id}"${p.embleme ? ` style="background-image:url('${esc(p.embleme)}')"` : ''}>${D2.classe(p.classType)}${esc(D2.CLASSES[p.classType])}${tete(p.id) || `<span class="p">${p.light || ''}</span>`}</div>`).join('')
     + `<div class="nom">${COFFRE}Coffre${tete('coffre') || (compte.coffre?.max ? `<span class="p">${compte.coffre.occupe}<small> / ${compte.coffre.max}</small></span>` : '')}</div></div>`);
   montres = [];
   const poste = compte.items.filter(i => (!f || f(i)) && i.location === 'postmaster' && [...ARMES, ...ARMURE].some(s => s[0] === i.slot));
@@ -92,23 +92,27 @@ function dessine() {
         `<div class="coffre${vu(dernier)}" ${cible('coffre', dernier)}>${l.map(i => tuile(i)).join('')}</div>`);
     }
   }
-  $('grille').style.setProperty('--n', P.length); poser(h);
-  const trouves = f ? compte.items.filter(i => i.slot !== 'subclass' && f(i)).length : 0, actifs = FILTRES.filter(val).length;
+  $('grille').style.setProperty('--cols', P.length); poser(h);
+  const trouves = f ? compte.items.filter(i => i.slot !== 'subclass' && f(i)).length : 0, actifs = FILTRES.filter(k => k !== 'note' && val(k)).length;
   $('resultats').hidden = !f; $('resultats').innerHTML = f ? `<b>${trouves ? `${trouves} objet${trouves > 1 ? 's' : ''} trouvé${trouves > 1 ? 's' : ''}` : 'Aucun objet trouvé'}</b><button type="button" class="lien" data-efface>Effacer la recherche</button>` : '';
-  $('plus-filtres').textContent = actifs ? `Filtres (${actifs})` : 'Filtres'; $('plus-filtres').classList.toggle('actif', !!actifs); barre();
+  $('plus-filtres').textContent = actifs ? `Filtres (${actifs})` : 'Filtres'; $('plus-filtres').classList.toggle('actif', !!actifs); barre(); choixNotes();
   $('vues').hidden = false; $('vues').innerHTML = [...P.map(p => [D2.classe(p.classType), nomPerso(p), i => i.characterId === p.id]), [COFFRE, 'Coffre', i => i.location === 'vault']].map(([ic, t, ici], k) => `<button type="button" data-vue="${k}" aria-pressed="${k === vue}">${f ? `<span>${ic}${compte.items.filter(i => ici(i) && i.slot !== 'subclass' && f(i)).length}</span>` : ic}${esc(t)}</button>`).join('');
   if (actif) document.querySelector(`.o[data-id="${actif}"]`)?.focus({preventScroll: true});
+}
+/* Les quatre notes : la légende des couleurs, et un filtre d'un clic */
+function choixNotes() {
+  const c = [0, 0, 0, 0, 0]; for (const i of compte.items) if (estArme(i)) c[niveau(i)]++;
+  $('legende').innerHTML = [4, 3, 2, 1].map(n => `<button type="button" class="n${n}" data-note="${n}" aria-pressed="${val('note') === String(n)}">${D2.NIVEAUX[n]}<small>${notes ? c[n] : ''}</small></button>`).join('');
 }
 function bandeau() {
   const s = C.statut(), z = $('avis');
   if (!compte) { $('outils').hidden = $('legende').hidden = true; $('grille').innerHTML = '';
-    z.innerHTML = s.enLigne ? `<div class="avis"><p>Relie ton compte Bungie pour voir tes personnages et ton coffre, et déplacer tes armes d’ici.</p><button type="button" class="d-btn go" data-connexion>Se connecter avec Bungie</button></div><ul class="apercu"><li><b>Tout voir d’un coup</b>Tes personnages et ton coffre côte à côte, avec des filtres.</li><li><b>Déplacer et équiper</b>D’un clic, un objet ou plusieurs à la fois.</li><li><b>Savoir ce que vaut ton roll</b>${barres(4)}Une note claire sur chaque arme, d’Excellent à Faible.</li></ul>` : `<div class="avis"><p>Ton inventaire s’affiche sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/inventaire/">Ouvrir le site</a></div>`; return; }
+    z.innerHTML = s.enLigne ? `<div class="avis"><p>Relie ton compte Bungie pour voir tes personnages et ton coffre, et déplacer tes armes d’ici.</p><button type="button" class="d-btn go" data-connexion>Se connecter avec Bungie</button></div><ul class="apercu"><li><b>Tout voir d’un coup</b>Tes personnages et ton coffre côte à côte, avec des filtres.</li><li><b>Déplacer et équiper</b>D’un clic, un objet ou plusieurs à la fois.</li><li><b>Savoir ce que vaut ton roll</b>Une note claire sur chaque arme, d’Excellent à Faible.</li></ul>` : `<div class="avis"><p>Ton inventaire s’affiche sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/inventaire/">Ouvrir le site</a></div>`; return; }
   $('outils').hidden = $('legende').hidden = false; $('cocher').hidden = !peut(); types();
   const quand = new Date(compte.majA).toLocaleString('fr-FR', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
   z.innerHTML = !s.connecte ? `<div class="avis att"><p>Ta connexion Bungie a expiré. Tu vois ton inventaire du ${quand}. Reconnecte-toi pour déplacer tes objets.</p><button type="button" class="d-btn go" data-connexion>Se reconnecter</button></div>`
     : !peut() ? `<div class="avis att"><p>Bungie n’autorise pas encore Catalyst à déplacer tes objets. Reconnecte-toi pour donner cette autorisation.</p><button type="button" class="d-btn go" data-connexion>Se reconnecter</button></div>`
     : !compte.coffreLu ? `<div class="avis att"><p>Bungie n’a pas donné le contenu de ton coffre cette fois. Seuls tes personnages sont affichés.</p></div>` : '';
-  $('legende').innerHTML = '<span>Note du roll en PvE :</span>' + [4, 3, 2, 1].map(n => `<span>${barres(n)}${D2.NIVEAUX[n]}</span>`).join('') + `<a href="${esc(D2.lien('rolls') || '../rolls/index.html')}#tri">Faire le tri</a>`;
 }
 
 /* ---- Panneau d'un objet ---- */
@@ -139,6 +143,7 @@ function fiche(id) {
   const i = objet(id); if (!i) return; choisi = id;
   const infos = [estArme(i) ? `${D2.element(i.element)} ${esc(i.type)}` : esc(i.type), [i.power ? `Puissance ${i.power}` : '', i.gearTier ? `palier ${i.gearTier}` : '', i.crafted ? 'craftée' : ''].filter(Boolean).join(', ')].filter(Boolean).join('<br>');
   D2.panneau(`<div class="ou"><span class="d-slot ${i.exotic ? 'exo' : i.tier === 5 ? 'leg' : ''}">${D2.icone(i.hash, 64, src(i))}</span><p>${infos}<br>${maj(lieu(i))}</p>${peut() && i.location !== 'postmaster' ? `<button type="button" class="d-btn" data-lock>${i.locked ? 'Unlock' : 'Lock'}</button>` : ''}</div>${estArme(i) ? (notes ? notes.html(i) : '<p>Les notes n’ont pas pu être chargées. Recharge la page pour réessayer.</p>') + perks(i) + copies(i) : armure(i)}${loadoutsDe(i).length ? `<p class="info">Dans ${loadoutsDe(i).length > 1 ? 'tes loadouts' : 'ton loadout'} ${esc(loadoutsDe(i).join(', '))}.</p>` : ''}${actions(i)}`, nom(i));
+  const v = document.querySelector('.d-pan .d-vue'), o = document.querySelector('.d-pan .ou'); if (v && o) { o.querySelector('.d-slot')?.remove(); v.after(o); }
 }
 const panneauOuvert = () => document.querySelector('.d-pan[open]'), fermer = () => { choisi = null; panneauOuvert()?.close(); };
 
@@ -280,6 +285,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.id && !b.closest('#choix')) { if (b.closest('.grille') && peut() && (coche || e.shiftKey || e.ctrlKey || e.metaKey)) { if (!coche) selection(true); if (!lot) basculer(d.id); } else fiche(d.id); }
   else if (b.id === 'cocher') selection(!coche);
+  else if (d.note) { $('note').value = val('note') === d.note ? '' : d.note; dessine(); document.querySelector(`[data-note="${d.note}"]`)?.focus(); }
   else if ('fini' in d) selection(false);
   else if (d.coche) cocherTout(d.coche);
   else if (d.lot) lancerLot(d.lot);
