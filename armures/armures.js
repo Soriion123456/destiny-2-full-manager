@@ -273,7 +273,7 @@ function classes() { if ($('classes')) D2.classes($('classes'), classe, c => { c
   if (!J) { $('corps').innerHTML = '<div class="avis"><h2>Les données du jeu n’ont pas pu être chargées</h2><p>Recharge la page dans un instant.</p></div>'; return; }
   preparer(); const m = lireLS('d2fm.classe'); classe = [0, 1, 2].includes(m) ? m : compte?.characters[0]?.classType ?? 0; E = etat(classe); empreinte = compte ? signe(compte) : '';
   const veut = /^#build=/.test(location.hash); if (!veut) page();
-  B = await json('../builds/builds.json?v=4cb0c48d'); if (veut) { lierAncre(); classes(); page(); } else if (compte && perso()) { const o = document.activeElement?.dataset?.st; dessineChoix(); dessineRes(); if (o) document.querySelector(`[data-st="${o}"]`)?.focus(); if (E.build) lancer(true); }
+  B = await json('../builds/builds.json?v=e6012043'); if (veut) { lierAncre(); classes(); page(); } else if (compte && perso()) { const o = document.activeElement?.dataset?.st; dessineChoix(); dessineRes(); if (o) document.querySelector(`[data-st="${o}"]`)?.focus(); if (E.build) lancer(true); }
   addEventListener('hashchange', () => { if (lierAncre()) page() });
   addEventListener('d2compte:maj', e => { const s = signe(e.detail.compte), avant = compte; compte = e.detail.compte; if (s === empreinte) return; empreinte = s; if (!avant || !perso()) page(); else lancer(true); });
 })();

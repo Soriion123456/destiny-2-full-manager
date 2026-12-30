@@ -49,7 +49,7 @@ footer{padding-block:28px 40px;color:var(--mut);font-size:14px}
 .d-pan .armes{margin:0 -14px}.d-pan .arme{padding-inline:14px}.deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}.cote{display:contents}.grand{gap:18px}.cote .bloc.toi-b,.disto{order:-1}.suite li:nth-child(n+5),.secteurs-b .d-bar small{display:none}
 .rang thead{display:none}.rang tr{display:block;padding:8px 0;border-top:1px solid var(--line)}.rang tr:first-child{border:0}.rang td{display:block;padding:1px 0;border:0}.rang td[data-t]::before{content:attr(data-t) " : ";color:var(--mut)}}
 @media(max-width:360px){.d-onglets button{font-size:14px;padding-inline:4px}}
-</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=fc2aa377"></script>
+</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=afc614d8"></script>
 <main class="large"><h1 class="cache">Rotations</h1>
 <div class="haut"><div class="d-onglets" role="tablist" aria-label="Rotations" id="onglets"></div><p id="fin"></p></div>
 <div id="vue" role="tabpanel" tabindex="-1"><p>Chargement…</p></div>
@@ -163,7 +163,7 @@ function vueCompte(xurLa){
 
 /* Nombre de builds par exotique, compté dans la page Builds pour ne jamais être périmé */
 let NB=null,demandeNB=false;
-function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=4cb0c48d',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
+function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=e6012043',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
 function vueMarchands(){compteBuilds();const x=R.xur(D,now());return vueXur()+vueCompte(x.la)}
 function vueXur(){const x=R.xur(D,now()),u=D2.lien('builds');
  const tete=`<section class="bloc xur"><h2 class="d-bar">Xûr${x.la?'<small>Au Bazar de la Tour</small>':''}</h2><div class="xur-in"><div class="vue">${img('xur')}<span class="lab">Agent des Neuf</span><h3>${x.la?'Il est à la Tour':'Il n’est pas là'}</h3><p>${x.la?`J${jusque(x.depart).slice(1)}`:`Retour ${quand(x.arrivee)}`}</p></div>`;

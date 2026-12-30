@@ -26,7 +26,7 @@ footer{padding-block:36px 40px;color:var(--mut);font-size:14px}
 .gardiens{grid-template-columns:repeat(3,minmax(0,1fr))}#s-gardiens .d-bar{display:none}.gardiens a,.gardiens a:not([style]){justify-content:center;gap:8px;min-height:44px;padding:0 6px;font-size:0;background-size:cover;box-shadow:inset 0 0 0 99px #0c131966}.gardiens .n{margin:0;font-size:17px}}
 .prep{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0 0;font-size:14px}.prep b{font-weight:500;color:var(--mut);margin-right:8px}.prep a{display:flex;align-items:center;min-height:32px;padding:0 12px;background:#ffffff12;color:var(--ink);font-weight:600;text-decoration:none}.prep a:hover{background:#ffffff29}.prep a:last-child{background:none;color:var(--act)}@media(pointer:coarse){.prep a{min-height:44px}}.prep:empty{display:none}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=fc2aa377"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=afc614d8"></script>
 <main class="large"><h1 id="nom" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Catalyst</h1>
 <div class="grand"><div>
 <section class="bloc" id="s-jour" hidden><h2 class="d-bar">Cette semaine<small id="reste"></small></h2><div class="jour" id="jour"></div><p class="prep" id="prep"></p></section>
@@ -69,7 +69,7 @@ if(site){
   $('jour').innerHTML=c('#semaine',s.raids[0].img,'Raids à la une',et(s.raids))+(s.donjons.length?c('#semaine',s.donjons[0].img,'Donjons à la une',et(s.donjons)):'')
    +(x.la?c('#marchands','xur','Xûr','Il est à la Tour',`Jusqu’à ${quand(x.depart)}`):s.alerte?c('#semaine',s.alerte.img,'Alerte Grand-maître',esc(s.alerte.nom)):'')
    +c('#jour',h.img,'Distorsion en cours',esc(h.nom),`Jusqu’à ${heure(h.fin)}`);
-  const u=D2.lien('activites');$('prep').innerHTML=u?`<b>Quelles armes prendre&nbsp;?</b>${[...s.raids,...s.donjons].map(r=>`<a href="${esc(u)}#${r.hash}">${esc(r.nom)}</a>`).join('')}<a href="${esc(u)}">Tous les raids et donjons</a>`:'';
+  const u=D2.lien('activites');$('prep').innerHTML=u?`<b>Quelles armes prendre&nbsp;?</b>${[...s.raids,...s.donjons].map(r=>`<a href="${esc(u)}#${r.hash}">${esc(r.nom)}</a>`).join('')}<a href="${esc(u)}">Voir tout</a>`:'';
   $('s-jour').hidden=false}
 
  /* Armes des raids et donjons à la une : pas dans le compte, ou avec un roll Faible ou Situationnel */
