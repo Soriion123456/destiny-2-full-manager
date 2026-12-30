@@ -1,7 +1,7 @@
 /* Page Raids et donjons. Données : data/activites.json (outils/generer.py). Adresse : #HASH de l'activité */
 (async()=>{
 const $=i=>document.getElementById(i),esc=D2.esc,CL=['Titan','Chasseur','Arcaniste'],CLE='d2fm.classe';
-let D;try{D=await(await fetch('data/activites.json?v=2b43dfee')).json();await D2.pret}catch{$('vue').innerHTML='<p class="err">Les données ne se chargent pas. Vérifie ta connexion, puis recharge la page.</p>';return}
+let D;try{D=await(await fetch('data/activites.json?v=fb39d38d')).json();await D2.pret}catch{$('vue').innerHTML='<p class="err">Les données ne se chargent pas. Vérifie ta connexion, puis recharge la page.</p>';return}
 let cl=1,dif='normal';try{const v=localStorage.getItem(CLE);if(v==='0'||v==='1'||v==='2')cl=+v;if(localStorage.getItem('d2fm.act.dif')==='maitre')dif='maitre'}catch{}
 const garde=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},PAR=new Map(D.activites.map(a=>[String(a.hash),a]));
 const ob=h=>({hash:h,...D.objets[h]}),slot=h=>D2.slot(ob(h)),nom=h=>esc(D.objets[h].nom),objet=(h,s)=>D2.objet(ob(h),s);
@@ -21,8 +21,7 @@ ${mods||x.general?`<details${opt.ouvert?' open':''}><summary>Mods d'armure</summ
 const visibles=l=>{const m=l.filter(o=>o.c==null||o.c===cl);return m.length?m:l};
 function options(l){return `<ul class="opts">${visibles(l).map(o=>`<li><span class="ico">${o.a.map(slot).join('')}</span><span class="noms">${o.a.map(h=>`<span class="${D.objets[h].rare}">${nom(h)}</span>`).join(' <i>et</i> ')}</span>${o.l&&cl===1?`<button type="button" class="pt" data-lo="${o.l}" data-ar="${o.a.find(h=>D.objets[h].rare==='exo')||''}">Loadout</button>`:''}</li>`).join('')}</ul>`}
 function carte(b,a){const v=D.videos[a.type],m=dif==='maitre'&&b.maitre,s=b.super?.[cl]?.filter(Boolean);
- const arcSeul=b.superTexte&&/^Arcaniste/.test(b.superTexte);
- return `<li><h3>${esc(b.nom)}${b.duree?`<small title="Durée de la phase de dégâts">${b.duree} s de dégâts</small>`:''}</h3>${options(m||b.normal)}<p>${esc(b.texte)}</p>${b.eviter?`<p class="ev"><b>À éviter :</b> ${esc(b.eviter)}</p>`:''}${b.superTexte&&(!arcSeul||cl===2)?`<p>${esc(b.superTexte)}</p>`:''}
+ return `<li><h3>${esc(b.nom)}${b.duree?`<small title="Durée de la phase de dégâts">${b.duree} s de dégâts</small>`:''}</h3>${options(m||b.normal)}<p>${esc(b.texte)}</p>${b.eviter?`<p class="ev"><b>À éviter :</b> ${esc(b.eviter)}</p>`:''}${b.superTexte?.[cl]?`<p>${esc(b.superTexte[cl])}</p>`:''}
 <div class="bas">${b.debuff.length?`<div><span>Affaiblir</span>${b.debuff.map(d=>d.o?slot(d.o):`<span>${esc(b.debuff.length>1?d.t:d.t.replace(/^ou t/,"T"))}</span>`).join('')}</div>`:''}${s?`<div><span>Super</span>${s.map(slot).join('')}</div>`:''}${ext(yt(v.id,b.t),'Vidéo')}</div></li>`}
 
 function superBloc(){return `<section class="bloc"><h2 class="d-bar">Super conseillé<small>sauf indication du boss</small></h2><div class="duo">${D.defaut[cl].map(([h,s,t])=>`<div>${objet(h)}${objet(s)}${t?`<p>${esc(t[0].toUpperCase()+t.slice(1))}</p>`:''}</div>`).join('')}</div></section>`}

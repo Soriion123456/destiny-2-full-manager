@@ -18,11 +18,12 @@ const D2=(()=>{
   ['inventaire','Inventaire','../inventaire/index.html',null],
   ['rolls','Armes','../rolls/index.html','https://claude.ai/artifact/RoVDjsLQXPgRcBSg9zWGsx'],
   ['builds','Builds','../builds/index.html','https://claude.ai/artifact/Jxd1TVjtvdsNVTWu1ZEUgo'],
+  ['activites','Raids','../activites/index.html',null],
   ['loadouts','Loadouts','../loadouts/index.html','https://claude.ai/artifact/6VEkgAABDmXX7XqWz6beUX'],
   ['armures','Armures','../armures/index.html',null],
   ['rotations','Rotations','../rotations/index.html',null],
   ['compte','Compte','../compte/index.html',null]];
- const SOUS_PLUS=['armures','rotations','compte'];/* rangés derrière « Plus » sur téléphone */
+ const SOUS_PLUS=['activites','armures','rotations','compte'];/* rangés derrière « Plus » sur téléphone */
  const ACCUEIL=['accueil','Accueil','../index.html','https://claude.ai/artifact/SbCMfXs3e1Eg5jT9wdiY6a'];
  const lien=id=>{const p=[ACCUEIL,...PAGES].find(p=>p[0]===id);return!p||(BIENTOT.includes(id)&&!local)?null:surClaude?p[3]:new URL(p[2],base).href};
  const surClaude=!!window.claude||/claudeusercontent\.com$|(^|\.)claude\.ai$/.test(location.hostname);
@@ -98,11 +99,11 @@ const D2=(()=>{
 
  /* Recherche de tout le site : armes, exotiques, builds et mots du jeu. Liste faite par common/outils/recherche.py, lue à la première ouverture */
  const plat=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/œ/g,'oe').replace(/[^a-z0-9]+/g,' ').trim();
- const RECENTS='d2fm.recherche',GENRES={a:'rolls',x:'rolls',r:'builds',b:'builds'};let liste=null;
+ const RECENTS='d2fm.recherche',GENRES={a:'rolls',x:'rolls',r:'builds',b:'builds',d:'activites'};let liste=null;
  const cle=r=>r[0]+(r[6]||r[1]);
  const recents=()=>{try{return JSON.parse(localStorage.getItem(RECENTS))||[]}catch{return[]}};
- const lienDe=r=>lien(GENRES[r[0]])+(r[0]==='b'?'#build='+encodeURIComponent(r[6]):r[0]==='r'?'#'+encodeURIComponent(r[6]):'#w='+r[1]);
- const resultat=r=>`<li><a class="${r[0]==='x'||r[0]==='r'?'exo':''}" data-ferme data-cle="${esc(cle(r))}" href="${esc(lienDe(r))}">${icone(r[1],48)}<span><b>${esc(r[2])}</b><small>${r[0]==='b'?'Build ':typeof r[7]==='number'?classe(r[7])+' ':element(r[7])+' '}${esc(r[4])}</small></span>${r[5]?niveau(r[5],{petit:true}):''}</a></li>`;
+ const lienDe=r=>lien(GENRES[r[0]])+(r[0]==='b'?'#build='+encodeURIComponent(r[6]):r[0]==='r'||r[0]==='d'?'#'+encodeURIComponent(r[6]):'#w='+r[1]);
+ const resultat=r=>`<li><a class="${r[0]==='x'||r[0]==='r'?'exo':''}" data-ferme data-cle="${esc(cle(r))}" href="${esc(lienDe(r))}">${r[0]==='d'?'<i class="nv nv-activites"></i>':icone(r[1],48)}<span><b>${esc(r[2])}</b><small>${r[0]==='d'?'':r[0]==='b'?'Build ':typeof r[7]==='number'?classe(r[7])+' ':element(r[7])+' '}${esc(r[4])}</small></span>${r[5]?niveau(r[5],{petit:true}):''}</a></li>`;
  function trouve(q){const m=plat(q).split(' ').filter(Boolean);if(!m.length)return[];const e=m.join(' '),l=[];
   for(const r of liste){const t=r.t??=[plat(r[2]),plat(r[3]),' '+plat([r[0]==='b'?'build':'',r[2],r[3],r[4],ELEMENTS[r[7]]].join(' '))];if(!m.every(x=>t[2].includes(' '+x)))continue;
    const p=t[0]===e||t[1]===e?0:t[0].startsWith(e)||t[1].startsWith(e)?1:m.every(x=>(' '+t[0]+' '+t[1]).includes(' '+x))?2:3;l.push([p*10+(r[0]==='b'?5:0)-(r[5]||0),r])}
