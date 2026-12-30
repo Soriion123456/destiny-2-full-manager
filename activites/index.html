@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Raids et donjons</title>
+<meta name="claude:search" content="Quel build pour chaque raid et chaque donjon de Destiny 2, en français : armes conseillées boss par boss, en normal et en maître, super, affaiblissement, et loadout complet filmé pour Titan, Chasseur et Arcaniste. Aussi appelé : raid loadout, dungeon loadout, boss DPS, solo flawless, Panthéon.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../common/base.css?v=be132169">
+<style>
+main{padding-top:12px;min-height:70vh}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.haut{display:flex;align-items:center;gap:6px 20px;margin-bottom:12px}.haut #dif{margin-left:auto}.haut .d-onglets{flex-wrap:nowrap}
+.zone{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+/* Choix de l'activité */
+.liste{list-style:none;margin:0;padding:0;display:grid;gap:3px;position:sticky;top:64px}
+.vue{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:100%;overflow:hidden;background:#0a1116;color:var(--ink);text-decoration:none;text-shadow:0 1px 5px #000;line-height:1.25}
+.vue>img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover}.vue::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a1116e6 10%,#0a111640)}
+.liste .vue{height:50px;align-items:center;padding:0 14px;font-weight:600}.liste .vue>img{opacity:.75}.liste .vue:hover>img,.liste [aria-current]>img{opacity:1}.liste .vue:hover{box-shadow:inset 0 0 0 1px #ffffff8c}.liste [aria-current]{box-shadow:inset 4px 0 var(--ink),inset 0 0 0 1px #ffffff8c}
+.tete{min-height:104px;padding:12px 18px;margin-bottom:16px}.tete::before{background:linear-gradient(0deg,#0a1116f2 5%,#0a111666 60%,#0a111626)}.tete h2{font-size:26px}.tete p{margin:2px 0 0;font-size:14px;color:#e4ebee}.tete .ext{color:var(--exo)}
+.bloc{margin-bottom:20px}.info{margin:-2px 0 10px;color:var(--mut);font-size:14px;max-width:110ch}
+/* Loadout */
+.fiche{background:var(--panel);padding:14px 16px}.fiche+.fiche{margin-top:10px}.res{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin:0 0 12px}.res b{font-size:17px}.res p{margin:0;color:var(--mut);max-width:80ch}.res .act{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;align-items:start}.trio h3,.mods h4,.boss h4{margin:0 0 6px;color:var(--mut);font-size:14px;font-weight:600}.trio h3+*{margin-top:0}.trio h3:not(:first-child){margin-top:12px}
+.fiche .d-objet{min-height:0;padding:3px 0;width:100%}.fiche .d-objet .d-slot{--t:42px}.fiche .d-objet b{font-size:15px}.fiche .d-objet small{font-size:14px}
+.arme{display:flex;align-items:center;gap:10px}.arme .d-objet{flex:1;min-width:0}.arme a{flex:none;font-size:14px}
+.ico{display:flex;flex-wrap:wrap;gap:6px}.ico .d-slot{--t:40px}
+.set{margin:0;font-size:15px;line-height:1.4}.set+.set{margin-top:6px}.set b{font-weight:600}.set small{display:block;color:var(--mut);font-size:14px}
+.fiche details{margin-top:12px;border-top:1px solid var(--line)}.fiche summary{padding:10px 0 0;cursor:pointer;color:var(--act);font-weight:600;font-size:15px}.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 20px;margin-top:10px}.mods .d-objet .d-slot{--t:32px}
+.pt{display:inline-flex;align-items:center;min-height:34px;padding:4px 12px;border:0;background:#ffffff1a;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;cursor:pointer}.pt:hover{background:#ffffff33}
+/* Boss */
+.boss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,390px),1fr));gap:10px;list-style:none;margin:0;padding:0}.boss>li{display:flex;flex-direction:column;background:var(--panel);padding:12px 14px}
+.boss h3{display:flex;align-items:baseline;gap:10px;font-size:18px;line-height:1.25}.boss h3 small{margin-left:auto;flex:none;color:var(--mut);font-size:14px;font-weight:400}.boss p{margin:6px 0 0;font-size:15px;line-height:1.45}.boss p.ev{color:var(--mut)}.boss p.ev b{color:var(--bad);font-weight:600}
+.opts{list-style:none;margin:8px 0 0;padding:0}.opts li{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line)}.opts li:first-child{border:0}.opts .d-slot{--t:40px}.opts .noms{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.3}.opts .noms i{font-style:normal;color:var(--mut);font-weight:400}.opts .exo{color:var(--exo)}.opts .pt{flex:none}
+.bas{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:auto;padding-top:10px}.bas>div{display:flex;align-items:center;gap:8px;font-size:14px}.bas>div>span:first-child{color:var(--mut)}.bas .d-slot{--t:32px}.bas a{margin-left:auto;align-self:center;font-size:14px}
+/* Super et builds, pour les raids */
+.deux{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px;align-items:start}.liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px}.liens a{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel);color:inherit;text-decoration:none;line-height:1.35}.liens a:hover{background:var(--panel2)}.liens a span{min-width:0}.liens a b{display:block;font-size:15px;font-weight:600}.liens a small{display:block;color:var(--mut);font-size:14px}.liens d-ico{--t:40px;flex:none}
+.duo{display:grid;gap:4px}.duo>div{display:flex;flex-wrap:wrap;gap:4px 16px;background:var(--panel);padding:6px 12px}.duo .d-objet{width:auto;min-height:0;padding:2px 0}.duo .d-objet .d-slot{--t:40px}.duo .d-objet b{font-size:15px}.duo .d-objet small{font-size:14px}.duo p{margin:0;width:100%;color:var(--mut);font-size:14px}
+.savoir p,.savoir li{max-width:100ch;font-size:15px}.savoir p{margin:0 0 8px}.savoir ul{margin:0 0 8px;padding-left:20px}
+.d-pan .fiche{padding:0;background:none}.d-pan .trio{grid-template-columns:minmax(0,1fr)}.err{color:var(--bad)}
+footer{padding-block:28px 40px;color:var(--mut);font-size:14px}
+@media(max-width:1180px){.zone{grid-template-columns:200px minmax(0,1fr);gap:16px}.trio{grid-template-columns:repeat(2,minmax(0,1fr))}.deux{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.haut{flex-wrap:wrap}.haut>*{width:100%}.haut #dif{margin:0}.haut .d-onglets button{flex:1;justify-content:center;min-height:44px}
+.zone{grid-template-columns:minmax(0,1fr);gap:12px}.liste{position:static;display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}.liste li{flex:0 0 150px}.liste .vue{height:62px;padding:0 10px;font-size:14px}
+.trio{grid-template-columns:minmax(0,1fr)}.pt{min-height:44px}.res .act{margin:0;width:100%}.res .act .pt{flex:1;justify-content:center;text-align:center}.arme a,.bas a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px}.opts .d-slot,.ico .d-slot{--t:44px}.fiche summary{min-height:44px}.tete{margin-inline:0}}
+</style></head><body><nav class="d-nav" data-page="activites"></nav><script src="../common/d2.js?v=b84e6c03"></script>
+<main class="large"><h1 class="cache">Raids et donjons</h1>
+<div class="haut"><div class="d-onglets" id="genre" role="group" aria-label="Type d'activité"></div><div id="classes"></div><div class="d-onglets" id="dif" role="group" aria-label="Difficulté"></div></div>
+<div class="zone"><ul class="liste" id="liste"></ul><div id="vue"><p>Chargement…</p></div></div>
+<details class="d-plus savoir"><summary>En savoir plus<small>sources, limites</small></summary><div id="savoir"></div></details>
+</main>
+<footer class="large"><p data-credits></p></footer>
+<script src="../loadouts/partage.js?v=db5385e2"></script>
+<script src="page.js?v=d63e6092"></script>
+</body></html>
