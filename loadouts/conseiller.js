@@ -3,7 +3,7 @@
    Ce que l'appli a complété elle-même dans un build (texte `suppose`) n'est jamais compté. */
 window.D2Conseiller = (() => {
   const ARMES = ['kinetic', 'energy', 'power'], CAP = ['melee', 'grenade', 'classAbility', 'jump'];
-  const LOADOUT = /^Doctrine, [^:]*mods : c'est (le loadout partagé par le créateur|ce que le créateur (écrit|explique))/;
+  const LOADOUT = /^Doctrine, [^:]*mods[^:]* : c'est (le loadout partagé par le créateur|ce que le créateur (écrit|explique)|la fiche du créateur)/;
   const nom = o => o?.name?.fr || '', net = t => String(t || '').replace(/[\u00a0\u202f]/g, ' ').replace(/’/g, "'");
   const memo = new WeakMap();
   /* Ce qu'un build ne permet pas d'affirmer : des cases entières, et des objets nommés. Dans le doute, on écarte */
