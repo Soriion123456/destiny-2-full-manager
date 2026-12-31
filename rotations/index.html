@@ -7,7 +7,7 @@
 <style>
 main{padding-top:14px;min-height:60vh}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Une seule ligne : onglets, puis quand ça change */
-.haut{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin-bottom:22px}.haut p{margin:0 0 0 auto;font-weight:600;text-align:right}.haut p span{margin-left:10px;color:var(--mut);font-weight:400}
+.haut{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;margin-bottom:22px}.haut dl{display:flex;gap:32px;margin:0 0 0 auto}.haut dt{color:var(--mut);font-size:15px}.haut dd{margin:0;font:700 25px/1.1 var(--titre);font-variant-numeric:tabular-nums}
 .seg{display:flex;gap:26px}.seg button{min-height:46px;padding:0;background:none;border:0;border-bottom:4px solid #0000;color:var(--mut);font:700 27px/1 var(--titre);white-space:nowrap;cursor:pointer}.seg button:hover{color:#fff}.seg button[aria-selected=true]{color:#fff;border-color:#fff}
 .bloc+.bloc,.grand+.bloc{margin-top:34px}.info{margin:-4px 0 14px;color:var(--mut)}.d-bar small a{margin:0}
 /* Affiches : raids, donjons, défis, secteurs, Xûr */
@@ -35,7 +35,7 @@ main{padding-top:14px;min-height:60vh}.cache{position:absolute;width:1px;height:
 footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
 @media(max-width:1500px){.grand{grid-template-columns:minmax(0,1fr) 300px;gap:24px}.vue h3{font-size:30px}.une .vue{padding:14px}}
 @media(max-width:1240px){.grand{grid-template-columns:minmax(0,1fr)}.une{grid-template-columns:repeat(2,minmax(0,1fr))}.une .vue{height:280px}.defis{grid-template-columns:repeat(2,minmax(0,1fr))}.defis .vue{height:190px}}
-@media(max-width:760px){.haut{margin-bottom:16px}.haut p{width:100%;margin:0;text-align:left}.seg{width:100%;gap:0;justify-content:space-between}.seg button{font-size:22px}
+@media(max-width:760px){.haut{margin-bottom:16px}.haut dl{width:100%;margin:8px 0 0;gap:14px;justify-content:space-between}.haut dt{font-size:14.5px}.haut dd{font-size:23px}.seg{width:100%;gap:0;justify-content:space-between}.seg button{font-size:22px}
 .une,.defis{gap:8px}.une{grid-template-columns:minmax(0,1fr)}.une .vue{height:196px}.defis{grid-template-columns:minmax(0,1fr)}.defis .vue{height:172px}.gestes>*,.defis .gestes>*{min-height:44px}.vue h3{font-size:29px}.vue{padding:12px 14px}.filtre{margin-inline:calc(-1*clamp(12px,1.6vw,28px));padding-inline:clamp(12px,1.6vw,28px)}
 .d-armes,.xur{gap:8px}.tri li:nth-child(n+6){display:none}.xur>.aff{grid-column:auto}.xur .vue,.xur.seul .vue{height:210px}.xur .vue h3{font-size:36px}
 .disto{grid-template-columns:minmax(0,1fr);gap:8px}.disto .vue{height:200px}.suite{grid-template-rows:none}.suite li:nth-child(n+4){display:none}.secteurs{grid-template-columns:minmax(0,1fr);gap:8px}.secteurs .vue{height:168px}.signe{min-height:44px}.d-bar small.pc{display:none}
@@ -44,7 +44,7 @@ footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
 @media(max-width:360px){.seg button{font-size:19px}}
 </style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=f6d1b085"></script>
 <main class="large"><h1 class="cache">Rotations</h1>
-<div class="haut"><div class="seg" role="tablist" aria-label="Rotations" id="onglets"></div><p id="fin"></p></div>
+<div class="haut"><div class="seg" role="tablist" aria-label="Rotations" id="onglets"></div><dl id="fin"></dl></div>
 <div id="vue" role="tabpanel" tabindex="-1"><p>Chargement…</p></div>
 <div id="replis"></div>
 </main>
@@ -74,6 +74,8 @@ const quand=t=>memeJour(t,now())?`aujourd’hui à ${heure(t)}`:memeJour(t,now()
 const jusque=t=>memeJour(t,now())?`jusqu’à ${heure(t)}`:memeJour(t,now()+J)?`jusqu’à demain, ${heure(t)}`:`jusqu’au ${jour(t)} à ${heure(t)}`;
 const duree=ms=>{const m=Math.max(0,Math.ceil(ms/60000)),j=Math.floor(m/1440),h=Math.floor(m/60)%24,r=m%60;return j>1?`encore ${Math.round(m/1440)} jours`:j?`encore 1 jour${h?` et ${h} h`:''}`:h?`encore ${h} h${r?' '+String(r).padStart(2,'0'):''}`:m>1?`encore ${m} min`:'moins d’une minute'};
 const reste=t=>`<span data-fin="${t}">${duree(t-now())}</span>`;
+/* Compte à rebours à la seconde : 5 j 00 h 24 min, ou 00 h 24 min 07 s le dernier jour */
+const net=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),z=n=>String(n).padStart(2,'0'),j=Math.floor(s/86400),h=z(Math.floor(s/3600)%24),m=z(Math.floor(s/60)%60);return j?`${j} j ${h} h ${m} min`:`${h} h ${m} min ${z(s%60)} s`};
 const verifie=()=>court(Date.parse(D.verifieLe+'T12:00:00Z'))+' '+D.verifieLe.slice(0,4);
 
 /* ---- Morceaux ---- */
@@ -186,8 +188,7 @@ const savoir=()=>`<details class="d-plus"><summary>En savoir plus <small>d’où
 /* ---- Affichage ---- */
 function montre(){if(!D)return;const t=now(),j=R.jour(D,t);borne=Math.min(j.fin,R.heures(D,t,0)[0].fin,...[R.xur(D,t).arrivee].filter(a=>a>t));
  $('onglets').innerHTML=ONGLETS.map(([id,n])=>`<button type="button" role="tab" data-o="${id}" aria-selected="${id===ici}">${n}</button>`).join('');
- const x=R.xur(D,t),f=ici==='semaine'?semaine().fin:ici==='jour'?j.fin:x.la?x.depart:x.arrivee;
- $('fin').innerHTML=`${ici!=='marchands'?'Change':x.la?'Xûr part':'Xûr revient'} ${quand(f)}${reste(f)}`;
+ const f=semaine().fin;$('fin').innerHTML=`<div><dt>Reset du jour, ${heure(j.fin)}</dt><dd data-net="${j.fin}">${net(j.fin-t)}</dd></div><div><dt>Reset de la semaine, ${memeJour(f,t)?'aujourd’hui':F({weekday:'long'}).format(f)} ${heure(f)}</dt><dd data-net="${f}">${net(f-t)}</dd></div>`;
  $('vue').innerHTML={semaine:vueSemaine,jour:vueJour,marchands:vueMarchands}[ici]();
  const ouverts=[...$('replis').querySelectorAll('details')].map(d=>d.open);$('replis').innerHTML=({semaine:replisSemaine,jour:replisJour}[ici]?.()||'')+savoir()+source();
  const dt=$('replis').querySelectorAll('details');if(ouverts.length===dt.length)ouverts.forEach((o,i)=>dt[i].open=o)}
@@ -203,7 +204,7 @@ function tic(){if(!D||document.hidden)return;const t=now();
  for(const n of document.querySelectorAll('[data-fin]'))n.textContent=duree(n.dataset.fin-t);
  if(Date.now()-luA>(direct()&&etatX==='ok'?30:4)*60000)lire();
  if(Date.now()-luM>(etatM==='ok'?30:4)*60000)lireM()}
-setInterval(tic,15000);document.addEventListener('visibilitychange',tic);
+setInterval(tic,15000);setInterval(()=>{if(!D||document.hidden)return;const t=now();if(t>=borne)return tic();for(const n of document.querySelectorAll('[data-net]')){const x=net(n.dataset.net-t);if(n.textContent!==x)n.textContent=x}},1000);addEventListener('pageshow',tic);document.addEventListener('visibilitychange',tic);
 Promise.all([fetch('data/rotations.json?v=1c13d436',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}),D2.pret]).then(([d])=>{D=d;va(location.hash.slice(1));montre();lire();chargeOutils().then(montre).catch(()=>{});
  D2Compte.pret.then(()=>D2Compte.lire()).then(monCompte).catch(()=>{}).then(lireM);addEventListener('d2compte:maj',e=>{monCompte(e.detail.compte).then(()=>{if(etatM!=='ok'&&Date.now()-luM>15000)lireM()}).catch(()=>{})})}).catch(()=>{$('vue').innerHTML='<p class="err">Les rotations n’ont pas pu être chargées. Recharge la page dans quelques minutes.</p>'});
 }
