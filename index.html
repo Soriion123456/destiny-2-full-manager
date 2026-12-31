@@ -3,7 +3,7 @@
 <meta name="description" content="Quoi farmer, quoi garder, quoi jouer dans Destiny 2. Builds, god rolls, loadouts, inventaire et rotations, en français, pour le PvE."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Catalyst, ton compagnon Destiny 2"><meta property="og:description" content="Quoi farmer, quoi garder, quoi jouer dans Destiny 2. Builds, god rolls, loadouts, inventaire et rotations, en français, pour le PvE."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Accueil de Catalyst, une app de fan pour Destiny 2 en français : quoi farmer cette semaine, armes et exotiques à aller chercher, builds, loadouts, inventaire, notes d'armes. Look sombre inspiré des menus du jeu. Aussi appelé : gestionnaire Destiny 2, god roll checker, loadout manager.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="common/base.css?v=104c6a27">
+<link rel="stylesheet" href="common/base.css?v=68c2eebe">
 <style>
 body{--voy-x:200px}
 main{padding-top:18px}
@@ -26,7 +26,7 @@ footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
 .gardiens{grid-template-columns:repeat(3,minmax(0,1fr))}#s-gardiens .d-bar{display:none}.gardiens a,.gardiens a:not([style]){justify-content:center;gap:8px;min-height:50px;padding:0 6px;font-size:0;background-size:cover;box-shadow:inset 0 0 0 99px #0c0e1380}.gardiens .n{margin:0;font-size:22px}}
 .prep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.prep b{font-weight:600;margin-right:6px}.prep a{display:flex;align-items:center;min-height:40px;padding:0 16px;background:#232833;color:var(--ink);font-weight:600;text-decoration:none}.prep a:hover{background:#343b49}.prep a:last-child{background:none;text-decoration:underline}@media(pointer:coarse){.prep a{min-height:44px}}.prep:empty{display:none}
 </style></head><body>
-<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=a5b28063"></script>
+<nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=f6d1b085"></script>
 <main class="large"><h1 id="nom" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Catalyst</h1>
 <div class="grand"><div>
 <section class="bloc" id="s-jour" hidden><h2 class="d-bar">Cette semaine<small id="reste"></small></h2><div class="jour" id="jour"></div><p class="prep" id="prep"></p></section>
@@ -103,7 +103,7 @@ if(site){
   cpt='ok';CPT=c;$('compte').hidden=$('s-parties').hidden=true;$('s-gardiens').hidden=false;
   $('gardiens').innerHTML=c.characters.map(p=>`<li><a href="${va('inventaire')}"${p.embleme?` style="background-image:url('${esc(encodeURI(p.embleme))}')"`:''}>${D2.classe(p.classType)}${D2.CLASSES[p.classType]}<span class="n">${+p.light||''}</span></a></li>`).join('');
   if(ROLL)ROLL.n=ROLL.R.noter(c);dessineFaire();dessineChasse()}
- async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=be57ec0c');await script('rolls/fiche-roll.js?v=12c0bc8d');await script('rolls/tri.js?v=0699ea4c');
+ async function notes(){if(ROLL||!CPT)return;await script('rolls/verdict.js?v=be57ec0c');await script('rolls/fiche-roll.js?v=2cbc32d7');await script('rolls/tri.js?v=0699ea4c');
   const [R,e,o]=await Promise.all([D2Roll.charger('rolls/'),lit(fetch('rolls/data/exotiques.json?v=47c7da2d',{cache:'no-cache'})).catch(()=>null),lit(fetch('rolls/data/obtention.json?v=9faa1f32',{cache:'no-cache'})).catch(()=>null)]);EXO=e;OBT=o;ROLL={R,n:R.noter(CPT)};dessineFaire();dessineChasse()}
  async function direct(){const [m,v]=await Promise.allSettled([D2Compte.lirePublic('/Destiny2/Milestones/'),D2Compte.lirePublic('/Destiny2/Vendors/?components=400,401,402')]);
   if(m.status==='fulfilled')DIR=m.value;

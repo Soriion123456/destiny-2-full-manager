@@ -2,59 +2,61 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Builds par exotique</title>
 <meta name="description" content="Des builds PvE pour Titan, Chasseur et Arcaniste, tirés de guides et de vidéos : mods, fragments, armes et boucle de gameplay."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Builds Destiny 2 par exotique"><meta property="og:description" content="Des builds PvE pour Titan, Chasseur et Arcaniste, tirés de guides et de vidéos : mods, fragments, armes et boucle de gameplay."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/builds/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="../common/base.css?v=104c6a27">
+<link rel="stylesheet" href="../common/base.css?v=68c2eebe">
 <style>
 .invisible{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.mut{color:var(--mut)}html{overflow-x:clip}
 main{padding-bottom:40px}
 /* Liste */
-#choix{display:block;padding-top:14px}.outils{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
-.seg{display:flex;gap:2px 26px}.seg button{min-height:46px;padding:0;background:none;border:0;border-bottom:4px solid #0000;color:var(--mut);font:700 27px/1 var(--titre);white-space:nowrap;cursor:pointer}.seg button:hover{color:#fff}.seg button[aria-pressed=true]{color:#fff;border-color:#fff}
-.filtres{flex:1 1 760px;display:grid;grid-template-columns:minmax(200px,2fr) repeat(2,minmax(150px,1fr));gap:8px;margin-left:12px}.filtres .d-champ{width:100%;min-width:0;min-height:44px}
+#choix{display:block;padding-top:18px}
+.choix2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 28px}.choix2 h2{margin:0 0 8px;font-size:22px}
+#classes,#mis{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}#classes button,#mis button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin:0;padding:6px 8px;border:0;background:#232833;color:#fff;font-size:16px;font-weight:600;line-height:1.15;cursor:pointer}#classes button:hover,#mis button:hover{background:#343b49}#classes button[aria-pressed=true],#mis button[aria-pressed=true]{background:#fff;color:#0c0e13}
+.outils{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:22px}
+.seg{display:flex;gap:2px 26px}.seg button{min-height:46px;padding:0;background:none;border:0;border-bottom:4px solid #0000;color:var(--mut);font:700 25px/1 var(--titre);white-space:nowrap;cursor:pointer}.seg button:hover{color:#fff}.seg button[aria-pressed=true]{color:#fff;border-color:#fff}
+.cherche{flex:1 1 320px;display:flex;gap:8px}.cherche .d-champ{flex:1 1 auto;width:100%;min-width:0;min-height:44px}.cherche .d-btn{flex:none;min-height:44px}
+#filtres{display:none;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:10px;padding:14px 16px;background:var(--panel)}#filtres.ouvert{display:flex}#filtres .d-champ{width:auto;min-width:190px;min-height:44px}
 .barre{display:flex;flex-wrap:wrap;gap:8px}.barre[hidden]{display:none}.barre button{min-height:44px;background:#232833;border:0;padding:4px 16px;font-weight:600;color:#fff;cursor:pointer}.barre button:hover{background:#343b49}.barre button[aria-pressed=true]{background:#fff;color:#0c0e13}
-#classes{flex:none;display:flex}#classes button{min-height:44px;padding:4px 16px;width:auto;white-space:nowrap}
-.aide{margin:14px 0 12px;color:var(--mut)}.d-armes .d-arme{height:200px}.d-armes .d-arme::after{background:linear-gradient(0deg,#0c0e13f2 24%,#0c0e13a6 48%,#0c0e1300 74%)}.d-armes.trois .d-arme::after{background:linear-gradient(0deg,#0c0e13f2 14%,#0c0e1300 60%)}
+.aide{margin:16px 0 12px;color:var(--mut)}.avec{display:flex;align-items:center;gap:16px;margin:20px 0 14px}.avec d-ico{--t:64px;flex:none;box-shadow:0 0 0 2px var(--exo)}.avec h2{margin:0;font-size:32px}.avec .d-btn{margin-left:auto}
+.builds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}.builds>li{display:grid}
+.build{display:flex;flex-direction:column;gap:12px;width:100%;padding:16px 18px;border:0;border-top:4px solid var(--el);background:var(--panel);color:#fff;text-align:left;line-height:1.35;cursor:pointer}.build:hover{background:var(--panel2);box-shadow:0 0 0 2px #fff}.build:focus-visible{outline:3px solid #fff}
+.build .h{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}.build d-ico{--t:68px;box-shadow:0 0 0 2px var(--exo)}.build .t{display:block;font:700 26px/1.05 var(--titre);overflow-wrap:anywhere}.build .e{display:block;margin-top:4px;color:var(--exo);font-weight:600;font-size:16px}
+.build .i{font-size:17px}.build .c{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mut);font-size:15px}.build .c>span{display:inline-flex;align-items:center;gap:6px}.build .p{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:15px;font-weight:600}.build .p.ok{color:#6fe6a6}.build .p:empty{display:none}
+.d-armes .d-arme{height:190px}
 .voir-plus{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;margin-top:18px}.d-plus.methode{margin-top:36px}
 /* Fiche */
-#build{outline:0;scroll-margin-top:64px}#build .d-heros{margin-top:0}
+#build{outline:0;scroll-margin-top:64px}#build .d-heros{margin-top:0}#build .d-heros>.large{min-height:0;padding-bottom:26px}
 .retour{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.retour .actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.retour .d-btn{min-height:40px;padding:5px 16px}.retour .d-btn:not(.go){background:#0c0e13b8}
-.d-heros .ty{flex-wrap:wrap;gap:6px 18px}.d-heros .ty>span{display:inline-flex;align-items:center;gap:8px}.d-heros h1{overflow-wrap:anywhere;hyphens:auto}.d-heros .st{margin:-2px 0 10px;font:700 30px/1.05 var(--titre);color:var(--exo)}.d-heros .ar{font-size:18px}.d-heros .og{margin:10px 0 0;color:var(--mut);font-size:15px}
-.variantes{display:grid;gap:8px;margin-top:20px;max-width:min(100%,820px)}.variantes>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.variantes>div{padding-left:122px}.variantes>div>span{flex:0 0 116px;margin-left:-122px;font-weight:600}
-.variantes button{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:4px 14px 4px 10px;border:0;background:#0c0e13b8;color:#fff;font-size:15px;font-weight:600;text-align:left;cursor:pointer}.variantes button:hover{background:#343b49}.variantes button[aria-pressed=true]{background:#fff;color:#0c0e13}
-.entre{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}.d-heros .entre h2{margin:0}.entre .d-btn{min-height:40px;padding:5px 16px;background:#0c0e13b8;margin-left:auto}
-.d-armes.trois{grid-template-columns:repeat(3,minmax(0,1fr))}.d-armes.trois .d-arme{height:236px}.d-arme.vide{background:#171a22;cursor:default}.d-arme.vide:hover{box-shadow:none}.d-arme.vide::after{display:none}
-.infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px;margin-top:20px}.infos:empty{display:none}
-.avis{margin:0;padding:14px 18px;border-left:5px solid #fff;background:var(--panel)}.avis b{margin-right:4px}.avis p{margin:0}.avis p+p{margin-top:4px}
-.corps{display:grid;gap:36px;margin-top:36px}.corps h2{margin:0 0 14px}.corps section{margin:0;min-width:0}.corps .g,.corps .d{display:grid;gap:36px;align-content:start;min-width:0}
-@media(min-width:1100px){.corps{grid-template-columns:minmax(0,1fr) 440px;align-items:start}}
-.bl{padding:18px 20px;background:var(--panel)}
-.doc{position:relative;padding:20px;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 42%,#12151c),color-mix(in srgb,var(--accent) 12%,#12151c) 75%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px}
-.doc .gr{min-width:0}.doc .gr.t{grid-column:1/-1}.doc h3{margin:0 0 10px}.doc .d-icones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;max-width:none}.doc .gr:not(.t) .d-icones{grid-template-columns:minmax(0,1fr)}.doc .d-icones>*{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;font-size:16px;font-weight:600;line-height:1.2;text-align:left}.doc .d-icones .d-slot{flex:none}.art .d-icones{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px;max-width:none}.art .d-icones>*{font-size:15px;font-weight:600}.d-icones span{overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:12 4 4}
-.pieces{display:grid;gap:8px}.piece{display:grid;grid-template-columns:172px minmax(0,1fr);gap:10px 14px;align-items:center;padding:12px 14px;background:var(--panel)}.piece .q{display:flex;align-items:center;gap:12px;min-width:0;font:700 21px/1.1 var(--titre);overflow-wrap:anywhere}.piece small{display:block;margin-top:3px;font:500 15px/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
-.piece.exo{box-shadow:inset 5px 0 var(--exo)}.piece.exo .q{color:var(--exo)}.piece .ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}.piece .m .d-slot{--t:36px!important;flex:none}.piece .m{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:12 4 4}.piece .q{hyphens:auto;hyphenate-limit-chars:12 4 4}
+.d-heros .ty{flex-wrap:wrap;gap:6px 18px;margin-top:22px}.d-heros .ty>span{display:inline-flex;align-items:center;gap:8px}.d-heros .d-titre{margin:12px 0 0}.d-heros h1{font-size:clamp(38px,4.4vw,66px);overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:12 4 4}.d-heros .st{margin:4px 0 0;font:700 26px/1.1 var(--titre);color:var(--exo)}.d-heros .og{margin:12px 0 0;color:var(--mut);font-size:15px}
+.etape{display:grid;gap:16px;padding:32px 0;border-top:1px solid var(--line)}.d-heros+.etape{border:0}.etape>header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-content:start}.etape>header i{display:grid;place-items:center;width:48px;height:48px;background:#fff;color:#0c0e13;font:700 32px/1 var(--titre)}.etape>header h2{margin:0;align-self:center;font-size:30px}.etape>header p{grid-column:1/-1;margin:8px 0 0;color:var(--mut)}.etape>div{min-width:0}
+@media(min-width:1100px){.etape{grid-template-columns:270px minmax(0,1fr);gap:36px}}
+.etape h3{margin:26px 0 10px;font-size:19px}.etape h3:first-child{margin-top:0}
+.idee{margin:0 0 16px;font-size:22px;line-height:1.35;max-width:46em}
+.boucle{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:e}.boucle li{padding:14px 16px;background:var(--panel);counter-increment:e;font-size:17px;line-height:1.4}.boucle li::before{content:counter(e) ".";margin-right:7px;font-weight:700}
+.avis{margin:12px 0 0;padding:12px 16px;border-left:5px solid #fff;background:var(--panel)}.avis b{margin-right:4px}.avis p{margin:0}.avis p+p{margin-top:4px}.bilan{margin:0 0 12px}.note-mods{margin:0 0 8px}
+.cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.case{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;padding:14px 16px;background:var(--panel);min-width:0}.cases.doc .case{background:color-mix(in srgb,var(--accent) 17%,#12151c)}.case .d-slot{flex:none}.case small{display:block;color:var(--mut);font-size:15px}.case b.n{display:block;font:700 22px/1.1 var(--titre);overflow-wrap:anywhere}.case.exo b.n{color:var(--exo)}.case p{margin:5px 0 0;font-size:16px;line-height:1.4}.case p:not(.po){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.case .po{font-weight:600}.case .po.ok{color:#6fe6a6}
+.case .vise{grid-column:1/-1;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}.vise>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin-top:8px}.vise span{display:flex;align-items:center;gap:10px;min-width:0;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.plus-armes{margin-top:12px}
+.pieces{display:grid;gap:8px}.piece{display:grid;grid-template-columns:180px minmax(0,1fr);gap:10px 14px;align-items:center;padding:12px 14px;background:var(--panel)}.piece .q{display:flex;align-items:center;gap:12px;min-width:0;font:700 21px/1.1 var(--titre);overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:12 4 4}.piece small{display:block;margin-top:3px;font:500 15px/1.3 Inter,system-ui,sans-serif;color:var(--mut)}
+.piece.exo{box-shadow:inset 5px 0 var(--exo)}.piece.exo .q{color:var(--exo)}.piece .ms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 10px}.piece .m .d-slot{--t:38px!important;flex:none}.piece .m{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:600;line-height:1.2;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:12 4 4}
 .st6{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0;padding:0;list-style:none}.st6 li{padding:14px 16px;background:var(--panel)}.st6 b{display:flex;align-items:center;gap:10px;font:700 22px/1 var(--titre)}.st6 small{display:block;margin-top:6px;color:var(--mut);font-size:15px;line-height:1.35}
-.sous{margin:12px 0 0;color:var(--mut)}.set+.set{margin-top:10px}.set b{font:700 21px/1.1 var(--titre)}.set p{margin:6px 0 0;color:var(--mut)}
-.etapes{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:e}.etapes li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:14px 16px;background:var(--panel);counter-increment:e}.etapes li::before{content:counter(e);font:700 30px/.9 var(--titre)}
-.art p{margin:0}.art p+.d-icones{margin-top:16px}.art b{font-size:18px}
-.savoir h3{margin:22px 0 6px}.savoir h3:first-child{margin-top:4px}.savoir p{margin:0 0 8px;max-width:75ch}.savoir ul+p{margin-top:8px}.savoir ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.sous{margin:12px 0 0;color:var(--mut)}.set{padding:14px 16px;background:var(--panel)}.set+.set{margin-top:10px}.set b{font:700 21px/1.1 var(--titre)}.set p{margin:6px 0 0}
+.bl{padding:18px 20px;background:var(--panel)}.savoir{margin-top:8px}.savoir h3{margin:22px 0 6px}.savoir h3:first-child{margin-top:4px}.savoir p{margin:0 0 8px;max-width:75ch}.savoir ul+p{margin-top:8px}.savoir ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .d-pan h3{margin:22px 0 8px}.d-pan h4{margin:14px 0 4px;font-size:15px;color:var(--mut)}.d-pan p{margin:2px 0 8px}
 footer{padding-block:32px 60px;color:var(--mut)}
 #dit{position:fixed;z-index:70;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#0c0e13;font-weight:600;padding:12px 20px}
-@media(max-width:1250px){.piece .ms{grid-template-columns:repeat(2,minmax(0,1fr))}.filtres{margin-left:0}}
-@media(max-width:820px){.seg{flex:1 1 100%;gap:0;justify-content:space-between}.seg button{font-size:22px}.seg small{display:none}.filtres{flex:1 1 100%;grid-template-columns:1fr 1fr}.filtres input{grid-column:1/-1}#classes{flex:1 1 100%}#classes button{flex:1 1 0;padding:4px 2px;min-height:48px}
-.barre{flex:1 1 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.barre button{flex:none}.d-armes .d-arme{height:184px}
-.retour .actions{margin:0;gap:6px;flex-wrap:nowrap;max-width:100%}.retour .actions .d-btn{padding-inline:8px;font-size:15px;white-space:nowrap}.barre button{padding-inline:12px;font-size:15px}.d-heros .st{font-size:25px}.d-heros .ar{font-size:16px}.variantes>div{padding-left:0}.variantes>div>span{flex:1 1 100%;margin:0}.variantes button{min-height:44px}
-.d-armes.trois{grid-template-columns:minmax(0,1fr)}.d-armes.trois .d-arme{height:196px}.d-armes.trois .d-arme.vide{height:92px}
-.doc{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px}.doc{gap:18px 12px}.doc .d-icones{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.doc .d-icones>*{font-size:15px;gap:10px}.doc .d-icones .d-slot{--t:46px!important}.art .d-icones{grid-template-columns:repeat(3,minmax(0,1fr))}.piece{grid-template-columns:minmax(0,1fr)}
-.st6{grid-template-columns:minmax(0,1fr)}#dit{width:max-content;max-width:92vw}}
+@media(max-width:1250px){.piece .ms{grid-template-columns:repeat(2,minmax(0,1fr))}.builds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.choix2{grid-template-columns:minmax(0,1fr)}.choix2 h2{margin-bottom:6px}#classes button,#mis button{flex-direction:column;gap:3px;min-height:52px;padding:4px 2px;font-size:14.5px;text-align:center}.seg{flex:1 1 100%;gap:0;justify-content:space-between}.seg button{font-size:21px}.seg small{display:none}.cherche{flex:1 1 100%}
+#filtres{flex-direction:column;align-items:stretch}#filtres .d-champ{width:100%}.barre button{flex:1 1 auto;padding-inline:10px;font-size:15px}.builds,.cases{grid-template-columns:minmax(0,1fr)}.avec{flex-wrap:wrap}.avec h2{flex:1 1 60%;font-size:26px}.avec .d-btn{margin:0}
+.retour .actions{margin:0;gap:6px;max-width:100%}.retour .actions .d-btn{padding-inline:8px;font-size:15px;white-space:nowrap}.d-heros .ty{margin-top:70px}.d-heros .st{font-size:22px}.etape{padding:26px 0}.idee{font-size:19px}
+.piece{grid-template-columns:minmax(0,1fr)}.st6{grid-template-columns:minmax(0,1fr)}#dit{width:max-content;max-width:92vw}}
 </style></head>
-<body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js?v=a5b28063"></script>
+<body><nav class="d-nav" data-page="builds"></nav><script src="../common/d2.js?v=f6d1b085"></script>
 <script src="../compte/bungie.js?v=f2cb00b6"></script>
 <script src="remplacer.js?v=60b41937"></script>
 <main id="choix" class="large">
 <h1 class="invisible">Builds PvE par exotique</h1>
-<div class="outils"><div class="seg" id="genre" role="group" aria-label="Armures, armes ou builds les plus vus"></div>
-<div class="filtres"><input class="d-champ" id="q" type="search" placeholder="Chercher un exotique" aria-label="Chercher un exotique, en français ou en anglais"><select class="d-champ" id="mis" aria-label="Type d’activité"></select><select class="d-champ" id="elem" aria-label="Doctrine"></select></div>
-<div id="classes"></div><div class="barre" id="miens" role="group" aria-label="Ton équipement" hidden></div></div>
+<div class="choix2"><section><h2>Ta classe</h2><div id="classes"></div></section><section><h2>Ton activité</h2><div id="mis" role="group" aria-label="Type d’activité"></div></section></div>
+<div class="outils"><div class="seg" id="genre" role="group" aria-label="Voir les builds ou les exotiques"></div><div class="cherche"><input class="d-champ" id="q" type="search" placeholder="Exotique ou build" aria-label="Chercher un exotique ou un build, en français ou en anglais"><button type="button" class="d-btn" id="voirF" aria-expanded="false" aria-controls="filtres">Filtres</button></div></div>
+<div id="filtres"><select class="d-champ" id="elem" aria-label="Doctrine"></select><select class="d-champ" id="ordre" aria-label="Trier les builds"><option value="vues">Les plus vus d’abord</option><option value="note">Les meilleurs exotiques d’abord</option></select><div class="barre" id="miens" role="group" aria-label="Ton équipement" hidden></div></div>
 <div id="liste"></div>
 <div id="methode"></div></main>
 <div id="build" tabindex="-1" hidden></div>
@@ -63,11 +65,12 @@ footer{padding-block:32px 60px;color:var(--mut)}
 <script>
 (async()=>{
 try{history.scrollRestoration='manual'}catch{}
-const VERSION='7',$=i=>document.getElementById(i),{esc}=D2;let D;
-try{const r=await fetch('builds.json?v=e6012043'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
+const VERSION='8',$=i=>document.getElementById(i),{esc}=D2;let D;
+try{const r=await fetch('builds.json?v=f42ffd8e'+VERSION);if(!r.ok)throw 0;D=await r.json()}catch{$('liste').innerHTML='<p>Les builds n’ont pas pu être chargés. Recharge la page.</p>';return}
+let PK=null;try{const r=await fetch('perks.json?v=58177249'+VERSION);if(r.ok)PK=await r.json()}catch{}
 await D2.pret;
-const O=D.objets,CLE='d2fm.builds.classe',PAS=60;
-let classe=null,mission=null,genre='armure',elem=null,tri='',cpt=null,poss=null,coll=null,bloc=null,ARM=null,rolls=null,vus=PAS,exo=null,ici=null,haut=0;
+const O=D.objets,CLE='d2fm.builds.classe',PAS=24;
+let classe=null,mission=null,genre='build',ordre='vues',avecK=null,elem=null,tri='',cpt=null,poss=null,coll=null,bloc=null,ARM=null,rolls=null,vus=PAS,exo=null,ici=null,haut=0;
 try{const v=localStorage.getItem(CLE);if(v==='0'||v==='1'||v==='2')classe=+v}catch{}
 const slug=k=>O[k].name.en.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-'),fr=k=>O[k].name.fr||O[k].name.en;
 const SITE='https://soriion123456.github.io/destiny-2-full-manager/builds/';
@@ -79,7 +82,7 @@ const obj=(k,type,extra={})=>{const o=typeof k==='string'?O[k]:k;return{hash:o.i
 const sig=n=>(n>0?'+':'−')+Math.abs(n);
 const bonus=o=>o.stats?`(${Object.entries(o.stats).map(([s,n])=>sig(n)+' '+NS[s]).join(', ')})`:'';
 const ligne=(k,type,extra,plus)=>{const o=typeof k==='string'?O[k]:k,s=[o.effet||o.officiel||'',plus].filter(Boolean).join(' ');return D2.objet(obj(k,type,typeof k==='string'?extra:{texte:'',...extra}),s||type)};
-const MISSIONS={vagues:['Add clear','Nettoyer vite les groupes d’ennemis'],boss:['DPS boss','Un maximum de dégâts pendant la phase de DPS'],survie:['Survie et GM','Rester en vie quand tout tape très fort']};
+const MISSIONS={vagues:['Add clear','Pour nettoyer vite les groupes d’ennemis'],boss:['DPS boss','Pour un maximum de dégâts pendant la phase de DPS'],survie:['Survie et GM','Pour rester en vie quand tout tape très fort']};
 const ORIGINE={video:['Build d’une vidéo','Le build vient de la vidéo citée, sauf ce qui est indiqué plus bas.'],guide:['Build d’un guide','Les choix principaux viennent du guide cité.'],'guide partiel':['Inspiré d’un guide','La base vient d’un guide, j’ai complété le reste.'],adapte:['Guide adapté','La doctrine vient d’un guide ou d’une vidéo. L’arme, les stats et les mods sont adaptés à cette activité.'],compose:['Theorycraft','Aucun guide récent et complet trouvé : build monté à partir des effets officiels, pas testé en jeu.']};
 const CASE={Principale:'Primaire',Puissance:'Lourde'},nomCase=a=>CASE[a.slot]||a.slot;
 const PIECES={helmet:'Casque',arms:'Gantelets',chest:'Torse',legs:'Jambes',classItem:'Objet de classe'};
@@ -92,10 +95,6 @@ const choixDe=k=>{const l=[propres(k).filter(deClasse),tous(k).filter(deClasse),
  return Object.keys(MISSIONS).map(m=>l.filter(b=>b.mission===m).sort(parNote)[0]).filter(Boolean)};
 /* Tous les builds d'un exotique, par activité puis du plus vu au moins vu */
 const parVues=(x,y)=>(y.vues||0)-(x.vues||0)||parNote(x,y),vues=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' M de vues':n>=1000?Math.round(n/1000)+' 000 vues':n+' vues';
-const variantes=k=>{const l=tous(k),c=l.filter(deClasse),m=Object.keys(MISSIONS);return[...(c.length?c:l)].sort((x,y)=>m.indexOf(x.mission)-m.indexOf(y.mission)||parVues(x,y))};
-const autre=(b,k)=>b.exotiques.find(x=>x!==k),nomVar=(b,k)=>b.style||(autre(b,k)?fr(autre(b,k)):'Armes au choix');
-const htmlVar=(b,k)=>{const l=variantes(k);if(!l.includes(b))l.push(b);if(l.length<2)return'';
- return`<div class="variantes" role="group" aria-label="Builds avec cet exotique">${Object.entries(MISSIONS).map(([m,[t]])=>{const v=l.filter(x=>x.mission===m);return v.length?`<div><span>${t}</span>${v.map(x=>`<button type="button" data-id="${esc(x.id)}" aria-pressed="${x===b}">${O[k]&&D.exotiques.find(e=>e.id===k)?.type==='arme'?D2.classe(x.classType):''}${D2.element(x.element)}${esc(nomVar(x,k))}</button>`).join('')}</div>`:''}).join('')}</div>`};
 /* Niveau de 1 à 4 d'un exotique pour une activité, d'après Aegis (0 à 3) */
 const nivPour=(k,m)=>{const s=D.exotiques.find(x=>x.id===k)?.scores?.[m];return s===undefined||s===null?0:s+1};
 /* Une seule note par exotique, la même que dans la page Armes : moyenne de listes PvE pour une arme, Aegis pour une armure */
@@ -127,24 +126,31 @@ const passe=b=>deClasse(b)&&(!mission||b.mission===mission)&&(!elem||b.element==
 const filtres=k=>{const l=tous(k).filter(passe).sort(parNote);return[...l.filter(b=>b.principal===k),...l.filter(b=>b.principal!==k)]};
 const nu=s=>s.replace(/œ/gi,'oe').normalize('NFD').replace(/[\u0300-\u036f’']/g,'').toLowerCase();
 
+const nomB=b=>b.style||b.titre,sousB=b=>b.exotiques.map(fr).join(' + '),exoB=b=>b.exotiques.map(k=>D.exotiques.find(e=>e.id===k)).sort((x,y)=>(y?.type==='armure')-(x?.type==='armure'))[0]?.id||b.exotiques[0];
+/* Une carte par build : ce qu'on va jouer, en une phrase */
+function carteBuild(b){const r=bilan(b),n=nomB(b),x=sousB(b);
+ return`<li><button type="button" class="build" style="--el:var(--${b.element})" data-build="${esc(b.id)}"><span class="h">${D2.icone(O[exoB(b)].hash)}<span><b class="t">${esc(n)}</b>${n===x?'':`<span class="e">${esc(x)}</span>`}</span></span><span class="i">${esc(b.idee)}</span><span class="c"><span>${D2.classe(b.classType)}${D2.CLASSES[b.classType]}</span><span>${D2.element(b.element)}${D2.ELEMENTS[b.element]}</span><span>${MISSIONS[b.mission][0]}</span>${b.vues?`<span>${vues(b.vues)}</span>`:''}${b.avant?'<span>D’avant juin 2026</span>':''}</span>${r?`<span class="p${r.jouable?' ok':''}">${r.jouable?'Tu peux le monter':'Il te manque : '+esc(r.manque.join(', '))}</span>`:''}</button></li>`}
 function liste(){
- const q=nu($('q').value.trim()),trouve=e=>!q||nu(O[e.id].name.fr+' '+O[e.id].name.en).includes(q);
- let ailleurs=false,base=D.exotiques.filter(e=>(e.type==='armure'?classe===null||e.classType===classe:tous(e.id).some(deClasse))&&(!(mission||elem||tri==='jouable')||filtres(e.id).length>0)&&(tri!=='miens'||!poss||aMoi(e))&&trouve(e));
- if(q&&!base.length){base=D.exotiques.filter(trouve);ailleurs=base.length>0}
- const n=t=>base.filter(e=>e.type===t).length;
- const tb=D.builds.filter(b=>b.vues&&!b.avant&&passe(b)&&(tri!=='miens'||!poss||b.exotiques.every(k=>aMoi({id:k})))&&(!q||nu([b.style||'',...b.exotiques.flatMap(k=>[O[k].name.fr,O[k].name.en])].join(' ')).includes(q))).sort(parVues);
- let g=genre;if(q&&g!=='top'&&!n(g))g=g==='arme'?'armure':'arme';
- const l=base.filter(e=>e.type===g).map(e=>[e]).sort((a,b)=>aBuild(b[0])-aBuild(a[0])||rgListe(a[0])-rgListe(b[0])||fr(a[0].id).localeCompare(fr(b[0].id),'fr')),vis=l.slice(0,vus);
- $('genre').innerHTML=[['armure','Armures',n('armure')],['arme','Armes',n('arme')],['top','Top builds',tb.length]].map(([k,t,c])=>`<button type="button" data-genre="${k}" aria-pressed="${g===k}">${t} <small>${c}</small></button>`).join('');
- $('mis').innerHTML=[['','Toutes activités'],...Object.entries(MISSIONS).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<option value="${k}"${(mission||'')===k?' selected':''}>${t}</option>`).join('');
+ const q=nu($('q').value.trim()),trouve=e=>!q||nu(O[e.id].name.fr+' '+O[e.id].name.en).includes(q),trouveB=b=>!q||nu([b.style||'',b.titre,...b.exotiques.flatMap(k=>[O[k].name.fr,O[k].name.en])].join(' ')).includes(q);
+ const range=(x,y)=>ordre==='note'?noteB(y)-noteB(x)||parVues(x,y):!!x.avant-!!y.avant||parVues(x,y),noteB=b=>Math.max(...b.exotiques.map(k=>niv(D.exotiques.find(e=>e.id===k))));
+ const base=D.exotiques.filter(e=>(e.type==='armure'?classe===null||e.classType===classe:tous(e.id).some(deClasse))&&(!(mission||elem||tri==='jouable')||filtres(e.id).length>0)&&(tri!=='miens'||!poss||aMoi(e))&&trouve(e)),n=t=>base.filter(e=>e.type===t).length;
+ const src=avecK?tous(avecK):D.builds,garde=b=>passe(b)&&(tri!=='miens'||!poss||b.exotiques.every(k=>aMoi({id:k})));
+ let B=src.filter(b=>garde(b)&&trouveB(b)),large='';
+ if(!B.length&&avecK&&!q){B=[...src];large='Aucun ne correspond à ta classe ou à tes filtres : les voici tous. '}else if(!B.length&&q){B=D.builds.filter(trouveB);if(B.length)large='Trouvé en dehors de ta classe ou de tes filtres. '}
+ B.sort(range);const g=avecK?'build':genre;
+ $('genre').innerHTML=[['build','Les builds',B.length],['armure','Par armure',n('armure')],['arme','Par arme',n('arme')]].map(([k,t,c])=>`<button type="button" data-genre="${k}" aria-pressed="${g===k}">${t} <small>${c}</small></button>`).join('');
+ $('mis').innerHTML=[['','Toutes'],...Object.entries(MISSIONS).map(([k,v])=>[k,v[0]])].map(([k,t])=>`<button type="button" data-mis="${k}" aria-pressed="${(mission||'')===k}">${t}</button>`).join('');
  $('elem').innerHTML=[['','Toutes doctrines'],...['arc','solar','void','stasis','strand','prismatic'].map(k=>[k,D2.ELEMENTS[k]])].map(([k,t])=>`<option value="${k}"${(elem||'')===k?' selected':''}>${t}</option>`).join('');
+ {const n=[elem,tri].filter(Boolean).length;$('voirF').textContent=n?`Filtres (${n})`:'Filtres'}$('ordre').hidden=g!=='build';
  $('miens').hidden=!poss;$('miens').innerHTML=poss?[['','Tous'],['miens','Mes exotiques'],...(sait()?[['jouable','Prêts à monter']]:[])].map(([k,t])=>`<button type="button" data-tri="${k}" aria-pressed="${tri===k}">${t}</button>`).join(''):'';
- const suite=t=>t>vus?`<div class="voir-plus"><button type="button" class="d-btn" id="plus">Voir plus</button><span class="mut">${vus} sur ${t}</span></div>`:'',rien='<p class="aide">Rien ne correspond. Change la recherche ou les filtres.</p>';
- if(g==='top'){$('liste').innerHTML=(tb.length?`<p class="aide">Les builds dont la vidéo a été la plus regardée, depuis la mise à jour de juin 2026. C’est leur popularité, pas une note.</p><ul class="d-armes">${tb.slice(0,vus).map((b,i)=>`<li>${D2.carteArme({hash:O[b.exotiques[0]].hash,nom:b.style||fr(b.exotiques[0]),niveau:0,tag:MISSIONS[b.mission][0],exo:true,coin:vues(b.vues),sous:esc(b.exotiques.map(fr).join(' + ')),info:`${D2.classe(b.classType)} ${D2.CLASSES[b.classType]} ${D2.element(b.element)} ${D2.ELEMENTS[b.element]}`,attr:`data-build="${esc(b.id)}"`})}</li>`).join('')}</ul>`:rien)+suite(tb.length);return}
- $('liste').innerHTML=(l.length?`<p class="aide">${ailleurs?'Trouvé en dehors de ta classe ou de tes filtres. ':''}${mission?MISSIONS[mission][1]+'. ':''}${tri==='jouable'?'Tu as l’exotique et les armes, ou une remplaçante sûre. ':''}Les meilleurs exotiques PvE d’abord.</p><ul class="d-armes">${vis.map(([e])=>`<li>${carteExo(e)}</li>`).join('')}</ul>`:rien)+suite(l.length);
+ const suite=t=>t>vus?`<div class="voir-plus"><button type="button" class="d-btn" id="plus">Afficher plus</button><span class="mut">${vus} sur ${t}</span></div>`:'',rien='<p class="aide">Rien ne correspond. Change la recherche ou les filtres.</p>',tete=avecK?`<div class="avec">${D2.icone(O[avecK].hash)}<h2>Builds avec ${esc(fr(avecK))}</h2><button type="button" class="d-btn" id="toutvoir">Voir tous les builds</button></div>`:'';
+ if(g==='build'){$('liste').innerHTML=tete+(B.length?`<p class="aide">${large}${mission&&!large?MISSIONS[mission][1]+'. ':''}${ordre==='note'?'Ceux des meilleurs exotiques PvE d’abord.':'Ceux dont la vidéo est la plus regardée d’abord : c’est leur popularité, pas une note.'}</p><ul class="builds">${B.slice(0,vus).map(carteBuild).join('')}</ul>`:rien)+suite(B.length);if($('toutvoir'))$('toutvoir').onclick=()=>{avecK=null;vus=PAS;adresse('push',' ');liste()};return}
+ let l=base.filter(e=>e.type===g);let ail='';if(q&&!l.length){l=D.exotiques.filter(e=>e.type===g&&trouve(e));if(l.length)ail='Trouvé en dehors de ta classe ou de tes filtres. '}
+ l.sort((a,b)=>aBuild(b)-aBuild(a)||rgListe(a)-rgListe(b)||fr(a.id).localeCompare(fr(b.id),'fr'));
+ $('liste').innerHTML=(l.length?`<p class="aide">${ail}Choisis un exotique pour voir ses builds. Les meilleurs en PvE d’abord.</p><ul class="d-armes">${l.slice(0,vus).map(e=>`<li>${carteExo(e)}</li>`).join('')}</ul>`:rien)+suite(l.length);
 }
 /* Carte d'un exotique : sa note, le type de pièce ou d'arme, ses builds, et si le compte relié l'a */
-function carteExo(e){const n=(mission||elem||tri==='jouable'?filtres(e.id):classe===null||e.type==='armure'?tous(e.id):tous(e.id).filter(deClasse)).length||tous(e.id).length,p=etat(e.id);
+function carteExo(e){const n=filtres(e.id).length||tous(e.id).length,p=etat(e.id);
  return D2.carteArme({hash:O[e.id].hash,nom:fr(e.id),niveau:niv(e),exo:true,coin:p?p==='non'&&!coll?'Pas trouvé':ETAT2[p]:'',sous:e.type==='armure'?`${D2.classe(e.classType)} ${esc(e.slot)}`:`${D2.element(e.element)||''} ${esc(e.slot)}`,info:n?`${n} build${n>1?'s':''}`:'Pas encore de build',attr:`data-exo="${esc(e.id)}"`})}
 /* Armes de remplacement : tes armes d'abord, puis ce qui est mieux classé */
 const carte=(x,plus)=>`${D2.objet({hash:x.arme.h[0],nom:x.arme.n.fr,en:x.arme.n.en,type:`${x.arme.t}, ${D2.ELEMENTS[x.arme.el]||''}`,rare:x.arme.exo?'exo':'leg',texte:[x.raisons.length?'Pourquoi : '+x.raisons.join(', ')+'.':'',ouEst(x.arme.ob)].filter(Boolean).join('\n\n')},`${x.arme.t}, ${D2.ELEMENTS[x.arme.el]||''}. ${plus||''}`)}`;
@@ -174,41 +180,48 @@ const infos=k=>[O[k].effet,bonus(O[k])].filter(Boolean).join(' ')+(O[k].officiel
 const cap=(k,ty)=>[k,ty,{texte:infos(k)}];
 const ETAT2={oui:'Tu l’as',collections:'Dans tes Collections',bloque:'Débloqué',non:'Pas débloqué'};
 const possede=c=>{const e=c.exotique?etat({hash:c.hash,name:c.name}):cpt?cpt.items.some(i=>i.name?.en===c.name.en)?'oui':'non':null;return!e?'':e==='non'?(c.exotique&&coll?ETAT2.non:'Pas trouvé sur ton compte'):ETAT2[e]};
-/* Une arme du build : sa carte ouvre le panneau des perks et remplaçantes */
-const carteChoix=a=>{const c=a.choix[0];if(!c)return`<div class="d-arme vide n0"><span class="tag">${esc(nomCase(a))}</span><span class="z"><b class="t">Au choix</b></span></div>`;
- return D2.carteArme({hash:c.hash,nom:c.name.fr,niveau:0,tag:nomCase(a),exo:c.exotique,coin:possede(c),sous:`${D2.element(c.element)||''} ${esc(c.type)}`,perks:a.attributs.slice(0,2).map(t=>({h:t.icone||t.hash,n:t.name.fr})),info:a.choix.length>1?'Sinon : '+esc(a.choix.slice(1).map(x=>x.name.fr).join(', ')):'',attr:'data-armes aria-haspopup="dialog"'})};
 /* Une pièce d'armure : l'exotique ou un emplacement, avec ses mods */
 const rangPiece=(b,k,l,arm,ae,ea)=>{const x=ae?.slot===PIECES[k],m=b.modStat[k];return`<div class="piece${x?' exo':''}"><div class="q">${x?D2.slot(obj(arm,ae.slot,{rare:'exo',texte:O[arm].effet||O[arm].officiel||''}),52):''}<span>${esc(x?fr(arm):PIECES[k])}${x?`<small>${esc(PIECES[k])}${ea?', '+(ea==='non'&&!coll?'pas trouvé sur ton compte':ETAT2[ea].replace(/^./,c=>c.toLowerCase())):''}</small>`:''}</span></div><div class="ms">${l.map(q=>`<span class="m" lang="fr">${D2.slot(obj(q,`Mod d’armure, ${O[q].cout||0} énergie`,{texte:infos(q)}),40)}${esc(fr(q))}</span>`).join('')}<span class="m">${D2.slot({hash:m.hash,nom:`+${m.bonus} ${NS[m.stat]}`,type:'Mod de stat',texte:''},40)}+${m.bonus} ${NS[m.stat]}</span></div></div>`};
 const heros=(k,corps)=>`<div class="d-heros" style="--g:url(${D2.grande(O[k].hash)}),url(${D2.vignette(O[k].hash)})"><div class="large">${corps}</div></div>`;
+/* L'effet en une ligne : notre résumé s'il existe, sinon les premières phrases du texte officiel */
+function court(o){if(o.effet)return o.effet;const p=(o.officiel||'').split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý\[])/);let t=p[0]||'';for(const x of p.slice(1)){if((t+' '+x).length>120||/^.{0,40} : /.test(x))break;t+=' '+x}return t}
+const el=(k,ty,sous=ty)=>{const o=typeof k==='string'?O[k]:k;return`<div class="case">${D2.slot(typeof k==='string'?obj(k,ty,{texte:infos(k)}):obj(k,ty,{texte:k.effet||k.officiel||''}),56)}<div>${sous?`<small>${sous}</small>`:''}<b class="n">${esc(o.name.fr||o.name.en)}</b><p>${esc(court(o))}</p></div></div>`};
+/* La stat prioritaire n'est pas toujours en tête d'un archétype : le dire au lieu de laisser une contradiction */
+const archi=b=>{const[p,q]=b.archetype.stats,t=b.stats[0][0];return p===t?`Il monte d’abord ${NS[p]}, puis ${NS[q]}.`:`Il monte ${NS[p]}, puis ${NS[q]}. Aucun archétype du jeu ne les donne dans l’ordre inverse : tes mods servent à faire passer ${NS[t]} devant.`};
+const elArmeEl=c=>c.name.en==='Ergo Sum'?', élément variable':D2.element(c.element)||'';
+const NOTES0=/^(L['’]arme du créateur dans ce loadout|Ton arme exotique|Au choix)$/;
+const phrase=t=>t.replace(/[.\s]*$/,'.');
+/* Une arme du build : à quoi elle sert, les perks à viser, et si le compte relié l'a */
+function elArme(a,b){const c=a.choix[0],nc=nomCase(a),note=a.note&&!NOTES0.test(a.note)?`<p>${esc(phrase(a.note))}</p>`:'';if(!c)return`<div class="case">${D2.slot(null,72)}<div><small>${esc(nc)}</small><b class="n">Au choix</b>${note||'<p>Prends l’arme que tu préfères.</p>'}</div></div>`;
+ const o=c.exotique?Object.values(O).find(o=>o.hash===c.hash):null,p=possede(c),r=!c.exotique&&!a.attributs.length&&PK?.armes[c.hash]?.[b.mission],P=a.attributs.length?a.attributs.map(t=>obj(t,'Perk à viser',{forme:'nu'})):r?r.map(h=>({hash:h,nom:PK.perks[h].n.fr,en:PK.perks[h].n.en,type:'Perk à viser',texte:PK.perks[h].e,forme:'nu'})):[];
+ return`<div class="case${c.exotique?' exo':''}">${D2.slot(obj(c,`${c.type}, ${D2.ELEMENTS[c.element]||''}`,{rare:c.exotique?'exo':'leg'}),72)}<div><small>${esc(nc)}, ${esc(c.type.toLowerCase())}${c.name.en==='Ergo Sum'?'':' '}${elArmeEl(c)}</small><b class="n">${esc(c.name.fr)}</b>${o?`<p>${esc(court(o))}</p>`:''}${note}${a.choix.length>1?`<p>Sinon : ${esc(a.choix.slice(1).map(x=>x.name.fr).join(', '))}.</p>`:''}${p?`<p class="po${/^(Tu|Dans)/.test(p)?' ok':''}">${p}</p>`:''}</div>${P.length?`<div class="vise"><small>${r?'Perks conseillés par la page Armes':'Perks à viser'}</small><div lang="fr">${P.map(x=>`<span>${D2.slot(x,38)}${esc(x.nom)}</span>`).join('')}</div></div>`:''}</div>`}
+const elExo=k=>{const e=D.exotiques.find(x=>x.id===k),s=etat(k),p=s?s==='non'&&!coll?'Pas trouvé sur ton compte':ETAT2[s]:'';return`<div class="case exo">${D2.slot(obj(k,e.slot,{rare:'exo',texte:infos(k)}),72)}<div><small>Armure exotique, ${esc(e.slot.toLowerCase())}</small><b class="n">${esc(fr(k))}</b><p>${esc(court(O[k]))}</p>${p?`<p class="po${/^(Tu|Dans)/.test(p)?' ok':''}">${p}</p>`:''}</div></div>`};
+const etape=(n,t,p,c)=>`<section class="etape"><header><i>${n}</i><h2>${t}</h2><p>${p}</p></header><div>${c}</div></section>`;
 function fiche(b){
  ici=b;document.body.style.setProperty('--accent',`var(--${b.element})`);
  const E=D2.ELEMENTS[b.element],e=D.exotiques.find(x=>x.id===exo)||{};
  const lo=D2.lien('loadouts')||'',site=lo.startsWith('https://claude.ai')?null:lo,og=ORIGINE[b.origine]||ORIGINE.compose,n=b.notes||{},pe=e.id?e:D.exotiques.find(x=>x.id===b.principal),vids=b.videos||[];
  const sources=[...(b.sources||[]),...vids].filter((s,i,a)=>a.findIndex(y=>y.url===s.url)===i),lien=s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.nom)}</a>${s.date?` (${jour(s.date)})`:''}`;
  const arm=b.exotiques[0],ae=D.exotiques.find(x=>x.id===arm),ea=etat(arm),art=art_(b),pl=k=>D.statistiques[k];
- const gr=(t,l,c='',libres=0)=>`<div class="gr${c}"><h3>${t}</h3>${ic(l,'',libres)}</div>`;
- $('build').innerHTML=`<main class="large">${heros(exo,`<div class="retour"><button type="button" class="d-btn" id="retour">Retour aux builds</button><div class="actions">${site?`<a class="d-btn go" href="${esc(site)}#build=${encodeURIComponent(b.id)}">Utiliser dans Loadouts</a>`:'<button type="button" class="d-btn go" id="copie">Copier pour Loadouts</button>'}<button type="button" class="d-btn" id="partage">Partager</button><button type="button" class="d-btn" id="texte">Copier</button></div></div>
-<p class="ty"><span>${D2.classe(b.classType)} ${D2.CLASSES[b.classType]}</span><span>${D2.element(b.element)} ${E}</span><span>${MISSIONS[b.mission][0]}</span></p><h1>${esc(fr(exo))}</h1>${b.style?`<p class="st">${esc(b.style)}</p>`:''}<p class="ar">${esc(b.idee)}</p>
-${D2.verdictN(niv(pe),'Exotique en PvE',b.mission&&nivPour(pe.id,b.mission)?`${MISSIONS[b.mission][0]} : ${D2.NIVEAUX[nivPour(pe.id,b.mission)].toLowerCase()}`:'')}
-<p class="og">${og[0]}${b.suppose?.some(x=>/mon choix|j’ai|j'ai|ma proposition/.test(x))?', complété par l’appli':''}${b.vues?`, ${vues(b.vues)}`:''}</p>
-${htmlVar(b,exo)}
-<div class="pied"><div class="entre"><h2>Armes</h2><button type="button" class="d-btn" id="armes">${b.armes.some(a=>a.choix.some(c=>!c.exotique))?'Perks et remplaçantes':'Détail des armes'}</button></div><ul class="d-armes trois">${b.armes.map(a=>`<li>${carteChoix(a)}</li>`).join('')}</ul></div>`)}
-<div class="infos">${htmlBilan(b)}${b.avant?`<p class="avis"><b>Vidéo du ${jour(b.avant)}.</b> D’avant la mise à jour du 9 juin 2026. Tout existe encore, mais l’équilibrage a pu changer.</p>`:''}${b.avis?`<p class="avis"><b>À savoir :</b> ${esc(b.avis)}</p>`:''}</div>
-<div class="corps"><div class="g">
-<section><h2>Doctrine</h2><div class="doc">${gr('Super',[cap(b.super,'Super')])}${gr('Mêlée',[cap(b.melee,'Mêlée')])}${gr('Grenade',[cap(b.grenade,'Grenade')])}${gr('Classe',[cap(b.classe,'Compétence de classe')])}${gr('Aspects',b.aspects.map(k=>cap(k,'Aspect')),' t')}${gr('Fragments',b.fragments.map(k=>cap(k,'Fragment')),' t',b.fragmentsLibres)}</div></section>
-<section><h2>Armure et mods</h2><div class="pieces">${Object.entries(b.mods).map(([k,l])=>rangPiece(b,k,l,arm,ae,ea)).join('')}</div></section>
-<section><h2>Stats, dans cet ordre</h2><ol class="st6">${b.stats.map(([k,x])=>`<li><b>${D2.icone('s'+pl(k).hash,30)}${esc(pl(k).nom)}</b><small>${esc(x)}.</small></li>`).join('')}</ol>${b.archetype?`<p class="sous">Archétype d’armure à garder : <b>${esc(b.archetype.name.fr)}</b> (${b.archetype.stats.map(s=>NS[s]).join(', puis ')}).</p>`:''}</section>
-</div><div class="d">
-<section><h2>Boucle de gameplay</h2><ol class="etapes">${b.boucle.map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ol></section>
-<section><h2>Artéfact</h2><div class="bl art">${art?`<p><b>${esc(art.name.fr)}</b></p>${art.perks.length?ic(art.perks.map(k=>[k,'Perk d’artéfact',{texte:k.effet||k.officiel||''}])):'<p class="mut">La source ne précise pas les perks à activer.</p>'}`:'<p>La source ne conseille pas d’artéfact précis. Prends celui qui renforce ton élément.</p>'}</div></section>
-${b.set.length?`<section><h2>Set d’armure</h2>${b.set.map(s=>`<div class="bl set"><b>${esc(s.name.fr)}, ${s.pieces} pièces</b>${s.bonus.map(x=>`<p>${s.bonus.length>1?x.pieces+' pièces : ':''}${esc(x.texte)}</p>`).join('')}</div>`).join('')}</section>`:''}
-<details class="d-plus savoir"><summary>En savoir plus <small>sources, note</small></summary><div>
-<h3>D’où vient ce build</h3><p>${og[1]} Noms, coûts et emplacements contrôlés dans les données de Bungie.</p>${sources.length?`<ul>${sources.map(s=>`<li>${lien(s)}</li>`).join('')}</ul>`:''}${b.suppose?.length?`<h3>À savoir sur ce build</h3><ul>${b.suppose.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+
+ const autres=tous(exo).length-1,armures=b.exotiques.filter(k=>D.exotiques.find(x=>x.id===k)?.type==='armure'),tete=exoB(b),nom=nomB(b),sx=sousB(b);
+ $('build').innerHTML=`<main class="large">${heros(tete,`<div class="retour"><button type="button" class="d-btn" id="retour">Retour aux builds</button><div class="actions">${site?`<a class="d-btn go" href="${esc(site)}#build=${encodeURIComponent(b.id)}">Utiliser dans Loadouts</a>`:'<button type="button" class="d-btn go" id="copie">Copier pour Loadouts</button>'}<button type="button" class="d-btn" id="partage">Partager</button><button type="button" class="d-btn" id="texte">Copier</button></div></div>
+<p class="ty"><span>${D2.classe(b.classType)} ${D2.CLASSES[b.classType]}</span><span>${D2.element(b.element)} ${E}</span><span>${MISSIONS[b.mission][0]}</span></p><div class="d-titre exo">${D2.icone(O[tete].hash)}<div><h1>${esc(nom)}</h1>${nom===sx?'':`<p class="st">${esc(sx)}</p>`}</div></div>
+${D2.verdictN(niv(pe),'La note de l’exotique',`en PvE : ${fr(pe.id)}`)}
+<p class="og">${og[0]}${b.suppose?.some(x=>/mon choix|j’ai|j'ai|ma proposition/.test(x))?', complété par l’appli':''}${b.vues?`, ${vues(b.vues)}`:''}</p>${autres>0?`<p class="og"><button type="button" class="d-btn" id="autres">${autres>1?`Voir les ${autres} autres builds`:'Voir l’autre build'} avec ${esc(fr(exo))}</button></p>`:''}`)}
+${etape(1,'Comment ça se joue','L’idée du build, puis quoi faire dans l’ordre.',`<p class="idee">${esc(b.idee)}</p><ol class="boucle">${b.boucle.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>${b.avis?`<p class="avis"><b>À savoir :</b> ${esc(b.avis)}</p>`:''}${b.avant?`<p class="avis"><b>Vidéo du ${jour(b.avant)}.</b> D’avant la mise à jour du 9 juin 2026. Tout existe encore, mais l’équilibrage a pu changer.</p>`:''}`)}
+${etape(2,'Équipement','L’armure exotique et les trois armes à équiper.',`${htmlBilan(b)}<div class="cases">${armures.map(elExo).join('')}${b.armes.map(a=>elArme(a,b)).join('')}</div><button type="button" class="d-btn plus-armes" id="armes">${b.armes.some(a=>a.choix.some(c=>!c.exotique))?'Où trouver ces armes, et par quoi les remplacer':'Où trouver ces armes'}</button>`)}
+${etape(3,'Doctrine',`À régler dans l’écran Doctrine : ${E}.`,`<h3>Super et compétences</h3><div class="cases doc">${el(b.super,'Super')}${el(b.melee,'Mêlée')}${el(b.grenade,'Grenade')}${el(b.classe,'Compétence de classe')}</div><h3>Aspects</h3><div class="cases doc">${b.aspects.map(k=>el(k,'Aspect','')).join('')}</div><h3>Fragments</h3><div class="cases doc">${b.fragments.map(k=>el(k,'Fragment','')).join('')}${b.fragmentsLibres?`<div class="case">${D2.slot(null,56)}<div><b class="n">${b.fragmentsLibres>1?b.fragmentsLibres+' fragments':'Un fragment'} au choix</b><p>Prends ${b.fragmentsLibres>1?'ceux':'celui'} que tu préfères.</p></div></div>`:''}</div>`)}
+${etape(4,'Armure','Les stats à monter, puis les mods de chaque pièce. Touche ou survole un mod pour lire son effet.',`<h3>Stats, la plus importante d’abord</h3><ol class="st6">${b.stats.map(([k,x])=>`<li><b>${D2.icone('s'+pl(k).hash,30)}${esc(pl(k).nom)}</b><small>${esc(phrase(x))}</small></li>`).join('')}</ol>${b.archetype?`<p class="sous">Archétype d’armure conseillé par l’appli : <b>${esc(b.archetype.name.fr)}</b>. ${archi(b)}</p>`:''}<h3>Mods</h3>${(b.noteMods||[]).map(x=>`<p class="avis note-mods">${esc(x)}</p>`).join('')}<div class="pieces">${Object.entries(b.mods).map(([k,l])=>rangPiece(b,k,l,arm,ae,null)).join('')}</div>`)}
+${etape(5,b.set.length?'Artéfact et set':'Artéfact','Les derniers bonus, une fois le reste en place.',`<h3>${art?esc(art.name.fr):'Artéfact'}</h3>${art?art.perks.length?`<div class="cases">${art.perks.map(k=>el(k,'Perk d’artéfact','')).join('')}</div>`:'<p>La source ne précise pas les perks à activer.</p>':'<p>La source ne conseille pas d’artéfact précis. Prends celui qui renforce ton élément.</p>'}
+${b.set.length?`<h3>Set d’armure</h3>${b.set.map(s=>`<div class="set"><b>${esc(s.name.fr)}, ${s.pieces} pièces</b>${s.bonus.map(x=>`<p>${s.bonus.length>1?x.pieces+' pièces : ':''}${esc(x.texte)}</p>`).join('')}</div>`).join('')}`:''}`)}
+<details class="d-plus savoir"><summary>D’où vient ce build <small>sources, note</small></summary><div>
+<p>${og[1]} Noms, coûts et emplacements contrôlés dans les données de Bungie.</p>${sources.length?`<ul>${sources.map(s=>`<li>${lien(s)}</li>`).join('')}</ul>`:''}${b.suppose?.length?`<h3>À savoir sur ce build</h3><ul>${b.suppose.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
 <h3>D’où vient la note</h3>${noteDou(pe)}<p>Elle juge l’exotique, pas ce build précis.</p></div></details>
-</div></div></main>`;
- $('build').querySelectorAll('[data-armes]').forEach(x=>x.onclick=()=>ouvreArmes(b));
+</main>`;
+ if($('autres'))$('autres').onclick=()=>{adresse('push','#avec='+slug(exo));lire()};
  $('armes').onclick=()=>ouvreArmes(b);
- $('retour').onclick=()=>{if(history.state?.liste)history.back();else{adresse('push',' ');fermer()}};
+ $('retour').onclick=()=>{if(history.state?.liste)history.back();else{avecK=null;adresse('push',' ');fermer()}};
  if(!site)$('copie').onclick=()=>copier(JSON.stringify({name:b.titre,classType:b.classType,activity:'',loadout:b.loadout}),'Copié. Colle-le dans Loadouts, bouton Importer.');
  $('partage').onclick=async()=>{const u=SITE+'#build='+encodeURIComponent(b.id),t=`${b.exotiques.map(fr).join(' et ')}, ${MISSIONS[b.mission][0]} (${D2.CLASSES[b.classType]})`;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches)try{await navigator.share({title:t,url:u});return}catch(x){if(x.name==='AbortError')return}
@@ -228,25 +241,26 @@ function noteDou(e){const src=D.sourcesNotes||{};
  return e.avisSources?`<p>Moyenne de ${e.avisSources.length>1?e.avisSources.length+' listes PvE':'la seule liste PvE qui en parle'}, où Aegis compte double.</p><ul>${e.avisSources.map(([s,n])=>`<li><a href="${esc(src[s].url)}" target="_blank" rel="noopener">${esc(src[s].nom)}</a> (${esc(src[s].quoi)}) : ${NOTE(n)}</li>`).join('')}</ul>${e.avis?`<p>L’avis d’Aegis : ${esc(e.avis)}</p>`:''}`
  :`<p>Une seule source classe toutes les armures : <a href="${AEGIS}" target="_blank" rel="noopener">Aegis</a>, qui juge surtout le contenu très difficile. Une armure peut donc valoir mieux dans une activité facile.</p>${e.avis?`<p>${esc(e.avis)}</p>`:''}`}
 function sansBuild(k){const e=D.exotiques.find(x=>x.id===k);if($('build').hidden)haut=scrollY;ici=null;exo=k;document.body.style.removeProperty('--accent');$('choix').hidden=true;$('build').hidden=false;
- $('build').innerHTML=`<main class="large">${heros(k,`<div class="retour"><button type="button" class="d-btn" id="retour">Retour aux builds</button></div><p class="ty">${e.type==='armure'?`${D2.classe(e.classType)} ${esc(e.slot)}`:`${D2.element(e.element)||''} ${esc(e.slot)}`}</p><h1>${esc(fr(k))}</h1>${D2.verdictN(niv(e),'Exotique en PvE')}
-<div class="pied"><h2>Pas encore de build</h2><p class="ar">${esc(e.sansBuild?.raison||'Je n’ai pas trouvé de source assez complète.')}</p>${(e.sansBuild?.videos||[]).map(v=>`<p class="ar"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nom)}</a> (${jour(v.date)})</p>`).join('')}</div>`)}
-<div class="corps"><section><h2>Ce qu’il fait</h2><div class="bl">${esc(O[k].officiel||O[k].effet||'Effet non trouvé.')}</div></section><section class="savoir"><h2>D’où vient la note</h2><div class="bl">${noteDou(e)}</div></section></div></main>`;
- $('retour').onclick=()=>{if(history.state?.liste)history.back();else{adresse('push',' ');fermer()}};scrollTo(0,0);$('build').focus({preventScroll:true})}
+ $('build').innerHTML=`<main class="large">${heros(k,`<div class="retour"><button type="button" class="d-btn" id="retour">Retour aux builds</button></div><p class="ty">${e.type==='armure'?`${D2.classe(e.classType)} ${esc(e.slot)}`:`${D2.element(e.element)||''} ${esc(e.slot)}`}</p><div class="d-titre exo">${D2.icone(O[k].hash)}<h1>${esc(fr(k))}</h1></div>${D2.verdictN(niv(e),'Exotique en PvE')}
+<h2 style="margin-top:26px">Pas encore de build</h2><p class="ar">${esc(e.sansBuild?.raison||'Je n’ai pas trouvé de source assez complète.')}</p>${(e.sansBuild?.videos||[]).map(v=>`<p class="ar"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.nom)}</a> (${jour(v.date)})</p>`).join('')}`)}
+<div class="cases" style="margin-top:20px"><section><h2>Ce qu’il fait</h2><div class="bl">${esc(O[k].officiel||O[k].effet||'Effet non trouvé.')}</div></section><section class="savoir"><h2>D’où vient la note</h2><div class="bl">${noteDou(e)}</div></section></div></main>`;
+ $('retour').onclick=()=>{if(history.state?.liste)history.back();else{avecK=null;adresse('push',' ');fermer()}};scrollTo(0,0);$('build').focus({preventScroll:true})}
 function montre(b,k){if($('build').hidden)haut=scrollY;exo=k||b.principal;$('choix').hidden=true;$('build').hidden=false;fiche(b);scrollTo(0,0);$('build').focus({preventScroll:true})}
-$('liste').onclick=e=>{if(e.target.closest('#plus')){const n=vus;vus+=PAS;liste();$('liste').querySelectorAll('.d-arme')[n]?.focus();return}
+$('liste').onclick=e=>{if(e.target.closest('#plus')){const n=vus;vus+=PAS;liste();$('liste').querySelectorAll('.build,.d-arme')[n]?.focus();return}
  const tp=e.target.closest('[data-build]');if(tp){const b=D.builds.find(x=>x.id===tp.dataset.build),y=scrollY;montre(b);haut=y;adresse('push','#build='+b.id);return}
- const t=e.target.closest('[data-exo]');if(!t)return;const l=choixDe(t.dataset.exo),b=(mission||elem||tri==='jouable')&&filtres(t.dataset.exo)[0]||l.find(x=>x.mission===mission)||[...l].sort(parNote)[0];if(!b){const y=scrollY;sansBuild(t.dataset.exo);haut=y;adresse('push','#'+slug(t.dataset.exo));return}const y=scrollY;montre(b,t.dataset.exo);haut=y;adresse('push','#build='+b.id)};
-$('build').addEventListener('click',e=>{const t=e.target.closest('[data-id]');
- if(t){const b=D.builds.find(x=>x.id===t.dataset.id);montre(b,b.exotiques.includes(exo)?exo:null);adresse('replace','#build='+b.id)}});
-$('genre').onclick=e=>{const t=e.target.closest('[data-genre]');if(t){genre=t.dataset.genre;vus=PAS;liste();$('genre').querySelector(`[data-genre=${genre}]`).focus()}};
-$('mis').onchange=e=>{mission=e.target.value||null;vus=PAS;liste()};$('elem').onchange=e=>{elem=e.target.value||null;vus=PAS;liste()};
+ const t=e.target.closest('[data-exo]');if(!t)return;const k=t.dataset.exo,l=tous(k),y=scrollY;
+ if(!l.length){sansBuild(k);haut=y;adresse('push','#'+slug(k))}else if(l.length===1){montre(l[0],k);haut=y;adresse('push','#build='+l[0].id)}else{adresse('push','#avec='+slug(k));lire()}};
+$('genre').onclick=e=>{const t=e.target.closest('[data-genre]');if(t){genre=t.dataset.genre;vus=PAS;if(avecK){avecK=null;adresse('push',' ')}liste();$('genre').querySelector(`[data-genre=${genre}]`).focus()}};
+$('mis').onclick=e=>{const t=e.target.closest('button');if(!t)return;mission=t.dataset.mis||null;vus=PAS;liste();$('mis').querySelector(`[data-mis="${mission||''}"]`).focus()};$('ordre').onchange=e=>{ordre=e.target.value;vus=PAS;liste()};$('voirF').onclick=()=>{const o=$('filtres').classList.toggle('ouvert');$('voirF').setAttribute('aria-expanded',o)};
+$('elem').onchange=e=>{elem=e.target.value||null;vus=PAS;liste()};
 $('miens').onclick=e=>{const t=e.target.closest('button');if(!t)return;tri=t.dataset.tri;vus=PAS;liste();$('miens').querySelector(`[data-tri="${tri}"]`).focus()};
 $('q').oninput=()=>{vus=PAS;liste()};
 D2.classes($('classes'),classe,c=>{classe=c;vus=PAS;try{localStorage.setItem(CLE,c===null?'':c)}catch{}liste()},{tous:true});
 const compte=async c=>{cpt=c?.items?.length?c:null;const x=cpt&&c.collections;poss=cpt?new Set(c.items.filter(i=>i.exotic).flatMap(i=>[i.hash,i.name?.fr])):null;coll=x?.exotiques?new Set(x.exotiques):null;bloc=x?.bloques?new Set(x.bloques):null;rolls=null;bil=new Map();if(cpt&&!ARM)await chargerArmes();if(!poss||tri==='jouable'&&!sait())tri='';if($('build').hidden)liste();
  if(ici){const y=scrollY;fiche(ici);scrollTo(0,y);if(ARM&&cpt){await noterRolls();redessine()}}};
 /* Adresses acceptées : #build=ID, ou #nom-de-l-exotique/activité. Un build retiré renvoie vers le même exotique */
-function lire(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}if(!h){if(!$('build').hidden)fermer();return false}
+function lire(){let h='';try{h=decodeURIComponent(location.hash.slice(1))}catch{}if(!h){const a=avecK;avecK=null;if(!$('build').hidden)fermer();else if(a)liste();return false}
+ if(h.startsWith('avec=')){const e=D.exotiques.find(x=>slug(x.id)===h.slice(5)||x.id===h.slice(5));if(e&&tous(e.id).length){avecK=e.id;vus=PAS;haut=0;if($('build').hidden)liste();else fermer();scrollTo(0,0);return true}}
  let b=null,k=null;if(h.startsWith('build=')){const id=h.slice(6);b=D.builds.find(x=>x.id===id);if(!b){const m=id.match(/^(.*)-(vagues|boss|survie)$/);h=m?m[1]+'/'+m[2]:id}}
  if(!b){const[s,m]=h.split('/'),e=D.exotiques.find(x=>x.id===s||slug(x.id)===s);if(e){k=e.id;const l=choixDe(k);b=l.find(x=>x.mission===m)||[...l].sort(parNote)[0];if(!b){sansBuild(k);return true}}}
  if(!b){if(ici)fermer();return false}if(b!==ici)montre(b,k);return true}

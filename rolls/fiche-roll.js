@@ -50,7 +50,7 @@ const D2Roll = (() => {
     const nom = o => o.name.fr || o.name.en, P = h => data.perks[h];
     const slot = h => D2.slot({hash: h, nom: nom(P(h)), en: P(h).name.en, type: 'Perk', texte: P(h).effet || P(h).officiel || '', forme: 'nu'}, 44);
     const paire = l => `<div class="d-paire">${l.map(h => `<div>${slot(h)}${D2.esc(nom(P(h)))}</div>`).join('')}</div>`;
-    const vue = (h, n, l) => `<div class="d-vue"><img src="${D2.vignette(h)}" alt="" onerror="this.remove()">${D2.verdictN(n, l)}</div>`;
+    const vue = (h, n, l, exo) => `<div class="d-vue${exo ? ' exo' : ''}"><img src="${D2.vignette(h)}" alt="" onerror="this.remove()">${D2.icone(h)}${D2.verdictN(n, l)}</div>`;
     const exotique = i => exo.armes.find(x => x.hashes.includes(i.hash));
     function noter(compte) {
       const r = evaluerCompte(compte.items, data, D2Compte.attributsPourVerdict), par = new Map(r.items.map(x => [x.id, x])), g = new Map();
@@ -65,7 +65,7 @@ const D2Roll = (() => {
             <p>L'arme elle-même : <b>${D2.NIVEAUX[nivArme(w)] || 'pas de note'}</b>.</p>${x.res.niveau < 4 && but.length ? `<h3>${but.length > 1 ? 'Les rolls à viser' : 'Le roll à viser'}</h3>${but.map(c => paire([c.a, c.b])).join('<br>')}` : ''}${lien('arme=' + i.instanceId, 'Voir la fiche complète')}`;
         }
         const e = i.exotic && exotique(i);
-        if (e) return `${vue(e.hashes[0], nivExo(e), 'Parmi les exotiques')}${e.avis ? `<p>${D2.esc(e.avis)}</p>` : ''}${D2.roll((e.effets || []).map(f => ({hash: f.ico || f.hash, src: f.src, nom: f.nom, type: 'Perk exotique', texte: f.officiel, sous: f.varie ? `${f.varie} perks possibles` : 'Perk exotique', ok: 'e', detail: f.officiel})), {liste: true})}${lien('w=' + e.hashes[0], 'Voir la fiche complète')}`;
+        if (e) return `${vue(e.hashes[0], nivExo(e), 'Parmi les exotiques', 1)}${e.avis ? `<p>${D2.esc(e.avis)}</p>` : ''}${D2.roll((e.effets || []).map(f => ({hash: f.ico || f.hash, src: f.src, nom: f.nom, type: 'Perk exotique', texte: f.officiel, sous: f.varie ? `${f.varie} perks possibles` : 'Perk exotique', ok: 'e', detail: f.officiel})), {liste: true})}${lien('w=' + e.hashes[0], 'Voir la fiche complète')}`;
         return `${D2.niveau(0)}<p>Cette arme ou ce roll n'est pas dans les classements que Catalyst utilise. Ça ne veut pas dire qu'elle est mauvaise.</p>`;
       }
       return {par, niveau, html, avis: i => { const x = par.get(i.instanceId); return x ? avis(x, g.get(x.weapon)) : ''; }};

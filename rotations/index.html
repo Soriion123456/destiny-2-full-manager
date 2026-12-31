@@ -3,7 +3,7 @@
 <meta name="description" content="Raids et donjons à la une, secteurs oubliés du jour, distorsions et marchands : quoi farmer, et jusqu’à quand."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Rotations Destiny 2 de la semaine"><meta property="og:description" content="Raids et donjons à la une, secteurs oubliés du jour, distorsions et marchands : quoi farmer, et jusqu’à quand."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/rotations/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="Rotations Destiny 2 en français : raids et donjons à la une cette semaine avec leur meilleur loot, alerte Grand-maître, Panthéon, distorsion de l'heure, secteurs oubliés du jour, champions et boucliers, Xûr et ses exotiques. Aussi appelé : reset hebdo, weekly reset, daily lost sector, where is Xur, light.gg.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=104c6a27">
+<link rel="stylesheet" href="../common/base.css?v=68c2eebe">
 <style>
 main{padding-top:14px;min-height:60vh}.cache{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Une seule ligne : onglets, puis quand ça change */
@@ -42,7 +42,7 @@ footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
 .deux{grid-template-columns:minmax(0,1fr)}#replis summary small{display:none}
 .rang thead{display:none}.rang tr{display:block;padding:10px 0;border-top:1px solid var(--line)}.rang tr:first-child{border:0}.rang td{display:block;padding:1px 0;border:0}.rang td[data-t]::before{content:attr(data-t) " : ";color:var(--mut)}}
 @media(max-width:360px){.seg button{font-size:19px}}
-</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=a5b28063"></script>
+</style></head><body><nav class="d-nav" data-page="rotations"></nav><script src="../common/d2.js?v=f6d1b085"></script>
 <main class="large"><h1 class="cache">Rotations</h1>
 <div class="haut"><div class="seg" role="tablist" aria-label="Rotations" id="onglets"></div><p id="fin"></p></div>
 <div id="vue" role="tabpanel" tabindex="-1"><p>Chargement…</p></div>
@@ -52,7 +52,7 @@ footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
 <script src="../compte/bungie.js?v=f2cb00b6"></script><!-- compte -->
 <script src="calcul.js?v=c5068bfe"></script>
 <script src="../rolls/verdict.js?v=be57ec0c"></script>
-<script src="../rolls/fiche-roll.js?v=12c0bc8d"></script>
+<script src="../rolls/fiche-roll.js?v=2cbc32d7"></script>
 <script src="../rolls/cherche.js?v=6eb6002f"></script>
 <script src="marchands.js?v=2758f3ae"></script>
 <script>
@@ -168,7 +168,7 @@ function vueCompte(xurLa){
 
 /* Nombre de builds par exotique, compté dans la page Builds pour ne jamais être périmé */
 let NB=null,demandeNB=false;
-function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=e6012043',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
+function compteBuilds(){if(demandeNB)return;demandeNB=true;J1(fetch('../builds/builds.json?v=f42ffd8e',{cache:'no-cache'})).then(b=>{NB={};for(const x of b.builds)for(const e of new Set(x.exotiques))NB[e]=(NB[e]||0)+1;if(ici==='marchands')montre()}).catch(()=>{demandeNB=false})}
 function vueMarchands(){compteBuilds();const x=R.xur(D,now());return vueXur()+vueCompte(x.la)}
 function vueXur(){const x=R.xur(D,now()),u=D2.lien('builds');
  const aff=t=>`<li class="aff"><article class="vue">${img('xur')}<span class="lab">Agent des Neuf</span><h3>${x.la?'Xûr est à la Tour':'Xûr n’est pas là'}</h3><p>${t}</p></article></li>`,seul=t=>`<section class="bloc"><ul class="xur seul">${aff(t)}</ul></section>`;
