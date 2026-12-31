@@ -1,9 +1,9 @@
 /* Armes de remplacement d'un build. Sans interface : sert à Builds et à Loadouts. Mode d'emploi : outils/README.md
-   Le classement est un calcul de l'appli, pas l'avis d'un joueur. Il s'appuie sur la note d'Aegis, l'élément, le type et l'usage. */
+   Le classement est un calcul de l'appli, pas l'avis d'un joueur. Il s'appuie sur la note de la page Armes, l'élément, le type et l'usage. */
 const D2Remplacer = (() => {
-  const PTS = {S: 5, A: 4, B: 3, C: 2, D: 1, E: .5, F: 0}, USAGE = {vagues: 'G', boss: 'B', survie: 'SC'};
+  const PTS = [0, 0, 1, 2, 4, 5], USAGE = {vagues: 'G', boss: 'B', survie: 'SC'};
   const DIT = {vagues: 'forte en add clear', boss: 'forte en DPS boss', survie: 'forte en survie ou contre les champions'};
-  /** Les légendaires vraiment équivalentes : même case, mêmes munitions, même type d'arme, même élément, perks cherchés possibles, et note S, A ou B chez Aegis.
+  /** Les légendaires vraiment équivalentes : même case, mêmes munitions, même type d'arme, même élément, perks cherchés possibles, et note Bon ou Excellent (champ niv, page Armes).
       Aucune équivalente : liste vide. Mieux vaut ne rien dire que conseiller une arme qui ne fait pas le même travail. */
   function classer(b, i, armes) {
     const n = b.armes[i].besoin; if (!n || n.pivot || n.exo || !n.types?.length) return [];
@@ -11,13 +11,13 @@ const D2Remplacer = (() => {
     for (const w of armes.armes) {
       if (w.exo || w.muni !== n.muni || (n.empl && w.empl !== n.empl) || (!n.empl && w.empl === 'power') || !n.types.includes(w.g)) continue;
       const citee = cite.has(w.n.en), voulus = n.perks || [];
-      if (!citee && ((n.el && w.el !== n.el) || !'SAB'.includes(w.meta || '-') || !voulus.every(p => w.perks.includes(p)))) continue;
+      if (!citee && ((n.el && w.el !== n.el) || !(w.niv >= 4) || !voulus.every(p => w.perks.includes(p)))) continue;
       const u = [...USAGE[b.mission] || ''], fort = u.some(x => w.top.includes(x)), r = [];
       if (citee) r.push('conseillée par ce build'); else r.push('même type d’arme', ...(n.el ? ['même élément'] : []));
       if (voulus.length && voulus.every(p => w.perks.includes(p))) r.push(voulus.length > 1 ? 'peut avoir les perks cherchés' : 'peut avoir le perk cherché');
       if (fort) r.push(DIT[b.mission]);
-      if ('SAB'.includes(w.meta || '-')) r.push(w.meta === 'S' ? 'excellente dans la méta' : 'bonne dans la méta');
-      const p = 14 * (PTS[w.meta] ?? 0) + 10 * citee + 20 * fort, x = {arme: w, points: Math.min(100, Math.round(p)), brut: p, raisons: r, citee, cherches: voulus}, a = par.get(w.n.en);
+      if (w.niv >= 4) r.push(w.niv === 5 ? 'excellente dans la méta' : 'bonne dans la méta');
+      const p = 14 * (PTS[w.niv] ?? 0) + 10 * citee + 20 * fort, x = {arme: w, points: Math.min(100, Math.round(p)), brut: p, raisons: r, citee, cherches: voulus}, a = par.get(w.n.en);
       if (!a || a.brut < p) par.set(w.n.en, x);
     }
     return [...par.values()].sort((x, y) => y.brut - x.brut || x.arme.n.fr.localeCompare(y.arme.n.fr, 'fr'));

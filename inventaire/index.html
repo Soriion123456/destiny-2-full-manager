@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><title>Inventaire</title>
 <meta name="description" content="Tes personnages et ton coffre côte à côte. Déplace tes armes, vois leur roll et leur note."><meta property="og:type" content="website"><meta property="og:site_name" content="Catalyst"><meta property="og:locale" content="fr_FR"><meta property="og:title" content="Inventaire Destiny 2"><meta property="og:description" content="Tes personnages et ton coffre côte à côte. Déplace tes armes, vois leur roll et leur note."><meta property="og:url" content="https://soriion123456.github.io/destiny-2-full-manager/inventaire/"><meta property="og:image" content="https://soriion123456.github.io/destiny-2-full-manager/common/partage.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="../common/base.css?v=68c2eebe">
+<link rel="stylesheet" href="../common/base.css?v=14cad968">
 <style>
 /* Style « Arsenal » : règles et couleurs dans common/STYLE.md, version 5. Les couleurs de note viennent des classes n1 à n4 de base.css */
 body{--case:58px;--pas:4px;--large:none;--haut:72px;--nav:51px}@media(min-width:1500px){body{--case:66px}}
@@ -12,10 +12,11 @@ body:not(:has(#outils:not([hidden]))) .tete>div:first-child{position:static;widt
 .outils{display:flex;flex-wrap:wrap;gap:8px}.outils .d-champ{width:auto;min-height:44px;flex:0 1 190px}.outils input.d-champ{flex:1 1 260px}.outils .d-btn{min-height:44px;white-space:nowrap}
 .filtres-plus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex-basis:100%}body:not(.filtres) .filtres-plus{display:none}#plus-filtres[aria-expanded=true],#plus-filtres.actif{background:#fff;color:var(--bg)}
 /* Les quatre notes : légende et filtre */
-.notes{display:flex;flex-wrap:wrap;gap:8px;order:3;flex:1 1 100%}@media(min-width:1500px){.notes{order:0;flex:none}.outils input.d-champ{order:-2}.notes{order:-1}.notes button{min-height:44px!important}}.notes button{display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 12px;border:0;background:var(--panel2);color:#fff;font-weight:600;cursor:pointer}.notes button::before{content:"";width:14px;height:14px;background:var(--n)}.notes small{color:var(--mut);font-size:15px;font-weight:500}
+.notes{display:flex;flex-wrap:wrap;gap:8px;order:3;flex:1 1 100%}@media(min-width:1880px){.notes{order:0;flex:none}.outils input.d-champ{order:-2}.notes{order:-1}.notes button{min-height:44px!important}}.notes button{display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 12px;border:0;background:var(--panel2);color:#fff;font-weight:600;cursor:pointer}.notes button::before{content:"";width:14px;height:14px;background:var(--n)}.notes small{color:var(--mut);font-size:15px;font-weight:500}
 .notes button:hover{box-shadow:inset 0 0 0 2px var(--n)}.notes button[aria-pressed=true]{background:var(--n);color:var(--k)}.notes button[aria-pressed=true]::before{background:var(--k)}.notes button[aria-pressed=true] small{color:inherit}
 .resultats{display:flex;align-items:center;gap:20px;margin:12px 0 0;font-size:17px}
 .lien,.sorte button{border:0;background:none;padding:0 4px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.lien:hover,.sorte button:hover{text-decoration-thickness:2px}
+.notes .jeter::before{content:none}.notes .j{width:18px;height:18px}.notes .jeter:hover{box-shadow:inset 0 0 0 2px #fff}.notes .jeter[aria-pressed=true]{background:#fff;color:var(--bg)}
 /* Une colonne par personnage, puis le coffre */
 .grille{display:grid;grid-template-columns:repeat(var(--cols,3),calc(4*var(--case) + 2*var(--pas) + 14px)) minmax(0,1fr);column-gap:22px}
 .tetes{grid-column:1/-1;display:grid;grid-template-columns:subgrid;position:sticky;top:var(--nav);z-index:5;margin:0 -10px;padding:10px 10px 8px;background:var(--bg)}
@@ -31,10 +32,13 @@ body:not(:has(#outils:not([hidden]))) .tete>div:first-child{position:static;widt
 .sur{background:#ffffff1f;box-shadow:inset 0 0 0 2px #ffffff80}.porte.sur{background:none;box-shadow:0 0 0 3px var(--bg),0 0 0 6px #fff}
 /* Une case */
 .case{--f:var(--panel2);--tx:#fff;position:relative;display:block;width:var(--case);min-height:0;padding:0;border:0;background:var(--panel);cursor:pointer;line-height:1;touch-action:manipulation}
-.case:is(.n1,.n2,.n3,.n4){--f:var(--n);--tx:var(--k)}
+.case:is(.n1,.n2,.n3,.n4,.n5){--f:var(--n);--tx:var(--k)}
 .case d-ico{--t:var(--case);display:block;border:0}.case.exo d-ico{box-shadow:inset 0 0 0 3px var(--exo)}
 .case .s{display:grid;place-items:center;height:24px;background:var(--f);color:var(--tx);font:700 19px/1 var(--titre);font-variant-numeric:tabular-nums}
 .case .e{position:absolute;left:0;bottom:24px;display:grid;place-items:center;width:20px;height:20px;background:#0c0e13d9;font-size:14px}.case .e:empty{display:none}.case .e i{vertical-align:0}
+.case .s.mot{font-size:calc(var(--case)*.228);letter-spacing:-.01em;white-space:nowrap;overflow:hidden}.case .p{position:absolute;right:0;bottom:24px;padding:3px 4px;background:#0c0e13d9;color:#fff;font:600 14px/1 var(--titre);font-variant-numeric:tabular-nums}
+.dit{color:#fff;font-weight:700}.j svg{display:block;width:100%;height:100%;fill:currentColor}.case .j{position:absolute;left:0;top:0;width:24px;height:24px;padding:4px;background:#fff;color:var(--bg)}.case.pris .j{display:none}
+.verdict{margin:14px 0;padding:14px 16px;background:var(--panel2)}.verdict b{display:flex;align-items:center;gap:8px;font:700 24px/1 var(--titre)}.verdict .j{width:22px;height:22px}.verdict p{margin:6px 0 0}.verdict .d-btn{margin-top:10px}
 .case .v{position:absolute;right:0;top:0;width:18px;height:18px;padding:3px;background:#0c0e13d9}.case .v svg{display:block;width:100%;height:100%;fill:#fff}
 .case:hover,.case:focus-visible{box-shadow:0 0 0 3px #fff;outline:0;z-index:2}
 .case.non{opacity:.14}.case.part{opacity:.35}.o.cours::after{content:"";position:absolute;inset:0;background:#0c0e13a6 linear-gradient(90deg,#0000,#ffffff4d,#0000) -80px 0/80px 100% no-repeat;animation:va 1s linear infinite}@keyframes va{to{background-position:80px 0}}
@@ -65,7 +69,7 @@ footer{padding-block:40px 60px;color:var(--mut);font-size:15px}
 /* Téléphone : cinq cases par ligne */
 @media(max-width:680px){body{--case:calc((100vw - 51px)/5);--nav:52px}.tete{padding-top:10px}.outils{gap:6px}.outils input.d-champ{flex:1 1 30%}.outils :is(#plus-filtres,#cocher){flex:none;padding:6px 11px}
 body:not(.filtres) .outils :is(select,.tri){display:none}.outils #tri{order:1;flex:1 1 40%}.outils .tri{order:1;flex:1 1 40%}.filtres-plus{order:2;grid-template-columns:1fr 1fr;gap:6px}.filtres-plus .d-champ{min-width:0;padding-inline:12px 4px}.filtres-plus #quoi{grid-column:1/-1}
-.notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.notes button{display:block;min-height:42px;padding:3px 0 0;border-top:5px solid var(--n);font:700 17px/1 var(--titre)}.notes button::before,.notes small{display:none}
+.notes{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min-content,1fr);gap:4px}.notes button{display:block;min-height:42px;padding:3px 0 0;border-top:5px solid var(--n);font:700 17px/1 var(--titre)}.notes button::before,.notes small,.notes .j{display:none}.notes button{font-size:calc(100vw/25);letter-spacing:-.01em;white-space:nowrap}.notes .jeter{border-top-color:#fff}
 .vues{gap:4px;padding-block:8px 6px}.vues button{flex-direction:column;gap:4px;min-height:54px;font-size:18px}.titre{margin-top:16px;font-size:26px}.sorte{margin-top:10px}.sorte.seul :is(h3,button){font-size:clamp(14.5px,4.1vw,16px)}.sorte button{white-space:nowrap;padding:0}
 .o .s{font-size:20px}.vers{margin-inline:-14px;padding-inline:14px;bottom:-20px;margin-bottom:-20px}
 #barre{left:0;right:0;bottom:0;transform:none;width:auto;max-width:none;padding:8px 12px 12px;box-shadow:0 -2px 0 #fff,0 -10px 30px #000}.compte{width:100%;justify-content:space-between;gap:8px;white-space:nowrap}.ou-aller{width:100%;gap:4px}.ou-aller button{flex:1 1 auto;flex-direction:column;justify-content:center;gap:4px;min-height:54px;padding:6px 3px;font-size:18px}
@@ -75,7 +79,7 @@ body:not(.filtres) .outils :is(select,.tri){display:none}.outils #tri{order:1;fl
 .doigt{display:none}@media(hover:none) and (pointer:coarse){.souris{display:none}.doigt{display:inline}}
 /* Lignes avec le nom, dans le panneau */
 .choix:has(.d-lig){grid-template-columns:minmax(0,1fr);gap:6px}.d-lig{position:relative}.nb{white-space:nowrap}.d-lig .v{display:block;width:16px;height:16px}.d-lig .v svg{display:block;width:100%;height:100%;fill:var(--mut)}
-</style></head><body><nav class="d-nav" data-page="inventaire"></nav><script src="../common/d2.js?v=f6d1b085"></script>
+</style></head><body><nav class="d-nav" data-page="inventaire"></nav><script src="../common/d2.js?v=dae32f04"></script>
 <header class="page tete"><div><h1>Inventaire</h1><p><span class="souris">Clique sur une arme pour voir son roll et sa note. Glisse-la pour la déplacer.</span><span class="doigt">Touche une arme pour voir son roll et sa note, ou la déplacer.</span></p></div>
 <div class="outils" id="outils" hidden><input type="search" class="d-champ" id="q" autocomplete="off" aria-label="Chercher dans l'inventaire" placeholder="Nom, type, élément ou perk" title="Tape - devant un mot pour l'exclure."><button type="button" class="d-btn" id="plus-filtres" aria-expanded="false">Filtres</button>
 <select class="d-champ" id="tri" aria-label="Trier le coffre"><option value="note">Tri : note</option><option value="recent">Tri : récents</option><option value="stats">Tri : stats d'armure</option><option value="power">Tri : puissance</option><option value="type">Tri : type</option><option value="nom">Tri : nom</option></select><button type="button" class="d-btn" id="cocher" aria-pressed="false" hidden>Sélectionner</button><a class="d-btn tri" href="../rolls/index.html#tri">Faire le tri</a>
@@ -83,12 +87,13 @@ body:not(.filtres) .outils :is(select,.tri){display:none}.outils #tri{order:1;fl
 <div class="filtres-plus"><select class="d-champ" id="note" hidden aria-label="Filtrer par note"><option value="">Note : toutes</option><option value="4">Excellent</option><option value="3">Bon</option><option value="2">Situationnel</option><option value="1">Faible</option><option value="0">Pas de note</option></select>
 <select class="d-champ" id="type" aria-label="Filtrer par type"><option value="">Type : tous</option></select>
 <select class="d-champ" id="element" aria-label="Filtrer par élément"><option value="">Élément : tous</option><option value="kinetic">Cinétique</option><option value="arc">Cryo-électrique</option><option value="solar">Solaire</option><option value="void">Abyssal</option><option value="stasis">Stase</option><option value="strand">Filobscur</option></select>
-<select class="d-champ" id="quoi" aria-label="Montrer seulement"><option value="">Montrer : tout</option><option value="double">Armes en double</option><option value="exo">Exotiques</option><option value="t5">Palier 5</option><option value="craft">Armes craftées</option><option value="lock">Lock</option><option value="libre">Pas lock</option><option value="loadout">Dans un loadout du jeu</option></select></div></div></header>
+<select class="d-champ" id="quoi" aria-label="Montrer seulement"><option value="">Montrer : tout</option><option value="jeter">À jeter</option><option value="double">Armes en double</option><option value="exo">Exotiques</option><option value="t5">Palier 5</option><option value="craft">Armes craftées</option><option value="lock">Lock</option><option value="libre">Pas lock</option><option value="loadout">Dans un loadout du jeu</option></select></div></div></header>
 <main class="page"><div id="avis"></div><div id="resultats" class="resultats" role="status" hidden></div><div id="vues" class="vues" role="group" aria-label="Personnage ou coffre" hidden></div><div id="grille" class="grille"><p>Chargement de ton inventaire…</p></div></main>
 <div id="barre" role="region" aria-label="Objets cochés" hidden></div><div id="fait" role="status"></div>
 <footer class="page"><p data-credits></p></footer>
 <script src="../compte/bungie.js?v=f2cb00b6"></script>
-<script src="../rolls/verdict.js?v=be57ec0c"></script>
-<script src="../rolls/fiche-roll.js?v=2cbc32d7"></script>
-<script src="inventaire.js?v=444fb3a8"></script>
+<script src="../rolls/verdict.js?v=e93e7c41"></script>
+<script src="../rolls/tri.js?v=fe290a0c"></script>
+<script src="../rolls/fiche-roll.js?v=7fa6b3f5"></script>
+<script src="inventaire.js?v=a531fcb3"></script>
 </body></html>

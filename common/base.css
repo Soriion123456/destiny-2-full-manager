@@ -225,18 +225,18 @@ h1{font-size:24px;letter-spacing:-.01em}h2{font-size:18px}h3{font-size:16px}
 [data-cle]>.nv{width:32px;height:32px;margin:8px}
 
 /* === Version 5 : Arsenal. Images des armes, couleurs franches, grands titres, note sur un bandeau plein === */
-body{--bg:#0c0e13;--panel:#171a22;--panel2:#232833;--line:#ffffff2b;--ink:#fff;--mut:#d3d7df;--act:#fff;--act-ink:#0c0e13;--exo:#ffd54a;--ok:#38d982;--bad:#ff7a73;--moyen:#ffc53d;
---nt-s:#38d982;--nt-a:#4db1ff;--nt-b:#4db1ff;--nt-c:#ffc53d;--nt-d:#ff5e57;--nt-e:#ff5e57;--nt-f:#ff5e57;--titre:"Saira Condensed","Arial Narrow",Inter,sans-serif;background:#0c0e13;font-size:16px;line-height:1.45}
+body{--bg:#0c0e13;--panel:#161e2c;--panel2:#223046;--line:#ffffff2b;--ink:#fff;--mut:#ccd6e6;--act:#fff;--act-ink:#0c0e13;--exo:#ffd54a;--ok:#45d36f;--bad:#ff7a73;--moyen:#ffab5e;
+--nt-s:#3fa9ff;--nt-a:#45d36f;--nt-b:#b9c3d4;--nt-c:#ff9b45;--nt-d:#dc3340;--nt-e:#dc3340;--nt-f:#dc3340;--titre:"Saira Condensed","Arial Narrow",Inter,sans-serif;background:#0c0e13;font-size:16px;line-height:1.45}
 body::before{background:radial-gradient(120vw 520px at 70% -120px,color-mix(in srgb,var(--accent) 16%,#2a2d38),#0c0e13 78%)}
 h1,h2,.d-logo,.d-bar{font-family:var(--titre);letter-spacing:0;line-height:1.05}h1{font-size:44px}h2{font-size:28px}h3{font-size:18px}
 a{color:#fff;text-underline-offset:3px}
-.n4{--n:#38d982;--k:#04210f}.n3{--n:#4db1ff;--k:#03182b}.n2{--n:#ffc53d;--k:#2a1c00}.n1{--n:#ff5e57;--k:#2b0301}.n0{--n:#aab1bd;--k:#14171d}
-.oe{--n:#ffd54a;--k:#2a1f00}.o3,.o2{--n:#38d982;--k:#04210f}.o1{--n:#ffc53d;--k:#2a1c00}.o0{--n:#ff5e57;--k:#2b0301}.ox{--n:#aab1bd;--k:#14171d}
+.n5{--n:#3fa9ff;--k:#03182B}.n4{--n:#45d36f;--k:#04210c}.n3{--n:#b9c3d4;--k:#141a24}.n2{--n:#ff9b45;--k:#2a1200}.n1{--n:#dc3340;--k:#fff}.n0{--n:#515b6d;--k:#fff}
+.oe{--n:#ffd54a;--k:#2a1f00}.o3{--n:#3fa9ff;--k:#03182B}.o2{--n:#45d36f;--k:#04210c}.o1{--n:#b9c3d4;--k:#141a24}.o0{--n:#dc3340;--k:#fff}.ox{--n:#aab1bd;--k:#14171d}
 /* Titre de bloc */
 .d-bar{min-height:0;margin:0 0 12px;padding:0;background:none;border:0;font-size:28px;font-weight:700}.d-bar :is(small,a){font:500 15px/1.3 Inter,system-ui,sans-serif}
 /* Note : le mot sur un aplat de couleur */
 .d-niv{--k0:var(--n);display:inline-block;text-align:left}.d-niv b,.d-niv.petit b{display:inline-block;background:var(--n);color:var(--k);font:700 24px/1 var(--titre);padding:7px 20px 7px 12px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}.d-niv.petit b{font-size:18px;padding:5px 15px 5px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
-.d-niv .b,.d-niv.petit .b{display:none}.d-niv.n4{--k:#04210f}.d-niv.n3{--k:#03182b}.d-niv.n2{--k:#2a1c00}.d-niv.n1{--k:#2b0301}.d-niv.n0{--k:#14171d}.d-niv small{color:var(--mut);font-size:15px}
+.d-niv .b,.d-niv.petit .b{display:none}.d-niv small{color:var(--mut);font-size:15px}
 .d-verdict{display:inline-flex;align-items:center;gap:22px;max-width:100%;background:var(--n);color:var(--k);padding:13px 38px 13px 20px;clip-path:polygon(0 0,100% 0,calc(100% - 20px) 100%,0 100%);font-weight:600;font-size:17px;line-height:1.3}.d-verdict b{font:700 46px/1 var(--titre)}
 /* Un roll en couleur */
 .d-roll{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-columns:none;gap:12px}
@@ -276,7 +276,7 @@ a{color:#fff;text-underline-offset:3px}
 /* Haut d'un panneau : l'image et la note */
 .d-vue{position:relative;margin:0 0 14px;background:#171a22}.d-vue img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;object-position:60% 40%}.d-vue .d-verdict{position:absolute;left:0;bottom:0;padding:9px 30px 9px 14px;gap:14px;font-size:15px}.d-vue .d-verdict b{font-size:32px}
 /* Priorité sur les classes n1 à n4 des pages */
-:is(.d-verdict,.d-arme,.d-niv).n4{--n:#38d982;--k:#04210f!important}:is(.d-verdict,.d-arme,.d-niv).n3{--n:#4db1ff;--k:#03182b!important}:is(.d-verdict,.d-arme,.d-niv).n2{--n:#ffc53d;--k:#2a1c00!important}:is(.d-verdict,.d-arme,.d-niv).n1{--n:#ff5e57;--k:#2b0301!important}:is(.d-verdict,.d-arme,.d-niv).n0{--n:#aab1bd;--k:#14171d!important}
+:is(.d-verdict,.d-arme,.d-niv).n5{--n:#3fa9ff;--k:#03182B!important}:is(.d-verdict,.d-arme,.d-niv).n4{--n:#45d36f;--k:#04210c!important}:is(.d-verdict,.d-arme,.d-niv).n3{--n:#b9c3d4;--k:#141a24!important}:is(.d-verdict,.d-arme,.d-niv).n2{--n:#ff9b45;--k:#2a1200!important}:is(.d-verdict,.d-arme,.d-niv).n1{--n:#dc3340;--k:#fff!important}:is(.d-verdict,.d-arme,.d-niv).n0{--n:#515b6d;--k:#fff!important}
 .d-pan,.d-pan :is(header,footer){background-color:#12151c}.d-pan{border-color:#ffffff2b}.d-bulle{background:#12151c}
 .d-verdict[class]{color:var(--k)}
 
@@ -289,8 +289,11 @@ a{color:#fff;text-underline-offset:3px}
 .d-lig{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;width:100%;min-height:72px;padding:8px 12px 8px 8px;border:0;background:var(--panel);color:#fff;text-align:left;text-decoration:none;line-height:1.25;cursor:pointer}.d-lig:hover,.d-lig:focus-visible{background:var(--panel2);box-shadow:0 0 0 2px #fff;outline:0}.d-lig>d-ico{--t:56px}
 .d-lig .z{min-width:0}.d-lig .z b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere;hyphens:auto}.d-lig.exo .z b{color:var(--exo)}.d-lig small{display:block;color:var(--mut);font-size:14.5px}.d-lig .coin{color:var(--mut);font-size:14.5px}
 .d-lig .tag{background:var(--n,#aab1bd);color:var(--k,#14171d);font:700 18px/1 var(--titre);padding:6px 15px 6px 9px;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%)}
-.d-lig.n4{--n:#38d982;--k:#04210f!important}.d-lig.n3{--n:#4db1ff;--k:#03182b!important}.d-lig.n2{--n:#ffc53d;--k:#2a1c00!important}.d-lig.n1{--n:#ff5e57;--k:#2b0301!important}
+.d-lig.n5{--n:#3fa9ff;--k:#03182B!important}.d-lig.n4{--n:#45d36f;--k:#04210c!important}.d-lig.n3{--n:#b9c3d4;--k:#141a24!important}.d-lig.n2{--n:#ff9b45;--k:#2a1200!important}.d-lig.n1{--n:#dc3340;--k:#fff!important}.d-lig.n0{--n:#515b6d;--k:#fff!important}
 @media(max-width:820px){.d-arme .tt d-ico{--t:64px}.d-titre{gap:14px}.d-titre>d-ico{--t:64px}}
 .d-arme .tt{width:auto;text-align:left;font-size:inherit;margin:0;padding:0}
 .d-arme>img{-webkit-mask-image:linear-gradient(90deg,#0000,#000 38%);mask-image:linear-gradient(90deg,#0000,#000 38%)}
 .d-lig .tag{grid-column:4}.d-lig .coin{grid-column:3}
+
+/* Lien vers la page d'un objet : D2.versObjet */
+.d-vers{color:inherit;text-decoration:none;cursor:pointer}a.d-vers:hover{text-decoration:underline;text-underline-offset:4px}a.d-vers:hover d-ico,d-ico.d-vers:hover{box-shadow:0 0 0 2px #fff}a.d-vers:focus-visible{outline:3px solid #fff;outline-offset:2px}

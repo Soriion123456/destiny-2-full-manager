@@ -1,11 +1,14 @@
 /* Page Activités. Données : data/activites.json (outils/generer.py) et data/tutos.json (outils/tutos.py). Adresse : #HASH de l'activité */
 (async()=>{
 const $=i=>document.getElementById(i),esc=D2.esc,CL=['Titan','Chasseur','Arcaniste'],CLE='d2fm.classe';
-let D,T,X;try{[D,T,X]=await Promise.all([fetch('data/activites.json?v=0f5fc928').then(r=>r.json()),fetch('data/tutos.json?v=4cb6081e').then(r=>r.json()),fetch('data/schemas.json?v=b94ea452').then(r=>r.json())]);await D2.pret}catch{$('vue').innerHTML='<p class="err">Les données ne se chargent pas. Vérifie ta connexion, puis recharge la page.</p>';return}
+let D,T,X;try{[D,T,X]=await Promise.all([fetch('data/activites.json?v=f63da47b').then(r=>r.json()),fetch('data/tutos.json?v=4cb6081e').then(r=>r.json()),fetch('data/schemas.json?v=b94ea452').then(r=>r.json())]);await D2.pret}catch{$('vue').innerHTML='<p class="err">Les données ne se chargent pas. Vérifie ta connexion, puis recharge la page.</p>';return}
 let cl=1,dif='normal',mode='tuto';try{if(localStorage.getItem('d2fm.act.mode')==='builds')mode='builds';const v=localStorage.getItem(CLE);if(v==='0'||v==='1'||v==='2')cl=+v;if(localStorage.getItem('d2fm.act.dif')==='maitre')dif='maitre'}catch{}
 document.body.insertAdjacentHTML('beforeend',X.ic);
 const garde=(k,v)=>{try{localStorage.setItem(k,v)}catch{}},PAR=new Map(D.activites.map(a=>[String(a.hash),a]));
-const ob=h=>({hash:h,...D.objets[h]}),slot=h=>D2.slot(ob(h)),nom=h=>esc(D.objets[h].nom),objet=(h,s)=>D2.objet(ob(h),s);
+const ob=h=>({hash:h,...D.objets[h]}),nom=h=>esc(D.objets[h].nom);
+/* Une arme ou une armure exotique ouvre sa page (`page` vient de outils/liens.py) ; le reste garde sa bulle */
+const page=h=>{const p=D.objets[h].page;return p?D2.versObjet(...p):null},ouvre=(html,h)=>{const u=page(h);return u?html.replace('<button type="button"',`<a href="${esc(u)}"`).replace('data-bulle ','').replace(/<\/button>$/,'</a>'):html};
+const slot=h=>ouvre(D2.slot(ob(h)),h),objet=(h,s)=>ouvre(D2.objet(ob(h),s),h);
 const date=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}),yt=(v,t)=>`https://www.youtube.com/watch?v=${v}${t?'&t='+t+'s':''}`;
 const ext=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`,trouve=()=>PAR.get(decodeURIComponent(location.hash.slice(1)));
 const TITRES={helmet:'Casque',arms:'Gantelets',chest:'Torse',legs:'Jambes',classItem:'Objet de classe'},exotique=l=>Object.values(l.armor).find(x=>D.objets[x.hash]?.rare==='exo');
@@ -14,7 +17,7 @@ function fiche(x,opt={}){
  const l=x.l,s=l.subclass,e=exotique(l),pk=l.artifact?.perks||[];
  const mods=Object.entries(TITRES).filter(([k])=>l.mods[k]?.length).map(([k,t])=>{const n=new Map();for(const m of l.mods[k])n.set(m.hash,(n.get(m.hash)||0)+1);return `<div><h4>${t}</h4>${[...n].map(([h,c])=>objet(h,c>1?'× '+c:'')).join('')}</div>`}).join('');
  return `<article class="fiche"><div class="res">${x.resultat?`<b>${esc(x.resultat)}</b>`:''}${x.conseil?`<p>${esc(x.conseil)}</p>`:''}<span class="act">${x.vid?`<a class="pt" href="${yt(x.vid)}" target="_blank" rel="noopener">Voir la vidéo</a>`:''}<a class="pt" href="${esc(D2Partage.lien(l))}">Ouvrir dans Loadouts</a></span></div>
-<div class="trio"><div><h3>Armes</h3>${['kinetic','energy','power'].map(k=>l.weapons[k]?.hash).filter(Boolean).map(h=>`<div class="arme">${objet(h)}${D.objets[h].roll&&D.objets[h].rare!=='exo'?`<a href="../rolls/#w=${h}">Rolls</a>`:''}</div>`).join('')}</div>
+<div class="trio"><div><h3>Armes</h3>${['kinetic','energy','power'].map(k=>l.weapons[k]?.hash).filter(Boolean).map(h=>`<div class="arme">${objet(h)}</div>`).join('')}</div>
 <div><h3>Armure</h3>${e?objet(e.hash):''}${(x.sets||[]).map(t=>`<p class="set"><b>${t.n} pièces ${esc(t.nom)}</b>${t.bonus.map(b=>`<small>${esc(b[1])} : ${esc(b[2])}</small>`).join('')}</p>`).join('')}</div>
 <div><h3>Doctrine</h3>${s.super?objet(s.super.hash,s.nom):''}<div class="ico">${['melee','grenade','classAbility','jump'].map(k=>s[k]?.hash).filter(Boolean).map(slot).join('')}</div><h3>Aspects et fragments</h3><div class="ico">${[...s.aspects,...s.fragments].map(o=>slot(o.hash)).join('')}</div>${l.artifact?.item?`<h3>Artéfact</h3><div class="ico">${slot(l.artifact.item.hash)}${pk.map(o=>slot(o.hash)).join('')}</div>`:''}</div></div>
 ${mods||x.general?`<details${opt.ouvert?' open':''}><summary>Mods d'armure</summary><div class="mods">${mods}${x.general?`<div><h4>Mods de stats</h4>${x.general.map(([h,n])=>objet(h,n>1?'× '+n:'')).join('')}</div>`:''}</div></details>`:''}</article>`}
@@ -22,7 +25,7 @@ ${mods||x.general?`<details${opt.ouvert?' open':''}><summary>Mods d'armure</summ
 const visibles=l=>{const m=l.filter(o=>o.c==null||o.c===cl);return m.length?m:l};
 /* Vignette d'une version jumelle quand la nôtre n'en a pas */
 const JUM={3615748501:649691506,3661051060:593808239};
-const arme=(h,tag)=>{const o=D.objets[h],k=D2.carteArme({hash:h,nom:o.nom,sous:esc(o.type),tag,exo:o.rare==='exo',...(o.roll?{href:'../rolls/#w='+h}:{})});return JUM[h]?k.replace(`armes/${h}.webp`,`armes/${JUM[h]}.webp`):k};
+const arme=(h,tag)=>{const o=D.objets[h],k=D2.carteArme({hash:h,nom:o.nom,sous:esc(o.type),tag,exo:o.rare==='exo',...(page(h)?{href:page(h)}:{})});return JUM[h]?k.replace(`armes/${h}.webp`,`armes/${JUM[h]}.webp`):k};
 function options(l){return `<ul class="d-armes choix">${visibles(l).map((o,i,L)=>`<li class="${o.a.length>1?'combo':''}">${o.a.map((h,j)=>arme(h,j?'Avec':L.length>1?'Choix '+(i+1):'Conseillé')).join('')}${o.l&&cl===1?`<button type="button" class="pt" data-lo="${o.l}" data-ar="${o.a.find(h=>D.objets[h].rare==='exo')||''}">Voir le loadout</button>`:''}</li>`).join('')}</ul>`}
 function carte(b,a){const v=D.videos[a.type],m=dif==='maitre'&&b.maitre,s=b.super?.[cl]?.filter(Boolean),e=T[a.hash]?.etapes.findIndex(x=>x.boss===b.nom)??-1;
  return `<article class="boss" data-nom="${esc(b.nom)}"><h2>${esc(b.nom)}${b.duree?`<small title="Durée de la phase de dégâts">${b.duree} s de dégâts</small>`:''}</h2><p class="but">${esc(b.texte)}</p>${options(m||b.normal)}${b.eviter?`<p class="mort"><b>À éviter</b> ${esc(b.eviter)}</p>`:''}${b.superTexte?.[cl]?`<p>${esc(b.superTexte[cl])}</p>`:''}

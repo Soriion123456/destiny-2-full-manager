@@ -39,16 +39,16 @@ window.D2Suggerer = (() => {
     if (libre) { const t = b === build ? D2Remplacer.pourMoi(noter({mission: b.mission, empl: k, muni: n.muni, el: n.el}, armes), items, scores, 40) : r; return {miennes: t.miennes.slice(0, 3), mieux: [], actuelle: null, libre: true}; }
     return {miennes: r.miennes.slice(0, 3), mieux: r.mieux, actuelle: null};
   }
-  /* Armes notées S, A ou B par Aegis, dans l'ordre : force dans la méta, élément de la doctrine et usage. Ce n'est pas un conseil de build. Avec `type`, l'élément et le type sont imposés */
-  const PTS = {S: 5, A: 4, B: 3, C: 2, D: 1, E: .5, F: 0}, USAGE = {vagues: ['G', 'forte en add clear'], boss: ['B', 'forte en DPS boss'], survie: ['SC', 'forte en survie ou contre les champions']};
+  /* Armes notées Bon ou Excellent (champ niv, note de la page Armes), dans l'ordre : force dans la méta, élément de la doctrine et usage. Ce n'est pas un conseil de build. Avec `type`, l'élément et le type sont imposés */
+  const PTS = [0, 0, 1, 2, 4, 5], USAGE = {vagues: ['G', 'forte en add clear'], boss: ['B', 'forte en DPS boss'], survie: ['SC', 'forte en survie ou contre les champions']};
   function noter({mission: m, empl, muni, el, type}, armes, garde = []) {
     const par = new Map(), [U, dit] = USAGE[m] || USAGE.vagues;
     for (const w of armes.armes) {
-      if (w.exo || w.empl !== empl || w.muni !== muni || (!'SAB'.includes(w.meta || '-') && !garde.includes(w)) || (type && (w.g !== type || w.el !== el))) continue;
-      const r = []; let p = 10 * (PTS[w.meta] ?? Math.max(0, (PTS[w.cat] ?? 1) - 1));
+      if (w.exo || w.empl !== empl || w.muni !== muni || (!(w.niv >= 4) && !garde.includes(w)) || (type && (w.g !== type || w.el !== el))) continue;
+      const r = []; let p = 10 * (PTS[w.niv] ?? 0);
       if (type) r.push('même type d’arme, même élément'); else if (el && w.el === el) { r.push('bon élément pour ta doctrine'); p += 20; }
       if ([...U].some(x => w.top.includes(x))) { r.push(dit); p += 12; } else if ([...U].some(x => w.autre.includes(x))) p += 5;
-      if ('SAB'.includes(w.meta || '-')) r.push(w.meta === 'S' ? 'excellente dans la méta' : 'bonne dans la méta');
+      if (w.niv >= 4) r.push(w.niv === 5 ? 'excellente dans la méta' : 'bonne dans la méta');
       const x = {arme: w, points: Math.min(100, Math.round(p)), brut: p, raisons: r, cherches: []}, a = par.get(w.n.en); if (!a || a.brut < p) par.set(w.n.en, x);
     }
     return [...par.values()].sort((x, y) => y.brut - x.brut || x.arme.n.fr.localeCompare(y.arme.n.fr, 'fr'));

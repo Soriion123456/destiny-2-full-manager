@@ -56,10 +56,10 @@ const D2=(()=>{
  const note=(l,titre)=>{const n=String(l||'').toUpperCase(),ok='SABCDEF'.includes(n)&&n.length===1;return `<b class="d-nt${ok?' nt-'+n.toLowerCase():''}" role="img" aria-label="${esc((titre?titre+' : ':'')+(ok?n:'pas de note'))}">${ok?n:'?'}</b>`};
  const verdict=n=>n>=75?['haut','À garder']:n>=40?['milieu','Correct']:['bas','À démanteler'];
  const score=n=>`<span class="d-score ${verdict(n)[0]}"><b>${Math.round(n)}</b><small>/100</small></span>`;
- /* Notation unique : 4 niveaux en mots, pour armes, exotiques, builds et rolls. Jamais sur un perk */
- const NIVEAUX=['','Faible','Situationnel','Bon','Excellent'],DE_LETTRE={S:4,A:3,B:3,C:2,D:1,E:1,F:1},DE_LETTRE_EXO={S:4,A:4,B:3,C:3,D:2,E:2,F:1};
- const rangNiveau=(x,exo)=>typeof x==='number'?(x>=1&&x<=4?Math.round(x):0):(exo?DE_LETTRE_EXO:DE_LETTRE)[x]||0;
- const niveau=(x,{petit,sous,exo}={})=>{const n=rangNiveau(x,exo);return `<span class="d-niv n${n}${petit?' petit':''}"><b>${NIVEAUX[n]||'Pas de note'}</b>${n?`<span class="b" aria-hidden="true">${[1,2,3,4].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`:''}${sous?`<small>${esc(sous)}</small>`:''}</span>`};
+ /* Notation unique : 5 niveaux en mots (5 Excellent, 4 Bon, 3 Correct, 2 Situationnel, 1 Nul), pour armes, exotiques, builds et rolls. Jamais sur un perk */
+ const NIVEAUX=['','Nul','Situationnel','Correct','Bon','Excellent'],DE_LETTRE={S:5,A:4,B:3,C:2,D:1,E:1,F:1},DE_LETTRE_EXO={S:5,A:4,B:3,C:3,D:2,E:2,F:1};
+ const rangNiveau=(x,exo)=>typeof x==='number'?(x>=1&&x<=5?Math.round(x):0):(exo?DE_LETTRE_EXO:DE_LETTRE)[x]||0;
+ const niveau=(x,{petit,sous,exo}={})=>{const n=rangNiveau(x,exo);return `<span class="d-niv n${n}${petit?' petit':''}"><b>${NIVEAUX[n]||'Pas de note'}</b>${n?`<span class="b" aria-hidden="true">${[1,2,3,4,5].map(i=>`<i${i<=n?' class="on"':''}></i>`).join('')}</span>`:''}${sous?`<small>${esc(sous)}</small>`:''}</span>`};
  /* Style Arsenal. Images officielles des armes et des armures exotiques : vignette 640 x 360 dans common/armes/, grande image 1920 x 1080 chez Bungie */
  const AUTRE={"89693562":"435216110","1872906663":"3146657388","3318545829":"1242785638","1288422452":"4118334987","2023002233":"3984776322","1018012078":"216983039","444627789":"3907337522","2659286158":"2819552809","3618823368":"1763361847","2770035786":"1419158093","1323862250":"2801311442","74733286":"2875763009","690412397":"3421075982","981450701":"2029899814","4176551594":"337893613","593808239":"3661051060","649691506":"3615748501","135971347":"3556730800","2462965802":"3146657389"};
  const vignette=h=>`${base}armes/${encodeURIComponent(h)}.webp`,grande=h=>`https://www.bungie.net/common/destiny2_content/screenshots/${encodeURIComponent(AUTRE[h]||h)}.jpg`;
@@ -68,6 +68,10 @@ const D2=(()=>{
  const roll=(l,o={})=>`<div class="d-roll${o.liste?' liste':''}">${l.map(p=>`<button type="button" class="o${p.ok??'x'}" ${donnees({type:'Perk',...p})}>${icone(p.hash,0,p.src)}<span class="no"><b>${esc(p.nom)}</b><small>${esc(p.sous)}</small></span>${p.detail?`<span class="de">${esc(p.detail)}</span>`:''}${p.mot?`<em>${esc(p.mot)}</em>`:''}</button>`).join('')}</div>`;
  /* Carte d'une arme : {hash, nom, sous (HTML), niveau, coin, perks:[{h, n, ok}], info (HTML), attr, href, exo, tag} */
  const carteArme=c=>{const n=rangNiveau(c.niveau),t=c.href?'a':'button';return `<${t} ${c.href?`href="${esc(c.href)}"`:'type="button"'} class="d-arme n${n}${c.exo?' exo':''}" ${c.attr||''}><img src="${esc(vignette(c.hash))}" alt="" loading="lazy" onerror="this.remove()"><span class="tag">${esc(c.tag||NIVEAUX[n]||'Pas de note')}</span>${c.coin?`<span class="coin">${c.coin}</span>`:''}<span class="z"><span class="tt">${icone(c.hash,0,c.src)}<span><b class="t">${esc(c.nom)}</b>${c.sous?`<small>${c.sous}</small>`:''}</span></span>${c.perks?.length?`<span class="pp" lang="fr">${c.perks.map(p=>`<span class="o${p.ok??'x'}">${icone(p.h)}<span>${esc(p.n)}</span></span>`).join('')}</span>`:''}${c.info?`<small class="in">${c.info}</small>`:''}</span></${t}>`};
+ /* Adresse de la page d'un objet : D2.versObjet(hash, 'arme' ou 'armure'). Une armure légendaire n'a pas de page : null.
+    D2.lienObjet(html, hash, genre, {classe, titre}) entoure un nom ou une icône d'un lien vers cette page ; sans page, le html seul */
+ const versObjet=(h,genre='arme')=>{const p=h&&lien(genre==='armure'?'builds':'rolls');return p?p+(genre==='armure'?'#exo=':'#w=')+encodeURIComponent(h):null};
+ const lienObjet=(html,h,genre,{classe='',titre=''}={})=>{const u=versObjet(h,genre);return u?`<a class="d-vers ${esc(classe)}" href="${esc(u)}"${titre?` title="${esc(titre)}"`:''}>${html}</a>`:html};
  /* Un objet sur une ligne : icône du jeu, nom, note en mot. {hash, src, nom, sous (HTML), niveau, exo, bleu, tag, coin (HTML), attr, href, classe} ; niveau null : pas d'étiquette */
  const ligneObjet=c=>{const n=c.niveau==null?null:rangNiveau(c.niveau),t=c.href?'a':'button';return `<${t} ${c.href?`href="${esc(c.href)}"`:'type="button"'} class="d-lig${n==null?'':' n'+n}${c.exo?' exo':''}${c.classe?' '+c.classe:''}" ${c.attr||''}>${icone(c.hash,0,c.src)}<span class="z"><b>${esc(c.nom)}</b>${c.sous?`<small>${c.sous}</small>`:''}</span>${c.coin?`<span class="coin">${c.coin}</span>`:''}${n==null&&!c.tag?'':`<span class="tag">${esc(c.tag||NIVEAUX[n]||'Pas de note')}</span>`}</${t}>`};
  /* Panneau de détail : D2.panneau(html, titre) rend le <dialog> ; Échap, le fond ou le bouton le ferment */
@@ -128,7 +132,7 @@ const D2=(()=>{
   z.onclick=e=>{if(e.target.closest('[data-suite]')){max+=40;dessine();return}const a=e.target.closest('a[data-cle]');if(a)try{localStorage.setItem(RECENTS,JSON.stringify([a.dataset.cle,...recents().filter(k=>k!==a.dataset.cle)].slice(0,6)))}catch{}};
   c.parentNode.onkeydown=e=>{const l=[c,...z.querySelectorAll('a')],i=l.indexOf(document.activeElement);if(e.key==='Enter'&&i===0&&l[1]){e.preventDefault();l[1].click()}const p={ArrowDown:1,ArrowUp:-1}[e.key];if(p&&i>=0){e.preventDefault();l[Math.max(0,Math.min(l.length-1,i+p))].focus()}};
   dessine();c.focus();c.setSelectionRange(q.length,q.length);
-  if(!liste)fetch(base+'recherche.json?v=b38c459c',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{liste=j;dessine()}).catch(()=>{z.innerHTML='<p class="vide">La recherche n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.</p>'})}
+  if(!liste)fetch(base+'recherche.json?v=5d1c20d2',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{liste=j;dessine()}).catch(()=>{z.innerHTML='<p class="vide">La recherche n’a pas pu se charger. Vérifie ta connexion, puis rouvre-la.</p>'})}
  const peutChercher=!surClaude;
  if(peutChercher)document.addEventListener('keydown',e=>{if(e.isComposing||document.querySelector('dialog[open]'))return;const t=e.target,saisie=t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);if(e.key==='/'&&!saisie&&!e.ctrlKey&&!e.metaKey&&!e.altKey||e.key?.toLowerCase()==='k'&&(e.ctrlKey||e.metaKey)){e.preventDefault();cherche()}});
 
@@ -148,5 +152,5 @@ const D2=(()=>{
  /* Appli installable (dossier appli/) : seulement sur le site */
  if(!surClaude&&location.protocol.startsWith('http')){const t=(n,a)=>document.head.append(Object.assign(document.createElement(n),a));
   t('link',{rel:'manifest',href:base+'../manifest.webmanifest'});t('link',{rel:'apple-touch-icon',href:base+'../appli/icones/icone-180.png'});t('meta',{name:'theme-color',content:'#0b1217'});t('script',{src:base+'../appli/appli.js?v=9f812d49'})}
- return{NOM,logo,cherche:peutChercher?cherche:null,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,niveau,rangNiveau,NIVEAUX,vignette,grande,verdictN,roll,carteArme,ligneObjet,panneau,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
+ return{NOM,logo,cherche:peutChercher?cherche:null,lien,esc,icone,element,classe,doctrine,slot,objet,stats,classes,nav,ferme,pret:Promise.all([pret,pretMots]),note,score,verdict,niveau,rangNiveau,NIVEAUX,vignette,grande,verdictN,roll,carteArme,ligneObjet,versObjet,lienObjet,panneau,mot,mots,CLASSES,ELEMENTS,STATS,connait:h=>!!table?.has(String(h))};
 })();

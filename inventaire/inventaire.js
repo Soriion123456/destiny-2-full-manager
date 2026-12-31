@@ -9,7 +9,7 @@ const fold = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '
 const COFFRE = '<i class="nv nv-inventaire"></i>', LOCK = '<span class="v"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg></span>';
 const CLE = 'd2fm.inventaire', garde = (() => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; } })();
 const reglages = {tri: 'note', plies: [], ...garde}, sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(reglages)); } catch {} };
-let compte = null, R = null, notes = null, empreinte = '', textes = new Map(), vue = 0, choisi = null, tire = null, enCours = new Map(), attente = false, coche = null, lot = null, montres = [];
+let compte = null, R = null, notes = null, empreinte = '', textes = new Map(), vue = 0, choisi = null, tire = null, enCours = new Map(), attente = false, coche = null, lot = null, montres = [], sur = true;
 
 const perso = id => compte.characters.find(p => p.id === id);
 /* Deux personnages de la même classe : on ajoute la puissance pour les distinguer */
@@ -17,6 +17,9 @@ const nomPerso = p => D2.CLASSES[p.classType] + (compte.characters.filter(x => x
 const lieu = i => i.location === 'vault' ? 'au coffre' : i.location === 'postmaster' ? `au Commis des postes de ton ${nomPerso(perso(i.characterId))}` : i.location === 'equipped' ? `équipé sur ton ${nomPerso(perso(i.characterId))}` : `sur ton ${nomPerso(perso(i.characterId))}`;
 const maj = s => s[0].toUpperCase() + s.slice(1), objet = id => compte?.items.find(i => i.instanceId === id);
 const niveau = i => estArme(i) && notes ? notes.niveau(i) : 0;
+/* Que faire de cet exemplaire : {garder, court, pourquoi, contre}, décidé par rolls/fiche-roll.js, ou null */
+const decision = i => { const d = estArme(i) && notes?.decision?.(i) || null; return d && (sur || d.garder !== false) ? d : null; }, aJeter = i => decision(i)?.garder === false;
+const NOTES = D2.NIVEAUX.map((_, n) => n).filter(n => n && D2.NIVEAUX[n]).reverse();
 const peut = () => C.peutEcrire();
 const portable = (i, p) => estArme(i) || i.classType === 3 || i.classType === p.classType;
 const src = i => i.icon?.replace('https://www.bungie.net', '');
@@ -31,7 +34,7 @@ const FILTRES = ['note', 'type', 'element', 'quoi'], val = k => $(k).value;
 const total = i => Object.values(i.statsBase || i.stats || {}).reduce((a, b) => a + b, 0), cleNom = i => fold(i.name.en || i.name.fr);
 const QUOI = {
   double: i => estArme(i) && doubles().get(cleNom(i)) > 1, exo: i => i.exotic, t5: i => i.gearTier >= 5, craft: i => i.crafted,
-  lock: i => i.locked, libre: i => !i.locked, loadout: i => !!loadoutsDe(i).length};
+  jeter: aJeter, lock: i => i.locked, libre: i => !i.locked, loadout: i => !!loadoutsDe(i).length};
 let compteNoms = null, parLoadout = null;
 const doubles = () => { if (!compteNoms) { compteNoms = new Map(); for (const i of compte.items) if (estArme(i)) compteNoms.set(cleNom(i), (compteNoms.get(cleNom(i)) || 0) + 1); } return compteNoms; };
 /* Loadouts du jeu qui contiennent cet objet précis */
@@ -54,10 +57,11 @@ const TRIS = {
   type: (a, b) => (estArme(a) ? String(a.type).localeCompare(String(b.type), 'fr') : a.classType - b.classType) || niveau(b) - niveau(a) || force(a, b)};
 
 /* ---- Dessin ---- */
-/* Une case : l'image, l'élément ou la classe dans un coin, puis la puissance sur un aplat à la couleur de la note (classes n1 à n4 de common/base.css) */
+/* Une case : l'image, l'élément ou la classe dans un coin, puis le mot de la note sur sa couleur (classes communes n1, n2…). Puissance dans l'autre coin, ou à la place du mot sans note. */
+const JETER = '<span class="j"><svg viewBox="0 0 16 16"><path d="M6 1h4v1h4v2H2V2h4ZM3 5h10l-1 10H4Zm3 2v6h1V7Zm3 0v6h1V7Z"/></svg></span>';
 function tuile(i, f) {
-  const n = niveau(i), st = reglages.tri === 'stats' && !estArme(i), p = st ? total(i) || '' : i.power ?? '', pris = coche?.has(i.instanceId);
-  return `<button type="button" class="o case${i.exotic ? ' exo' : ''}${n ? ' n' + n : ''}${f && !f(i) ? ' non' : ''}${enCours.has(i.instanceId) ? ' cours' : ''}${pris ? ' pris' : ''}" data-id="${i.instanceId}" ${coche ? `aria-pressed="${pris}"` : ''} draggable="${peut() && !coche}" title="${esc(nom(i))}${n ? ` : ${D2.NIVEAUX[n]}` : ''}" aria-label="${esc(nom(i))}${n ? `, ${D2.NIVEAUX[n]}` : ''}${p ? `, ${st ? 'total des stats' : 'puissance'} ${p}` : ''}${i.locked ? ', lock' : ''}">${D2.icone(i.hash, 0, src(i))}${i.locked ? LOCK : ''}<span class="e">${estArme(i) ? D2.element(i.element) : i.classType < 3 ? D2.classe(i.classType) : ''}</span><span class="s">${p}</span></button>`;
+  const n = niveau(i), st = reglages.tri === 'stats' && !estArme(i), p = st ? total(i) || '' : i.power ?? '', pris = coche?.has(i.instanceId), j = aJeter(i), dit = n ? D2.NIVEAUX[n] + (j ? ', à jeter' : '') : '';
+  return `<button type="button" class="o case${i.exotic ? ' exo' : ''}${n ? ' n' + n : ''}${f && !f(i) ? ' non' : ''}${enCours.has(i.instanceId) ? ' cours' : ''}${pris ? ' pris' : ''}" data-id="${i.instanceId}" ${coche ? `aria-pressed="${pris}"` : ''} draggable="${peut() && !coche}" title="${esc(nom(i))}${n ? ` : ${dit}` : ''}${n && p ? `, puissance ${p}` : ''}" aria-label="${esc(nom(i))}${n ? `, ${dit}` : ''}${p ? `, ${st ? 'total des stats' : 'puissance'} ${p}` : ''}${i.locked ? ', lock' : ''}">${D2.icone(i.hash, 0, src(i))}${i.locked ? LOCK : ''}<span class="e">${estArme(i) ? D2.element(i.element) : i.classType < 3 ? D2.classe(i.classType) : ''}</span>${j ? JETER : ''}${n && p ? `<span class="p">${p}</span>` : ''}<span class="s${n ? ' mot' : ''}">${n ? D2.NIVEAUX[n] : p}</span></button>`;
 }
 /* Une ligne avec le nom, pour les courtes listes du panneau. ou : dit aussi où est l'objet */
 const nb = t => `<span class="nb">${t}</span>`;
@@ -67,7 +71,7 @@ function ligne(i, {ou} = {}) {
   const hautes = Object.values(D2.STATS).map(([n, h]) => [n, S[h.slice(1)] ?? 0]).sort((a, b) => b[1] - a[1]).slice(0, 2).filter(x => x[1]);
   const infos = arme ? [ou ? '' : nb(esc(i.type)), pw] : [total(i) ? nb(`Total ${total(i)}`) : '', reglages.tri === 'power' || !total(i) ? pw : '', ...hautes.map(([n, v]) => nb(`${n} ${v}`))];
   return D2.ligneObjet({hash: i.hash, src: src(i), nom: nom(i), exo: i.exotic, niveau: arme && notes ? niveau(i) : null,
-    sous: (arme ? D2.element(i.element) + ' ' : '') + infos.filter(Boolean).join(' · ') + (arme && duo(i) ? `<br>${duo(i)}` : '') + (ou ? `<br>${maj(lieu(i))}` : ''), coin: i.locked ? `<span title="Lock">${LOCK}</span>` : '',
+    sous: (arme ? D2.element(i.element) + ' ' : '') + infos.filter(Boolean).join(' · ') + (arme && duo(i) ? `<br>${duo(i)}` : '') + (ou ? `<br>${decision(i) ? `<span class="dit">${esc(decision(i).court)}</span> · ` : ''}${maj(lieu(i))}` : ''), coin: i.locked ? `<span title="Lock">${LOCK}</span>` : '',
     classe: 'o' + (enCours.has(i.instanceId) ? ' cours' : '') + (pris ? ' pris' : ''),
     attr: `data-id="${i.instanceId}" draggable="${peut() && !coche}"${coche ? ` aria-pressed="${pris}"` : ''}`});
 }
@@ -116,15 +120,15 @@ function dessine() {
   $('vues').hidden = false; $('vues').innerHTML = [...P.map(p => [D2.classe(p.classType), nomPerso(p), i => i.characterId === p.id]), [COFFRE, 'Coffre', i => i.location === 'vault']].map(([ic, t, ici], k) => `<button type="button" data-vue="${k}" aria-pressed="${k === vue}">${f ? `<span>${ic}${compte.items.filter(i => ici(i) && i.slot !== 'subclass' && f(i)).length}</span>` : ic}${esc(t)}</button>`).join('');
   if (actif) document.querySelector(`.o[data-id="${actif}"]`)?.focus({preventScroll: true});
 }
-/* Les quatre notes : la légende des couleurs, et un filtre d'un clic */
+/* Les notes : la légende des couleurs, et un filtre d'un clic */
 function choixNotes() {
-  const c = [0, 0, 0, 0, 0]; for (const i of compte.items) if (estArme(i)) c[niveau(i)]++;
-  $('legende').innerHTML = [4, 3, 2, 1].map(n => `<button type="button" class="n${n}" data-note="${n}" aria-pressed="${val('note') === String(n)}">${D2.NIVEAUX[n]}<small>${notes ? c[n] : ''}</small></button>`).join('');
+  const jet = compte.items.filter(aJeter).length, c = D2.NIVEAUX.map(() => 0); for (const i of compte.items) if (estArme(i)) c[niveau(i)]++;
+  $('legende').innerHTML = NOTES.map(n => `<button type="button" class="n${n}" data-note="${n}" aria-pressed="${val('note') === String(n)}">${D2.NIVEAUX[n]}<small>${notes ? c[n] : ''}</small></button>`).join('') + (jet ? `<button type="button" class="jeter" data-jeter aria-pressed="${val('quoi') === 'jeter'}">${JETER}À jeter<small>${jet}</small></button>` : '');
 }
 function bandeau() {
   const s = C.statut(), z = $('avis');
   if (!compte) { $('outils').hidden = $('legende').hidden = true; $('grille').innerHTML = '';
-    z.innerHTML = s.enLigne ? `<div class="avis"><p>Relie ton compte Bungie pour voir tes personnages et ton coffre, et déplacer tes armes d’ici.</p><button type="button" class="d-btn go" data-connexion>Se connecter avec Bungie</button></div><ul class="apercu"><li><b>Tout voir d’un coup</b>Tes personnages et ton coffre côte à côte, avec des filtres.</li><li><b>Déplacer et équiper</b>D’un clic, un objet ou plusieurs à la fois.</li><li><b>Savoir ce que vaut ton roll</b>Une note claire sur chaque arme, d’Excellent à Faible.</li></ul>` : `<div class="avis"><p>Ton inventaire s’affiche sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/inventaire/">Ouvrir le site</a></div>`; return; }
+    z.innerHTML = s.enLigne ? `<div class="avis"><p>Relie ton compte Bungie pour voir tes personnages et ton coffre, et déplacer tes armes d’ici.</p><button type="button" class="d-btn go" data-connexion>Se connecter avec Bungie</button></div><ul class="apercu"><li><b>Tout voir d’un coup</b>Tes personnages et ton coffre côte à côte, avec des filtres.</li><li><b>Déplacer et équiper</b>D’un clic, un objet ou plusieurs à la fois.</li><li><b>Savoir ce que vaut ton roll</b>Une note claire sur chaque arme, avec ce qu’il faut garder ou jeter.</li></ul>` : `<div class="avis"><p>Ton inventaire s’affiche sur le site en ligne, avec ton compte Bungie relié.</p><a class="d-btn go" href="https://soriion123456.github.io/destiny-2-full-manager/inventaire/">Ouvrir le site</a></div>`; return; }
   $('outils').hidden = $('legende').hidden = false; $('cocher').hidden = !peut(); types();
   const quand = new Date(compte.majA).toLocaleString('fr-FR', {day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit'});
   z.innerHTML = !s.connecte ? `<div class="avis att"><p>Ta connexion Bungie a expiré. Tu vois ton inventaire du ${quand}. Reconnecte-toi pour déplacer tes objets.</p><button type="button" class="d-btn go" data-connexion>Se reconnecter</button></div>`
@@ -152,6 +156,8 @@ function armure(i) {
   return `${i.set ? `<p>Ensemble : ${esc(i.set)}</p>` : ''}${l ? `<h3>Ses stats${i.statsBase ? ', sans les mods' : ''}</h3><ul class="stats${autre ? ' avec' : ''}">${l}<li><span></span><span>Total</span><i></i><b>${total(i)}</b>${ecart(autre ? total(i) - total(autre) : 0)}</li></ul>${autre ? `<p class="info">Écart avec ${esc(nom(autre))}, équipé sur ton ${nomPerso(p)}.</p>` : ''}` : ''}${mods.length ? `<h3>Ses mods</h3><div class="icones">${mods.map(p => D2.slot({hash: p.hash, nom: p.name.fr, en: p.name.en, type: 'Mod d’armure', texte: '', src: src(p)}, 40)).join('')}</div>` : ''}`;
 }
 /* Les autres exemplaires de la même arme, du meilleur au moins bon */
+const verdict = i => { const d = decision(i); if (!d) return ''; const o = d.contre && objet(d.contre);
+  return `<div class="verdict${d.garder === false ? ' non' : ''}"><b>${d.garder === false ? JETER : ''}${esc(d.court)}</b><p>${esc(d.pourquoi)}</p>${o ? `<a class="d-btn" href="../rolls/index.html#vsr=${i.instanceId},${o.instanceId}">Comparer les deux</a>` : ''}</div>`; };
 function copies(i) {
   const l = compte.items.filter(x => x !== i && estArme(x) && cleNom(x) === cleNom(i)).sort(TRIS.note);
   return l.length ? `<h3>${l.length > 1 ? `Tes ${l.length} autres exemplaires` : 'Ton autre exemplaire'}</h3><div class="choix">${l.map(x => ligne(x, {ou: true})).join('')}</div>` : '';
@@ -159,8 +165,12 @@ function copies(i) {
 function fiche(id) {
   const i = objet(id); if (!i) return; choisi = id;
   const infos = [estArme(i) ? `${D2.element(i.element)} ${esc(i.type)}` : esc(i.type), [i.power ? `Puissance ${i.power}` : '', i.gearTier ? `palier ${i.gearTier}` : '', i.crafted ? 'craftée' : ''].filter(Boolean).join(', ')].filter(Boolean).join('<br>');
-  D2.panneau(`<div class="ou"><span class="d-slot ${i.exotic ? 'exo' : i.tier === 5 ? 'leg' : ''}">${D2.icone(i.hash, 64, src(i))}</span><p>${infos}<br>${maj(lieu(i))}</p>${peut() && i.location !== 'postmaster' ? `<button type="button" class="d-btn" data-lock>${i.locked ? 'Unlock' : 'Lock'}</button>` : ''}</div>${estArme(i) ? (notes ? notes.html(i) : '<p>Les notes n’ont pas pu être chargées. Recharge la page pour réessayer.</p>') + perks(i) + copies(i) : armure(i)}${loadoutsDe(i).length ? `<p class="info">Dans ${loadoutsDe(i).length > 1 ? 'tes loadouts' : 'ton loadout'} ${esc(loadoutsDe(i).join(', '))}.</p>` : ''}${actions(i)}`, nom(i));
+  D2.panneau(`<div class="ou"><span class="d-slot ${i.exotic ? 'exo' : i.tier === 5 ? 'leg' : ''}">${D2.icone(i.hash, 64, src(i))}</span><p>${infos}<br>${maj(lieu(i))}</p>${peut() && i.location !== 'postmaster' ? `<button type="button" class="d-btn" data-lock>${i.locked ? 'Unlock' : 'Lock'}</button>` : ''}</div>${estArme(i) ? (notes ? notes.html(i) + verdict(i) : '<p>Les notes n’ont pas pu être chargées. Recharge la page pour réessayer.</p>') + perks(i) + copies(i) : armure(i)}${loadoutsDe(i).length ? `<p class="info">Dans ${loadoutsDe(i).length > 1 ? 'tes loadouts' : 'ton loadout'} ${esc(loadoutsDe(i).join(', '))}.</p>` : ''}${actions(i)}`, nom(i));
   const v = document.querySelector('.d-pan .d-vue'), o = document.querySelector('.d-pan .ou'); if (v && o) { o.querySelector('.d-slot')?.remove(); v.after(o); }
+  /* Le nom ouvre la page de l'objet. Une armure légendaire n'en a pas */
+  const u = (estArme(i) || i.exotic) && D2.versObjet?.(i.hash, estArme(i) ? 'arme' : 'armure'), t = document.querySelector('.d-pan h2'); if (u && t) t.innerHTML = D2.lienObjet(esc(nom(i)), i.hash, estArme(i) ? 'arme' : 'armure', {titre: 'Voir la fiche complète'});
+  const g = document.querySelector('.d-pan .verdict'); if (g && v) { // garder ou jeter : juste sous l'image, et une seule fois
+    o.after(g); v.querySelector('.d-verdict span')?.remove(); const q = decision(i).pourquoi; [...document.querySelectorAll('.d-pan>p')].find(x => x.textContent.trim() === q)?.remove(); }
 }
 const panneauOuvert = () => document.querySelector('.d-pan[open]'), fermer = () => { choisi = null; panneauOuvert()?.close(); };
 
@@ -287,11 +297,14 @@ function types() {
 }
 
 /* ---- Compte ---- */
+/* Les loadouts faits sur le site, ou null s'ils sont illisibles */
+const mesLoadouts = () => { try { return Object.values(JSON.parse(localStorage.getItem('d2fm.loadouts') || '{}').items || {}); } catch { return null; } };
 function recevoir(c) {
   compte = c; textes.clear(); compteNoms = parLoadout = null; vue = Math.min(vue, c.characters.length);
-  /* La note ne dépend que des perks : inutile de la recalculer quand un objet change seulement de place */
-  const s = c.items.filter(estArme).map(i => i.instanceId + ':' + i.plugs.length + ':' + i.options.length).sort().join();
-  if (R && s !== empreinte) { notes = R.noter(c); empreinte = s; }
+  /* Note : dépend des perks. Garder ou jeter : dépend aussi du lock, de ce qui est équipé et des loadouts. Une arme simplement déplacée ne change rien */
+  const L = mesLoadouts(), s = c.items.filter(estArme).map(i => [i.instanceId, i.plugs.length, i.options.length, +!!i.locked, +(i.location === 'equipped')].join(':')).sort().join() + JSON.stringify([...(c.loadouts || []), ...(L || [])].map(l => [l.name, l.weapons]));
+  if (R && s !== empreinte) { notes = R.noter(c, {utilisee: window.armesDesLoadouts?.([...(c.loadouts || []), ...(L || [])])}); empreinte = s; }
+  sur = !!L && c.coffreLu; // sans tous les loadouts ou sans le coffre, ne rien proposer de jeter
 }
 const relire = async () => { const c = await C.lire(); if (c) recevoir(c); };
 addEventListener('d2compte:maj', e => { recevoir(e.detail.compte); bandeau(); dessine(); if (choisi && panneauOuvert() && !document.querySelector('#d-bulle:not([hidden])')) { const h = panneauOuvert().scrollTop; objet(choisi) ? fiche(choisi) : fermer(); if (panneauOuvert()) panneauOuvert().scrollTop = h; } });
@@ -302,6 +315,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.id && !b.closest('#choix')) { if (b.closest('.grille') && peut() && (coche || e.shiftKey || e.ctrlKey || e.metaKey)) { if (!coche) selection(true); if (!lot) basculer(d.id); } else fiche(d.id); }
   else if (b.id === 'cocher') selection(!coche);
+  else if ('jeter' in d) { $('quoi').value = val('quoi') === 'jeter' ? '' : 'jeter'; dessine(); document.querySelector('[data-jeter]')?.focus(); }
   else if (d.note) { $('note').value = val('note') === d.note ? '' : d.note; dessine(); document.querySelector(`[data-note="${d.note}"]`)?.focus(); }
   else if ('fini' in d) selection(false);
   else if (d.coche) cocherTout(d.coche);

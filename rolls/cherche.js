@@ -8,7 +8,7 @@ const D2Cherche = (() => {
   /** Ajoute, ou retire si l'entrée y est déjà. Rend true si elle y est après. */
   function basculer(e) { const l = lire(), y = l.some(x => meme(x, e)); ecrire(y ? l.filter(x => !meme(x, e)) : [{h: e.h, r: e.r || null, d: Date.now()}, ...l]); return !y; }
   /** x : exemplaire noté (evaluerCompte). Est-ce ce que l'entrée demande ? */
-  const trouve = (e, x) => x.weapon.hashes.includes(e.h) && (e.r ? e.r.every(h => x.owned.includes(h)) : x.res.niveau >= 3);
+  const trouve = (e, x) => x.weapon.hashes.includes(e.h) && (e.r ? e.r.every(h => x.owned.includes(h)) : (x.res.brut || x.res.niveau) >= 4);
   /** Fichier de liste de souhaits pour DIM. arme(h) rend l'arme de rolls.json ou null */
   function pourDim(l, arme) {
     return ['title:Catalyst', 'description:Rolls à chercher, choisis dans Catalyst', ...l.flatMap(e => { const w = arme(e.h); return w ? ['', '// ' + w.name.en, ...w.hashes.flatMap(h => (e.r ? [e.r] : [...(w.combos || []).filter(c => c.top || c.n).map(c => [c.a, c.b]), ...(w.cites || []).map(c => c.slice(0, 2))]).map(r => `dimwishlist:item=${h}&perks=${r.join(',')}`))] : []; })].join('\n') + '\n';

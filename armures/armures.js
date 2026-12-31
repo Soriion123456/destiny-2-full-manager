@@ -100,20 +100,23 @@ function lieu(i) { const p = compte.characters.find(x => x.id === i.characterId)
 const esprits = i => i.plugs.filter(p => /^Spirit of /.test(p.name.en)).map(p => p.name.fr);
 /* Vignette d'un exotique : le même objet peut avoir plusieurs hash, l'image est rangée sous celui de builds.json */
 let IMG = null;
-const vignette = h => { if (!IMG && B) IMG = new Map(Object.values(B.objets).filter(o => o?.name).map(o => [o.name.en, o.hash])); return D2.vignette(IMG?.get(obj(h)?.en) || h); };
+const hashSite = h => { if (!IMG && B) IMG = new Map(Object.values(B.objets).filter(o => o?.name).map(o => [o.name.en, o.hash])); return IMG?.get(obj(h)?.en) || h; };
+const vignette = h => D2.vignette(hashSite(h));
+/* Lien vers la fiche d'une armure exotique, sur la page Builds. Une armure légendaire n'a pas de fiche */
+const versExo = (html, h, classe) => D2.lienObjet(html, hashSite(h), 'armure', {classe, titre: 'Ouvrir la fiche de cet exotique'});
 const image = h => `<img src="${esc(vignette(h))}" alt="" loading="lazy" onerror="this.remove()">`;
 function exoHtml() {
   if (!E.exo) return `<i class="cl cl${classe}"></i><span class="z"><small>Exotique</small><b>${E.exo === 0 ? 'Sans exotique' : 'Peu importe'}</b>${E.exo === 0 ? '' : '<small>Catalyst choisit parmi les tiens</small>'}</span>`;
   const o = obj(E.exo), i = E.copie && compte.items.find(x => x.instanceId === E.copie), e = i ? esprits(i) : [];
-  return `${image(E.exo)}<span class="z ic">${D2.icone(E.exo, 64, i ? src(i) : undefined)}<span><small>${e.length ? esc(e.join(' et ')) : NOMS[o?.slot] || 'Exotique'}</small><b class="exo">${esc(o?.fr || compte.items.find(x => x.hash === E.exo)?.name.fr)}</b></span></span>`;
+  return image(E.exo) + versExo(`${D2.icone(E.exo, 64, i ? src(i) : undefined)}<span><small>${e.length ? esc(e.join(' et ')) : NOMS[o?.slot] || 'Exotique'}</small><b class="exo">${esc(o?.fr || compte.items.find(x => x.hash === E.exo)?.name.fr)}</b></span>`, E.exo, 'z ic');
 }
 function dessineChoix() {
   const b = build(), nb = buildsDe().length;
   $('corps').innerHTML = `<div class="deux"><div class="choix"><div id="classes"></div>
-<button type="button" class="exo-b${E.exo ? ' im' : ''}" id="b-exo">${exoHtml()}<em>Changer</em></button>
+<div class="exo-b${E.exo ? ' im' : ''}">${exoHtml()}<button type="button" id="b-exo" aria-label="Changer d’exotique">Changer</button></div>
 <section class="bloc"><h2 class="d-bar">Stats à atteindre${E.cibles.some(x => x) ? '<button type="button" class="lien gris" id="b-zero">Effacer</button>' : ''}</h2>${K.map((k, i) => `<div class="st">${icoSt(i, 28)}<span class="d-mot" role="button" tabindex="0" data-bulle data-nom="${nomSt(i)}" data-type="Stat d’armure" data-texte="${esc(`De 1 à 100 : ${EFFETS[k][0]}\n\nDe 101 à 200 : ${EFFETS[k][1]}`)}">${nomSt(i)}</span><input type="range" min="0" max="200" step="5" value="${E.cibles[i]}" data-st="${i}" aria-label="Objectif de ${nomSt(i)}"><button type="button" class="max" data-max="${i}"></button><output></output></div>`).join('')}
-<p class="info" id="aide-max" hidden>En jaune : le maximum si tu gardes tes autres objectifs.</p>
-${b ? `<p class="info">${E.manqueExo ? `<span class="jaune">Ce build demande ${esc(obj(armureDe(b)?.hash)?.fr)}, que tu n’as pas sur ce personnage ni au coffre.</span> ` : ''}Ordre du build « ${esc(b.titre)} ». Les nombres sont un point de départ de Catalyst.</p>` : ''}
+<p class="info" id="aide-max" hidden>En orange : le maximum si tu gardes tes autres objectifs.</p>
+${b ? `<p class="info">${E.manqueExo ? `<span class="alerte">Ce build demande ${versExo(esc(obj(armureDe(b)?.hash)?.fr), armureDe(b)?.hash, 'exo')}, que tu n’as pas sur ce personnage ni au coffre.</span> ` : ''}Ordre du build « ${esc(b.titre)} ». Les nombres sont un point de départ de Catalyst.</p>` : ''}
 ${nb || b ? `<div class="pied">${nb ? `<button type="button" class="lien" id="b-build">${b ? 'Changer de build' : `Partir d’un build (${nb})`}</button>` : ''}${b ? '<button type="button" class="lien gris" id="b-sans">Ne plus le suivre</button>' : ''}</div>` : ''}</section>
 <section class="bloc"><button type="button" class="gros" id="b-set"><span>${E.sets.length ? E.sets.map(s => `<b>${esc(s.set)}</b><small>${s.n} pièces</small>`).join('') : '<b>Set d’armure</b><small>Peu importe</small>'}</span><em>Changer</em></button></section>
 <details class="d-plus reg" id="reg"${memo.reg ? ' open' : ''}><summary>Réglages</summary><div><h3>Mods de stat</h3><div class="d-onglets" id="taille">${[[10, '+10'], [5, '+5'], [0, 'Aucun']].map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${E.taille === v}">${t}</button>`).join('')}</div><p class="info">+10 coûte 3 d’énergie, +5 en coûte 1.${b ? ' L’énergie des mods du build est mise de côté.' : ''}</p>
@@ -124,13 +127,13 @@ ${nb || b ? `<div class="pied">${nb ? `<button type="button" class="lien" id="b-
 }
 function dessineMax() {
   /* Objectifs trop hauts : le maximum d'une stat n'a de sens qu'en gardant les autres, on le dit sous les curseurs */
-  const juste = !R?.resultats?.[0] || !Calcul.manque(R.resultats[0].s, E.cibles); let jaune = false;
+  const juste = !R?.resultats?.[0] || !Calcul.manque(R.resultats[0].s, E.cibles); let alerte = false;
   for (const n of document.querySelectorAll('.st')) {
     const r = n.querySelector('input'), i = +r.dataset.st, v = E.cibles[i], m = maxima[i], o = n.querySelector('output'), x = n.querySelector('.max'), vu = m?.max != null && (juste || m.tient), court = vu && !juste;
     r.value = v; r.style.setProperty('--v', v / 2 + '%'); r.style.setProperty('--m', (vu ? m.max : 200) / 2 + '%'); r.setAttribute('aria-valuetext', v ? String(v) : 'pas d’objectif'); o.textContent = v; o.className = v ? '' : 'non';
-    x.textContent = vu ? `max ${m.max}` : ''; x.className = 'max' + (court ? ' court' : ''); x.title = 'Le plus haut possible en gardant tes autres objectifs. Clique pour le viser.'; if (court) jaune = true;
+    x.textContent = vu ? `max ${m.max}` : ''; x.className = 'max' + (court ? ' court' : ''); x.title = 'Le plus haut possible en gardant tes autres objectifs. Clique pour le viser.'; if (court) alerte = true;
   }
-  if ($('aide-max')) $('aide-max').hidden = !jaune;
+  if ($('aide-max')) $('aide-max').hidden = !alerte;
 }
 
 /* ---- Dessin : résultat ---- */
@@ -144,16 +147,17 @@ function modsHtml(m) {
 }
 const setsDe = r => { const q = {}; for (const p of r.pieces) if (p.set) q[p.set] = (q[p.set] || 0) + 1; return Object.entries(q).filter(([, n]) => n >= 2).flatMap(([s, n]) => { const e = J.ensembles.find(x => x.name === s); return (e?.perks || []).filter(p => p.n <= n).map(p => ({s, ...p})); }); };
 const borneSt = x => Math.max(0, Math.min(200, x)), somme = l => l.reduce((a, b) => a + b, 0);
-/* Les six stats en grand. cible = objectifs (vert : tenu, jaune : raté), act = stats portées pour l'écart */
+/* Les six stats en grand. cible = objectifs (bleu : tenu, orange : raté), act = stats portées pour l'écart */
 const statsHtml = (st, cible, act) => `<div class="six">${K.map((k, i) => {
   const c = cible?.[i] || 0, d = act ? st[i] - act[i] : null;
   return `<div class="${c ? st[i] < c ? 'bas' : 'vise' : ''}"><small>${icoSt(i, 22)}${nomSt(i)}</small><p><b>${st[i]}</b>${d === null ? '' : `<em class="${d > 0 ? 'plus' : d < 0 ? 'moins' : ''}">${d > 0 ? '+' + d : d || '='}</em>`}</p><i class="bar" style="--v:${st[i] / 2}%">${c ? `<u style="left:${c / 2}%"></u>` : ''}</i></div>`; }).join('')}</div>`;
 /* Un bloc : cinq pièces, total, boutons, six stats. n = -1 pour l'armure portée */
 function ligne(n, items, st, act, detail) {
   const ouv = ouvert === n, porte = n < 0, x = items.find(i => i?.exotic), im = x && (n < 1 || E.exo === null);
-  return `<li class="lg${porte ? ' porte' : ''}${im ? ' im' : ''}">${im ? image(x.hash) : ''}<div class="hd"><span class="no${im ? ' ic' : ''}">${im ? D2.icone(x.hash, 60, src(x)) : ''}<span><small>${porte ? 'Équipé' : n ? `Choix ${n + 1}` : 'Meilleur choix'}</small><b class="${x ? 'exo' : ''}">${x ? esc(x.name.fr) : 'Sans exotique'}</b></span></span><span class="pi">${items.map(i => i ? `<span class="${i.exotic ? 'x' : ''}" title="${esc(i.name.fr)}">${D2.icone(i.hash, 56, src(i))}</span>` : '<span class="rien"></span>').join('')}</span><span class="tot"><small>Total</small><b>${somme(st)}</b></span><span class="ag">${porte ? '' : `<button type="button" class="d-btn${n ? '' : ' go'}" data-eq="${n}">Équiper</button>`}<button type="button" class="d-btn" data-voir="${n}" aria-expanded="${ouv}">${ouv ? 'Fermer' : porte ? 'Voir les pièces' : 'Pièces et mods'}</button></span></div>${statsHtml(st, porte ? null : E.cibles, act)}${ouv ? `<div class="dt">${detail()}</div>` : ''}</li>`;
+  const tete = x => `${im ? D2.icone(x.hash, 60, src(x)) : ''}<span><small>${porte ? 'Équipé' : n ? `Choix ${n + 1}` : 'Meilleur choix'}</small><b class="${x ? 'exo' : ''}">${x ? esc(x.name.fr) : 'Sans exotique'}</b></span>`;
+  return `<li class="lg${porte ? ' porte' : ''}${im ? ' im' : ''}">${im ? image(x.hash) : ''}<div class="hd">${x ? versExo(tete(x), x.hash, 'no' + (im ? ' ic' : '')) : `<span class="no">${tete()}</span>`}<span class="pi">${items.map(i => i ? `<span class="${i.exotic ? 'x' : ''}" title="${esc(i.name.fr)}">${i.exotic ? versExo(D2.icone(i.hash, 56, src(i)), i.hash) : D2.icone(i.hash, 56, src(i))}</span>` : '<span class="rien"></span>').join('')}</span><span class="tot"><small>Total</small><b>${somme(st)}</b></span><span class="ag">${porte ? '' : `<button type="button" class="d-btn${n ? '' : ' go'}" data-eq="${n}">Équiper</button>`}<button type="button" class="d-btn" data-voir="${n}" aria-expanded="${ouv}">${ouv ? 'Fermer' : porte ? 'Voir les pièces' : 'Pièces et mods'}</button></span></div>${statsHtml(st, porte ? null : E.cibles, act)}${ouv ? `<div class="dt">${detail()}</div>` : ''}</li>`;
 }
-const pieceHtml = (i, sous, mods) => `<li><span class="d-slot ${i.exotic ? 'exo' : ''}">${D2.icone(i.hash, 56, src(i))}</span><span><b class="${i.exotic ? 'exo' : ''}">${esc(i.name.fr)}</b><small>${sous}</small></span><span class="mods">${mods}</span></li>`;
+const pieceHtml = (i, sous, mods) => { const f = x => i.exotic ? versExo(x, i.hash) : x; return `<li><span class="d-slot ${i.exotic ? 'exo' : ''}">${f(D2.icone(i.hash, 56, src(i)))}</span><span><b class="${i.exotic ? 'exo' : ''}">${f(esc(i.name.fr))}</b><small>${sous}</small></span><span class="mods">${mods}</span></li>`; };
 const setsHtml = sets => sets.length ? `<ul class="sets">${sets.map(s => `<li><b>${esc(s.name)}</b> <small>${esc(s.s)}, ${s.n} pièces. ${esc(s.d)}</small></li>`).join('')}</ul>` : '';
 const infos = (i, arch, vieux) => [i.gearTier ? 'T' + i.gearTier : '', arch || (vieux ? 'Ancienne armure' : ''), i.location === 'equipped' ? 'Équipé' : lieu(i)].filter(Boolean).map(esc).join(' · ');
 const portees = () => { const p = perso(); return SLOTS.map(s => compte.items.find(i => i.slot === s && i.location === 'equipped' && i.characterId === p.id)); };
@@ -164,7 +168,7 @@ function lignePortee() {
 }
 function detailRes(r) {
   const monter = r.pieces.filter(p => !p.fini && E.maitre).length, art = r.mods.some(x => x.art !== null);
-  return `<ul class="pcs">${r.pieces.map((p, n) => { const i = PIECES.get(p.id).i; return pieceHtml(i, infos(i, p.arch, !p.v3) + (!p.fini && E.maitre ? '<br><span class="jaune">À monter en masterwork</span>' : ''), modsHtml(r.mods[n])); }).join('')}</ul>${setsHtml(setsDe(r))}
+  return `<ul class="pcs">${r.pieces.map((p, n) => { const i = PIECES.get(p.id).i; return pieceHtml(i, infos(i, p.arch, !p.v3) + (!p.fini && E.maitre ? '<br><span class="alerte">À monter en masterwork</span>' : ''), modsHtml(r.mods[n])); }).join('')}</ul>${setsHtml(setsDe(r))}
 <div class="pose"><button type="button" class="d-btn" data-lo="${ouvert}">Garder dans mes loadouts</button><p class="info">${build() ? 'La doctrine, les armes et les autres mods viennent du build.' : 'Ta doctrine, tes armes et tes autres mods ne changent pas.'}${monter ? ` Les stats comptent ${monter} ${pl(monter, 'pièce')} pas encore en masterwork.` : ''}${art ? ' Le mod d’artifice se pose en jeu.' : ''}</p></div>`;
 }
 function dessineRes() { dessineRes_(); rappel(); }
@@ -181,7 +185,7 @@ function dessineRes_() {
   const tete = R.resultats[0];
   if (!tete) { z.innerHTML = cadre('<h2 class="d-bar">Aucune combinaison possible</h2>', `<p class="debut">${R.vides.length ? `Tu n’as aucune pièce utilisable pour : ${esc(R.vides.map(s => NOMS[s].toLowerCase()).join(', '))}.` : E.sets.length ? 'Pas assez de pièces de ce set avec cet exotique. Choisis un autre set, ou « Peu importe ».' : 'Change d’exotique pour essayer.'}</p>` + porte()); return; }
   const compte_ = `${R.possibles.toLocaleString('fr-FR')} ${pl(R.possibles, 'combinaison')} ${pl(R.possibles, 'possible')}`, m = Calcul.manque(tete.s, E.cibles), act = statsPortees(), rates = K.map((k, i) => [i, E.cibles[i] - tete.s[i]]).filter(([, d]) => d > 0), F = R.farmer, fa = F && ARCH[F.archetype];
-  z.innerHTML = cadre(m ? verdict(2, 'Presque', `Il manque ${rates.map(([i, d]) => `${d} en ${nomSt(i)}`).join(', ')}`, compte_) : verdict(4, 'Objectifs atteints', compte_),
+  z.innerHTML = cadre(m ? verdict(2, 'Presque', `Il manque ${rates.map(([i, d]) => `${d} en ${nomSt(i)}`).join(', ')}`, compte_) : verdict(5, 'Objectifs atteints', compte_),
     table(R.resultats.slice(0, plusDe).map((r, n) => ligne(n, r.pieces.map(p => PIECES.get(p.id).i), r.s.map(borneSt), act, () => detailRes(r))).join('')) + (R.resultats.length > plusDe ? '<p class="plus-c"><button type="button" class="d-btn" id="b-plus">Voir plus de combinaisons</button></p>' : '')
     + porte()
     + (F ? `<h2 class="d-bar">La pièce à farmer</h2><div class="ferme">${D2.icone(fa.hash, 72)}<div><h3>${NOMS[SLOTS[F.n]]} T5, ${esc(fa.name)}</h3><p>Archétype ${nomSt(fa.st[0])} et ${nomSt(fa.st[1])}, avec ${nomSt(F.troisieme)} en troisième stat${tete.pieces[F.n].set && E.sets.some(s => s.set === tete.pieces[F.n].set) ? `, du set ${esc(tete.pieces[F.n].set)}` : ''}.</p><p class="info">${F.manque ? `Il ne manquerait plus que ${F.manque} ${pl(F.manque, 'point')}, au lieu de ${m}.` : 'Tous tes objectifs seraient atteints.'} Le mod de Spectre « Armurier ${esc(fa.name.toLowerCase())} » donne environ une chance sur deux d’avoir cet archétype.</p></div></div>` : '')
@@ -284,7 +288,7 @@ function classes() { if ($('classes')) D2.classes($('classes'), classe, c => { c
   if (!J) { $('corps').innerHTML = '<div class="avis"><h2>Les données du jeu n’ont pas pu être chargées</h2><p>Recharge la page dans un instant.</p></div>'; return; }
   preparer(); const m = lireLS('d2fm.classe'); classe = [0, 1, 2].includes(m) ? m : compte?.characters[0]?.classType ?? 0; E = etat(classe); empreinte = compte ? signe(compte) : '';
   const veut = /^#build=/.test(location.hash); if (!veut) page();
-  B = await json('../builds/builds.json?v=f42ffd8e'); if (veut) { lierAncre(); classes(); page(); } else if (compte && perso()) { const o = document.activeElement?.dataset?.st; dessineChoix(); dessineRes(); if (o) document.querySelector(`[data-st="${o}"]`)?.focus(); if (E.build) lancer(true); }
+  B = await json('../builds/builds.json?v=6e5db016'); if (veut) { lierAncre(); classes(); page(); } else if (compte && perso()) { const o = document.activeElement?.dataset?.st; dessineChoix(); dessineRes(); if (o) document.querySelector(`[data-st="${o}"]`)?.focus(); if (E.build) lancer(true); }
   addEventListener('hashchange', () => { if (lierAncre()) page() });
   addEventListener('d2compte:maj', e => { const s = signe(e.detail.compte), avant = compte; compte = e.detail.compte; if (s === empreinte) return; empreinte = s; if (!avant || !perso()) page(); else lancer(true); });
 })();

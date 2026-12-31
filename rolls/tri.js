@@ -14,33 +14,21 @@ function armesDesLoadouts(loadouts) {
   return i => ids.get(String(i.instanceId)) || sansId.find(o => o.hash === i.hash || o.noms.includes(i.name.fr) || o.noms.includes(i.name.en))?.nom || null;
 }
 
-/** armes : evaluerCompte(...).items. objets : c.items. utilisee(objet) : nom du loadout ou null. faible(arme) : l'arme elle-même est faible.
-    Renvoie {lock: [{x, i, pourquoi}], demanteler: [...], gardees: {lock, loadout, rares}} (gardees : armes faibles laissées de côté). */
-function trier(armes, objets, perks, utilisee, faible) {
-  const par = new Map(objets.map(i => [i.instanceId, i])), groupes = new Map(), lock = [], demanteler = [], gardees = {lock: 0, loadout: 0, rares: 0};
-  const nom = h => TRI_LANGUE.fr(perks[h]), roll = x => ['t1', 't2'].map(k => x.res.choix[k]).filter(Boolean).map(c => nom(c.h)).join(' + ');
-  const NIV = ['', 'Faible', 'Situationnel', 'Bon', 'Excellent'];
-  for (const x of armes) { const i = par.get(x.id); if (!i || i.exotic) continue; if (!groupes.has(x.weapon)) groupes.set(x.weapon, []); groupes.get(x.weapon).push({x, i}); }
-  for (const [w, l] of groupes) {
-    const attr = y => ['t1', 't2'].map(k => w.pool[k].filter(h => y.x.owned.includes(h)));
-    l.sort((a, b) => b.x.res.niveau - a.x.res.niveau || b.i.locked - a.i.locked || !!utilisee(b.i) - !!utilisee(a.i) || b.x.res.score - a.x.res.score);
-    const restent = [];
-    for (const y of l) {
-      const {x, i} = y, n = x.res.niveau, u = utilisee(i), sur = !x.autreVersion && x.res.complet;
-      const mieux = sur && n <= 2 && restent.find(z => z.sur && z.x.res.niveau >= 3);
-      const double = sur && restent.find(z => z.sur && z.x.res.score >= x.res.score && attr(y).every((c, k) => c.every(h => attr(z)[k].includes(h))));
-      const pourquoi = !sur ? '' : n === 1 ? 'Aucun perk conseillé en PvE.' : double ? `Doublon : tu gardes déjà ${roll(double.x)}.` : mieux ? `Tu as mieux : ${roll(mieux.x)}, ${NIV[mieux.x.res.niveau]}.` : '';
-      if (pourquoi && i.location !== 'equipped' && i.location !== 'postmaster') {
-        if (u) gardees.loadout++;
-        else if (i.locked) gardees.lock++;
-        else if (i.masterwork || i.crafted || i.gearTier >= 5) gardees.rares++;
-        else { demanteler.push({x, i, pourquoi}); continue; }
-      }
-      restent.push({...y, sur});
-      if (i.locked || i.location === 'postmaster') continue;
-      if (u) lock.push({x, i, pourquoi: `Utilisée dans ton loadout ${u}.`});
-      else if (sur && !pourquoi && !faible(w) && (n === 4 || (n === 3 && y === l[0]))) lock.push({x, i, pourquoi: n === 4 ? 'Excellent roll.' : l.length > 1 ? 'Bon roll, le meilleur que tu as.' : 'Bon roll.'});
+/** armes : evaluerCompte(...).items. objets : c.items. utilisee(objet) : nom du loadout ou null. Même règle que partout : decider() de verdict.js.
+    Renvoie {lock: [{x, i, pourquoi}], demanteler: [...], gardees: {lock, loadout, rares}} (gardees : armes à jeter laissées de côté car lock, dans un loadout, ou rares). */
+function trier(armes, objets, perks, utilisee) {
+  const par = new Map(objets.map(i => [String(i.instanceId), i])), avis = decider(armes, objets, perks, utilisee), lock = [], demanteler = [], gardees = {lock: 0, loadout: 0, rares: 0};
+  for (const x of armes) {
+    const i = par.get(String(x.id)), d = avis.get(String(x.id)); if (!i || !d) continue;
+    const u = utilisee(i), n = x.res.brut;
+    if (d.garder === false) {
+      if (i.location === 'equipped' || i.location === 'postmaster') continue;
+      if (u) gardees.loadout++; else if (i.locked) gardees.lock++; else if (d.rare) gardees.rares++; else demanteler.push({x, i, pourquoi: d.pourquoi});
+      if (!u || i.locked) continue;
     }
+    if (i.locked || i.location === 'postmaster') continue;
+    if (u) lock.push({x, i, pourquoi: `Utilisée dans ton loadout ${u}.`});
+    else if (d.garder && n >= 4) lock.push({x, i, pourquoi: d.pourquoi});
   }
   const nw = a => TRI_LANGUE.fr(a.x.weapon);
   lock.sort((a, b) => b.x.res.niveau - a.x.res.niveau || nw(a).localeCompare(nw(b), 'fr'));

@@ -58,9 +58,9 @@ function evaluer(w, owned, perks) {
   const cat = w.notes.categorie, faible = cat === 'D' || cat === 'F';
   let verdict = 'SA'.includes(note) ? 'garder' : 'BC'.includes(note) ? 'correct' : 'demanteler';
   if (verdict === 'garder' && faible) verdict = 'correct';
-  /* Niveau affiché, de 4 (Excellent) à 1 (Faible). Il juge le roll seul : la force de l'arme a sa propre note */
-  const niveau = p >= 4.5 || l.some(c => c.n) ? 4 : p >= 4 ? 3 : p >= 2 ? 2 : 1;
-  return {niveau, verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche, cite: cite || null, ancien: ancien && !cite};
+  /* Niveau affiché, de 5 (Excellent) à 1 (Nul). brut juge le roll seul. La note affichée dépasse celle de l'arme d'un cran au plus : le meilleur roll ne sauve pas une arme faible. Arme sans note : roll seul */
+  const brut = p >= 4.5 || l.some(c => c.n) ? 5 : p >= 4 ? 4 : p >= 3 ? 3 : p >= 2 ? 2 : 1, niveau = w.niveau ? Math.min(w.niveau + 1, brut) : brut;
+  return {niveau, brut, verdict, note, points: p, score: sur100(w, p, verdict, owned), choix, combo, usages: [...new Set(combos.map(c => c.roll.use))], faible, complet, fiche, cite: cite || null, ancien: ancien && !cite};
 }
 
 /** Lecture d'un CSV (guillemets, virgules et retours à la ligne compris). */
@@ -142,4 +142,68 @@ function evaluerExport(text, data) {
   if (rows.length > exotiques && !connus) return {erreur: 'langue'};
   return {items: classer(items), absentes, sansAvis, exotiques, total: rows.length};
 }
-if (typeof module !== 'undefined') module.exports = {evaluer, sur100, noterAttribut, evaluerExport, evaluerCompte, chercheur, lireCsv, VERDICT};
+/** À quoi sert un roll : 'boss', 'groupes' ou null quand il fait les deux ou autre chose. */
+function usageRoll(x) {
+  const s = x.res.fiche?.s || [], u = x.res.usages || [], b = s.length ? s.includes('B') : u.includes('boss'), g = s.length ? s.includes('G') : u.includes('adds');
+  return b && !g ? 'boss' : g && !b ? 'groupes' : null;
+}
+const USAGE_ROLL = {boss: 'le DPS boss', groupes: 'l\'add clear'};
+
+/** Quoi faire de chaque exemplaire : une seule règle pour la fiche, l'Inventaire et « Faire le tri ».
+    armes : evaluerCompte(...).items. objets : c.items. utilisee(objet) : nom du loadout ou null.
+    Renvoie Map(instanceId -> {garder: true | false | null (à toi de choisir), court, pourquoi, contre: instanceId ou null, rare: forgée, pièce maîtresse ou palier 5}). */
+function decider(armes, objets, perks, utilisee = () => null) {
+  const par = new Map(objets.map(i => [String(i.instanceId), i])), groupes = new Map(), sortie = new Map(), MOTS = ['', 'Nul', 'Situationnel', 'Correct', 'Bon', 'Excellent'];
+  const nom = h => perks[h].name.fr || perks[h].name.en, choix = x => ['t1', 't2'].map(k => x.res.choix[k]).filter(Boolean), roll = x => choix(x).map(c => nom(c.h)).join(' + ');
+  const but = w => { const c = (w.combos || []).find(c => c.n); return c ? `${nom(c.a)} + ${nom(c.b)}` : ''; };
+  for (const x of armes) { const i = par.get(String(x.id)); if (!i || i.exotic) continue; if (!groupes.has(x.weapon)) groupes.set(x.weapon, []); groupes.get(x.weapon).push({x, i, u: utilisee(i), rare: !!(i.masterwork || i.crafted || i.gearTier >= 5)}); }
+  const rang = y => [y.x.autreVersion || !y.x.res.complet ? 0 : 1, y.x.res.brut, y.x.res.points, +y.rare, +!!y.u, +!!y.i.locked, y.x.res.score];
+  for (const [w, l] of groupes) {
+    l.sort((a, b) => { const p = rang(a), q = rang(b); for (let k = 0; k < p.length; k++) if (p[k] !== q[k]) return q[k] - p[k]; return String(a.i.instanceId) < String(b.i.instanceId) ? -1 : 1; });
+    const gardes = [], faible = w.niveau === 1, vise = but(w);
+    for (const y of l) {
+      const {x, i, u, rare} = y, n = x.res.brut, us = usageRoll(x), sur = !x.autreVersion && x.res.complet;
+      const pour = us ? ` pour ${USAGE_ROLL[us]}` : '', dis = (garder, court, pourquoi, contre = null) => {
+        if (garder === false) {
+          const frein = [u && `dans ton loadout ${u}`, i.location === 'equipped' && 'équipée', i.locked && 'lock'].filter(Boolean);
+          if (frein.length) pourquoi += ` Attention, celle-ci est ${frein.join(' et ')}.`;
+          if (i.crafted && !faible) pourquoi += ' Ou change ses perks à l\'Enclave.';
+        }
+        sortie.set(String(i.instanceId), {garder, court, pourquoi, contre, rare});
+        if (garder !== false) gardes.push(y);
+      };
+      if (!sur) { dis(null, 'À vérifier', x.autreVersion ? 'Autre version de l\'arme : impossible de la juger à coup sûr.' : 'Un de ses deux perks n\'est pas reconnu : impossible de trancher.'); continue; }
+      const rival = gardes.find(z => z.x.res.complet && !z.x.autreVersion);
+      if (rival) {
+        const r = rival.x, ru = usageRoll(r), m = r.res.brut, id = rival.i.instanceId;
+        if (n >= 4 && us && ru && us !== ru && !gardes.some(z => usageRoll(z.x) === us)) { dis(true, 'À garder aussi', `Celle-ci${pour}, l'autre pour ${USAGE_ROLL[ru]}.`, id); continue; }
+        const plus = choix(r).filter(c => !x.owned.includes(c.h)), petits = ['b', 'm'].flatMap(k => w.reco[k].filter(h => r.owned.includes(h) && !x.owned.includes(h)).slice(0, 1));
+        if (m === n && plus.length && r.res.points === x.res.points && !rival.u) {
+          const w2 = rival.rare && !rare ? (rival.i.crafted ? ', déjà forgée' : rival.i.masterwork ? ', déjà pièce maîtresse' : ', de palier 5') : rival.i.locked && !i.locked ? ', déjà lock' : r.res.score > x.res.score ? ', un peu mieux pour le reste' : '';
+          dis(null, 'Au choix', `Les deux se valent. Prends plutôt l'autre : ${roll(r)}${w2}.`, id); continue;
+        }
+        dis(false, 'À jeter', m > n ? `Tu as mieux : ${roll(r)}${r.res.niveau > x.res.niveau ? `, ${MOTS[r.res.niveau]}` : ''}.`
+          : !plus.length ? `Doublon : l'autre a les mêmes perks${petits.length ? ` et un meilleur ${w.reco.b.includes(petits[0]) ? 'canon' : 'chargeur'}` : ''}.`
+          : r.res.points > x.res.points ? `${x.res.niveau === 5 ? 'Excellent roll, mais même usage que l\'autre, qui' : 'L\'autre'} a mieux : ${plus.map(c => nom(c.h)).join(' et ')}.`
+          : rival.u ? `Aussi bonne que l'autre, qui est déjà dans ton loadout ${rival.u}.`
+          : `Même usage et même note que l'autre (${roll(r)}). Une seule suffit.`, id);
+        continue;
+      }
+      if (n === 1 && !faible) dis(false, 'À jeter', `Aucun perk conseillé en PvE.${vise ? ` Vise ${vise}.` : ''}`);
+      else if (faible && n < 4) dis(false, 'À jeter', `L'arme est nulle en PvE. ${w.raison || ''}`.trim());
+      else if (faible) dis(false, 'À jeter', `L'arme est nulle en PvE, même avec ce bon roll. ${w.raison || ''}`.trim());
+      else if (n === 2) dis(null, 'En attendant', `Roll faible. Garde-la seulement si tu n'as rien d'autre${vise ? `, et vise ${vise}` : ''}.`);
+      else if (n === 3) dis(true, 'À garder', `En attendant mieux${vise ? ` : vise ${vise}` : ''}.`);
+      else dis(true, 'À garder', `${n === 5 ? `Un des meilleurs rolls possibles${x.res.niveau < 5 ? ' sur cette arme' : ''}` : 'Un bon roll'}${pour}.${l.length > 1 ? ' C\'est ton meilleur exemplaire.' : ''}`);
+    }
+  }
+  return sortie;
+}
+
+/** Pourquoi deux perks vont bien ensemble, en une ou deux phrases. c : {a, b, why?} */
+function pourquoiCombo(c, perks) {
+  if (c.why) return c.why;
+  const f = h => { const p = perks[h], t = p.apport || p.effet || p.officiel || ''; return t ? `${p.name.fr || p.name.en} : ${t.replace(/\.$/, '').replace(/^./, m => m.toLowerCase())}.` : ''; };
+  return [f(c.a), f(c.b)].filter(Boolean).join(' ');
+}
+if (typeof module !== 'undefined') module.exports = {decider, usageRoll, pourquoiCombo, evaluer, sur100, noterAttribut, evaluerExport, evaluerCompte, chercheur, lireCsv, VERDICT};
