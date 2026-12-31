@@ -24,12 +24,13 @@ footer{padding-block:44px 50px;color:var(--mut);font-size:15px}
 .cote{display:contents}.grand,.deux,.grand>div:not(.cote){gap:28px}.grand>div:not(.cote){order:1}.cote [data-installer]{order:2}.d-armes li:nth-child(n+5){display:none}#s-gardiens,#s-faire,#compte{order:0}
 .parties{grid-template-columns:minmax(0,1fr);gap:8px}.parties a{padding:14px 16px}
 .gardiens{grid-template-columns:repeat(3,minmax(0,1fr))}#s-gardiens .d-bar{display:none}.gardiens a,.gardiens a:not([style]){justify-content:center;gap:8px;min-height:50px;padding:0 6px;font-size:0;background-size:cover;box-shadow:inset 0 0 0 99px #0c0e1380}.gardiens .n{margin:0;font-size:22px}}
+.tr{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;margin-bottom:12px}.tr .d-bar{margin:0}.reset{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0}.reset div{display:grid;gap:2px}.reset dt{color:var(--mut);font-size:14px}.reset dd{margin:0;font:700 22px/1 var(--titre);font-variant-numeric:tabular-nums}@media(max-width:680px){.reset{width:100%;gap:6px 14px}.reset div{flex:1}}
 .prep{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}.prep b{font-weight:600;margin-right:6px}.prep a{display:flex;align-items:center;min-height:40px;padding:0 16px;background:#232833;color:var(--ink);font-weight:600;text-decoration:none}.prep a:hover{background:#343b49}.prep a:last-child{background:none;text-decoration:underline}@media(pointer:coarse){.prep a{min-height:44px}}.prep:empty{display:none}
 </style></head><body>
 <nav class="d-nav" data-page="accueil"></nav><script src="common/d2.js?v=f6d1b085"></script>
 <main class="large"><h1 id="nom" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Catalyst</h1>
 <div class="grand"><div>
-<section class="bloc" id="s-jour" hidden><h2 class="d-bar">Cette semaine<small id="reste"></small></h2><div class="jour" id="jour"></div><p class="prep" id="prep"></p></section>
+<section class="bloc" id="s-jour" hidden><div class="tr"><h2 class="d-bar">Cette semaine</h2><dl class="reset" id="reste"></dl></div><div class="jour" id="jour"></div><p class="prep" id="prep"></p></section>
 <section class="bloc" id="s-chasse" hidden><div class="deux" id="chasse"></div></section>
 <section class="bloc" id="s-parties"><h2 class="d-bar">Par où commencer</h2><div class="parties" id="parties"></div></section>
 </div><aside class="cote">
@@ -54,7 +55,7 @@ $('parties').innerHTML=P.filter(p=>D2.lien(p[0])).map(([id,c,x])=>`<a href="${va
 /* Le reste vit seulement sur le site : la version Claude n'a ni le compte ni les rotations */
 if(site){
  $('lien-compte').href=site;
- let D,CPT,DIR=null,XUR=null,ROLL=null,OBT=null,EXO=null,cpt='attente';
+ let borne=0,D,CPT,DIR=null,XUR=null,ROLL=null,OBT=null,EXO=null,cpt='attente';
  const script=u=>new Promise((ok,ko)=>document.head.append(Object.assign(document.createElement('script'),{src:u,onload:ok,onerror:ko})));
  const lit=u=>u.then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
  const F=o=>new Intl.DateTimeFormat('fr-FR',o),memeJour=(a,b)=>new Date(a).toDateString()===new Date(b).toDateString();
@@ -63,9 +64,10 @@ if(site){
  const semaine=()=>{const s=D2Rotations.semaine(D,D2Rotations.numero(D,Date.now())),v=DIR&&D2Rotations.verifier(D,s,DIR),d=v&&v.fin>Date.now()?v:null;
   return{...s,raids:d?d.raids:s.raids,donjons:d&&!d.accord?[]:s.donjons,alerte:d&&!d.accord?null:s.alerte}};
 
+ const net=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),z=n=>String(n).padStart(2,'0'),j=Math.floor(s/86400),h=z(Math.floor(s/3600)%24),m=z(Math.floor(s/60)%60);return j?`${j} j ${h} h ${m} min`:`${h} h ${m} min ${z(s%60)} s`};
  function dessineJour(){if(!D)return;const s=semaine(),t=Date.now(),x=D2Rotations.xur(D,t),h=D2Rotations.heures(D,t,0)[0],et=l=>l.map(r=>esc(r.nom)).join('<br>');
   const c=(a,img,g,b,z)=>`<a href="${va('rotations',a)}" style="--i:url(rotations/img/${esc(img)}.webp)"><small>${g}</small><b>${b}</b>${z?`<span>${z}</span>`:''}</a>`;
-  $('reste').textContent=`Change ${quand(s.fin)}`;
+  const jr=D2Rotations.jour(D,t).fin;borne=Math.min(jr,s.fin,h.fin);$('reste').innerHTML=[['Reset du jour',jr,heure(jr)],['Reset de la semaine',s.fin,quand(s.fin)]].map(([n,f,q])=>`<div><dt>${n}, ${q}</dt><dd data-net="${f}">${net(f-t)}</dd></div>`).join('');
   $('jour').innerHTML=c('#semaine',s.raids[0].img,'Raids à la une',et(s.raids))+(s.donjons.length?c('#semaine',s.donjons[0].img,'Donjons à la une',et(s.donjons)):'')
    +(x.la?c('#marchands','xur','Xûr','Il est à la Tour',`Jusqu’à ${quand(x.depart)}`):s.alerte?c('#semaine',s.alerte.img,'Alerte Grand-maître',esc(s.alerte.nom)):'')
    +c('#jour',h.img,'Distorsion en cours',esc(h.nom),`Jusqu’à ${heure(h.fin)}`);
@@ -115,5 +117,7 @@ if(site){
  addEventListener('d2compte:maj',e=>{compte(e.detail.compte);notes().catch(()=>{})});
  /* La page peut rester ouverte longtemps dans l'appli installée */
  let vu=Date.now();setInterval(()=>{if(!document.hidden&&D){dessineJour();if(Date.now()-vu>18e5&&window.D2Compte){vu=Date.now();direct().catch(()=>{})}}},60000);
+ const reveil=()=>{if(!document.hidden&&D)dessineJour()};document.addEventListener('visibilitychange',reveil);addEventListener('pageshow',reveil);
+ setInterval(()=>{if(!D||document.hidden)return;const t=Date.now();if(t>=borne)return dessineJour();for(const n of document.querySelectorAll('[data-net]')){const x=net(n.dataset.net-t);if(n.textContent!==x)n.textContent=x}},1000);
 }
 }</script></body></html>
