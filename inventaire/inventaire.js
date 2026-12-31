@@ -8,7 +8,7 @@ const estArme = i => ARMES.some(a => a[0] === i.slot), nom = i => i.name.fr || i
 const fold = x => String(x ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/’/g, "'").toLowerCase();
 const COFFRE = '<i class="nv nv-inventaire"></i>', LOCK = '<span class="v"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7Zm2 0h4V5a2 2 0 0 0-4 0Z"/></svg></span>';
 const CLE = 'd2fm.inventaire', garde = (() => { try { return JSON.parse(localStorage.getItem(CLE)) || {}; } catch { return {}; } })();
-const reglages = {tri: 'note', plies: [], affiche: 'liste', section: 'armes', ...garde}, sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(reglages)); } catch {} };
+const reglages = {tri: 'note', plies: [], ...garde}, sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(reglages)); } catch {} };
 let compte = null, R = null, notes = null, empreinte = '', textes = new Map(), vue = 0, choisi = null, tire = null, enCours = new Map(), attente = false, coche = null, lot = null, montres = [];
 
 const perso = id => compte.characters.find(p => p.id === id);
@@ -59,45 +59,17 @@ function tuile(i, f) {
   const n = niveau(i), st = reglages.tri === 'stats' && !estArme(i), p = st ? total(i) || '' : i.power ?? '', pris = coche?.has(i.instanceId);
   return `<button type="button" class="o case${i.exotic ? ' exo' : ''}${n ? ' n' + n : ''}${f && !f(i) ? ' non' : ''}${enCours.has(i.instanceId) ? ' cours' : ''}${pris ? ' pris' : ''}" data-id="${i.instanceId}" ${coche ? `aria-pressed="${pris}"` : ''} draggable="${peut() && !coche}" title="${esc(nom(i))}${n ? ` : ${D2.NIVEAUX[n]}` : ''}" aria-label="${esc(nom(i))}${n ? `, ${D2.NIVEAUX[n]}` : ''}${p ? `, ${st ? 'total des stats' : 'puissance'} ${p}` : ''}${i.locked ? ', lock' : ''}">${D2.icone(i.hash, 0, src(i))}${i.locked ? LOCK : ''}<span class="e">${estArme(i) ? D2.element(i.element) : i.classType < 3 ? D2.classe(i.classType) : ''}</span><span class="s">${p}</span></button>`;
 }
-/* Une ligne : l'icône, le nom, ce qu'il faut savoir, puis la note en mot. ou : dit aussi où est l'objet */
-const nb = t => `<span class="nb">${t}</span>`, enListe = () => reglages.affiche !== 'grille';
+/* Une ligne avec le nom, pour les courtes listes du panneau. ou : dit aussi où est l'objet */
+const nb = t => `<span class="nb">${t}</span>`;
 const duo = i => { if (!notes) return ''; const c = notes?.par.get(i.instanceId)?.res.choix || {}; return ['t1', 't2'].map(k => R.data.perks[c[k]?.h]?.name).filter(Boolean).map(n => esc(n.fr || n.en)).join(', '); };
-function ligne(i, {ou, court} = {}) {
+function ligne(i, {ou} = {}) {
   const arme = estArme(i), S = i.statsBase || i.stats || {}, pris = coche?.has(i.instanceId), pw = i.power ? nb(`Puissance ${i.power}`) : '';
   const hautes = Object.values(D2.STATS).map(([n, h]) => [n, S[h.slice(1)] ?? 0]).sort((a, b) => b[1] - a[1]).slice(0, 2).filter(x => x[1]);
-  const infos = arme ? [court || ou ? '' : nb(esc(i.type)), pw] : [total(i) ? nb(`Total ${total(i)}`) : '', reglages.tri === 'power' || !total(i) ? pw : '', ...hautes.map(([n, v]) => nb(`${n} ${v}`))];
+  const infos = arme ? [ou ? '' : nb(esc(i.type)), pw] : [total(i) ? nb(`Total ${total(i)}`) : '', reglages.tri === 'power' || !total(i) ? pw : '', ...hautes.map(([n, v]) => nb(`${n} ${v}`))];
   return D2.ligneObjet({hash: i.hash, src: src(i), nom: nom(i), exo: i.exotic, niveau: arme && notes ? niveau(i) : null,
     sous: (arme ? D2.element(i.element) + ' ' : '') + infos.filter(Boolean).join(' · ') + (arme && duo(i) ? `<br>${duo(i)}` : '') + (ou ? `<br>${maj(lieu(i))}` : ''), coin: i.locked ? `<span title="Lock">${LOCK}</span>` : '',
     classe: 'o' + (enCours.has(i.instanceId) ? ' cours' : '') + (pris ? ' pris' : ''),
     attr: `data-id="${i.instanceId}" draggable="${peut() && !coche}"${coche ? ` aria-pressed="${pris}"` : ''}`});
-}
-/* Vue en liste : un seul endroit à la fois, les armes ou l'armure */
-const ouverts = new Set();
-function blocsListe(f) {
-  const h = [], p = compte.characters[vue], ici = i => p ? i.characterId === p.id && i.location !== 'postmaster' : i.location === 'vault', bon = i => !f || f(i);
-  const tous = compte.items.filter(i => ici(i) && bon(i)), nA = tous.filter(estArme).length, nB = tous.filter(i => ARMURE.some(a => a[0] === i.slot)).length;
-  const sec = f && !(reglages.section === 'armure' ? nB : nA) && nA + nB ? (nA ? 'armes' : 'armure') : reglages.section, tri = TRIS[reglages.tri];
-  montres = [];
-  const poste = p ? compte.items.filter(i => i.location === 'postmaster' && i.characterId === p.id && [...ARMES, ...ARMURE].some(s => s[0] === i.slot) && bon(i)) : [];
-  if (poste.length) h.push(`<section class="bloc poste"><div class="haut"><h2>Commis des postes</h2><span>${pluriel(poste.length, 'objet', 'objets')} à récupérer</span>${peut() && !coche ? `<button type="button" class="d-btn" data-poste="${p.id}" ${lot ? 'disabled' : ''}>Tout récupérer</button>` : ''}</div><div class="lignes">${poste.map(i => ligne(i)).join('')}</div></section>`);
-  h.push(`<div class="parts" role="group" aria-label="Armes ou armure">${[['armes', 'Armes', nA], ['armure', 'Armure', nB]].map(([k, t, n]) => `<button type="button" data-section="${k}" aria-pressed="${sec === k}">${t} <small>${n}</small></button>`).join('')}</div>`);
-  if (!(sec === 'armes' ? nA : nB)) h.push(`<p class="rien">${f ? `Rien ne correspond ${p ? `sur ton ${nomPerso(p)}` : 'au coffre'}. Les nombres en haut disent où chercher.` : 'Rien ici pour l’instant.'}</p>`);
-  if (p) for (const [slot, t] of sec === 'armes' ? ARMES : ARMURE) {
-    const l = tous.filter(i => i.slot === slot), e = l.find(i => i.location === 'equipped'), res = l.filter(i => i !== e).sort(tri); if (!l.length) continue;
-    montres.push(...res.map(i => i.instanceId));
-    h.push(`<section class="bloc emp vu" data-vers="${p.id}" data-col="${vue}"><h2>${t}</h2><div class="${e ? 'deux' : ''}">${e ? `<div><h3>Équipé</h3><div class="porte" data-equipe="${p.id}">${ligne(e)}</div></div>` : ''}<div><h3>En réserve <small>${res.length}${f ? '' : ` sur ${RANGES}`}</small></h3><div class="rang lignes">${res.map(i => ligne(i)).join('') || `<p class="rien">${f ? 'Rien d’autre ne correspond.' : 'Rien d’autre à cet emplacement.'}</p>`}</div></div></div></section>`);
-  } else {
-    const g = new Map(), cle = sec === 'armes' ? i => i.type : i => i.classType + i.slot;
-    for (const i of tous) if (estArme(i) === (sec === 'armes') && i.slot !== 'subclass') g.set(cle(i), [...(g.get(cle(i)) || []), i]);
-    const rang = i => i.classType * 10 + ARMURE.findIndex(a => a[0] === i.slot), groupes = [...g].sort(([a, x], [b, y]) => sec === 'armes' ? a.localeCompare(b, 'fr') : rang(x[0]) - rang(y[0]));
-    const col = Math.max(1, Math.floor(($('grille').clientWidth + 10) / 390)), max = Math.max(3, col * (f ? 4 : 2));
-    for (const [k, l] of groupes) {
-      l.sort(tri); const ouvert = ouverts.has(k), m = ouvert || l.length <= max + 1 ? l : l.slice(0, max), i = l[0]; montres.push(...m.map(x => x.instanceId));
-      const t = sec === 'armes' ? esc(k) : `${i.classType < 3 ? D2.classe(i.classType) : ''}${ARMURE.find(a => a[0] === i.slot)[1]}${i.classType < 3 ? ` de ${D2.CLASSES[i.classType]}`.replace(/ de (?=[AEIOUÉ])/, ' d’') : ''}`;
-      h.push(`<section class="bloc"><div class="haut"><h2>${t}</h2><span>${l.length}</span></div><div class="lignes">${m.map(x => ligne(x, {court: true})).join('')}</div>${m.length < l.length || ouvert && l.length > max + 1 ? `<button type="button" class="d-btn voir" data-ouvre="${esc(k)}" aria-expanded="${ouvert}">${ouvert ? 'Réduire' : `Voir les ${l.length}`}</button>` : ''}</section>`);
-    }
-  }
-  return h;
 }
 /* Ne remplace que les blocs qui changent : avec un coffre plein, tout redessiner se sent sur un téléphone.
    Qui modifie une case à la main appelle salir(), pour que le bloc soit refait au prochain dessin. */
@@ -136,15 +108,12 @@ function dessine() {
   if (tire) { attente = true; return; } // pas de nouveau dessin pendant un glisser
   const actif = document.activeElement?.dataset?.id, f = filtre(), P = compte.characters, dernier = P.length;
   const vu = k => k === vue ? ' vu' : '', cible = (v, k) => `data-vers="${v}" data-col="${k}"`;
-  const h = enListe() ? blocsListe(f) : blocsGrille(f, P, dernier, vu, cible);
-  document.body.classList.toggle('liste', enListe()); $('grille').classList.toggle('en-liste', enListe());
+  const h = blocsGrille(f, P, dernier, vu, cible);
   $('grille').style.setProperty('--cols', P.length); poser(h);
   const trouves = f ? compte.items.filter(i => i.slot !== 'subclass' && f(i)).length : 0, actifs = FILTRES.filter(k => k !== 'note' && val(k)).length;
   $('resultats').hidden = !f; $('resultats').innerHTML = f ? `<b>${trouves ? `${trouves} objet${trouves > 1 ? 's' : ''} trouvé${trouves > 1 ? 's' : ''}` : 'Aucun objet trouvé'}</b><button type="button" class="lien" data-efface>Effacer la recherche</button>` : '';
   $('plus-filtres').textContent = actifs ? `Filtres (${actifs})` : 'Filtres'; $('plus-filtres').classList.toggle('actif', !!actifs); barre(); choixNotes();
-  $('vues').hidden = false; $('vues').innerHTML = [...P.map(p => [D2.classe(p.classType), nomPerso(p), i => i.characterId === p.id, p.id, p.embleme, p.light || '']), [COFFRE, 'Coffre', i => i.location === 'vault', 'coffre', '', compte.coffre?.max ? `${compte.coffre.occupe}<small> / ${compte.coffre.max}</small>` : '']].map(([ic, t, ici, id, em, info], k) => {
-    const n = f ? compte.items.filter(i => ici(i) && i.slot !== 'subclass' && f(i)).length : 0;
-    return `<button type="button" data-vue="${k}" data-vers="${id}" data-col="${k}" aria-pressed="${k === vue}"${em ? ` class="em" style="--em:url('${esc(em)}')"` : ''}>${ic}<b>${esc(t)}</b><span class="p">${f ? pluriel(n, 'trouvé', 'trouvés') : info}</span></button>`; }).join('');
+  $('vues').hidden = false; $('vues').innerHTML = [...P.map(p => [D2.classe(p.classType), nomPerso(p), i => i.characterId === p.id]), [COFFRE, 'Coffre', i => i.location === 'vault']].map(([ic, t, ici], k) => `<button type="button" data-vue="${k}" aria-pressed="${k === vue}">${f ? `<span>${ic}${compte.items.filter(i => ici(i) && i.slot !== 'subclass' && f(i)).length}</span>` : ic}${esc(t)}</button>`).join('');
   if (actif) document.querySelector(`.o[data-id="${actif}"]`)?.focus({preventScroll: true});
 }
 /* Les quatre notes : la légende des couleurs, et un filtre d'un clic */
@@ -266,7 +235,7 @@ function selection(oui) { coche = oui ? new Set() : null; document.body.classLis
 function basculer(id) { if (!coche.delete(id)) coche.add(id); document.querySelectorAll(`.grille .o[data-id="${id}"]`).forEach(n => { n.classList.toggle('pris', coche.has(id)); n.setAttribute('aria-pressed', coche.has(id)); salir(n); }); barre(); }
 /* « Tout cocher » ne prend que ce qui est affiché, jamais un objet équipé */
 function cocherTout(v) {
-  const f = filtre(), l = v === 'coffre' || enListe() ? montres : compte.items.filter(i => i.characterId === v && i.location === 'inventory' && i.slot !== 'subclass' && !reglages.plies.includes(estArme(i) ? 'armes' : 'armure') && (!f || f(i))).map(i => i.instanceId);
+  const f = filtre(), l = v === 'coffre' ? montres : compte.items.filter(i => i.characterId === v && i.location === 'inventory' && i.slot !== 'subclass' && !reglages.plies.includes(estArme(i) ? 'armes' : 'armure') && (!f || f(i))).map(i => i.instanceId);
   const tous = l.length && l.every(id => coche.has(id)); l.forEach(id => tous ? coche.delete(id) : coche.add(id)); dessine();
 }
 function barre() {
@@ -338,19 +307,16 @@ document.addEventListener('click', e => {
   else if (d.coche) cocherTout(d.coche);
   else if (d.lot) lancerLot(d.lot);
   else if ('poste' in d) recupererTout(d.poste);
-  else if (d.section) { reglages.section = d.section; sauver(); dessine(); }
-  else if (d.ouvre) { ouverts.has(d.ouvre) ? ouverts.delete(d.ouvre) : ouverts.add(d.ouvre); dessine(); if (!ouverts.has(d.ouvre)) document.querySelector(`[data-ouvre="${CSS.escape(d.ouvre)}"]`)?.scrollIntoView({block: 'center'}); }
   else if ('efface' in d) { $('q').value = ''; FILTRES.forEach(k => $(k).value = ''); dessine(); }
   else if (d.envoi && choisi) { const id = choisi; fermer(); envoyer(id, d.envoi, 'porter' in d); }
   else if ('lock' in d) lock(b);
   else if (d.plie) { const p = reglages.plies; reglages.plies = p.includes(d.plie) ? p.filter(x => x !== d.plie) : [...p, d.plie]; sauver(); dessine(); }
-  else if (d.vue) { vue = +d.vue; dessine(); const y = $('grille').getBoundingClientRect().top + scrollY - $('vues').offsetHeight - 60; if (scrollY > y) scrollTo(0, Math.max(0, y)); }
+  else if (d.vue) { vue = +d.vue; dessine(); }
   else if ('connexion' in d) { try { C.connexion(); } catch { location.href = '../compte/index.html'; } }
 });
 let frappe; $('q').addEventListener('input', () => { clearTimeout(frappe); frappe = setTimeout(dessine, 120); });
 FILTRES.forEach(k => $(k).addEventListener('change', dessine));
 $('plus-filtres').addEventListener('click', e => e.currentTarget.setAttribute('aria-expanded', document.body.classList.toggle('filtres'))); $('tri').value = reglages.tri in TRIS ? reglages.tri : (reglages.tri = 'note');
-$('affiche').value = reglages.affiche; $('affiche').addEventListener('change', e => { reglages.affiche = e.target.value; sauver(); dessine(); });
 $('tri').addEventListener('change', e => { reglages.tri = e.target.value; sauver(); dessine(); });
 let taille, largeur = innerWidth; addEventListener('resize', () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(taille); taille = setTimeout(dessine, 150); });
 /* Glisser : sur la colonne pour envoyer, sur l'objet équipé pour équiper */

@@ -12,7 +12,7 @@ body:not(:has(#outils:not([hidden]))) .tete>div:first-child{position:static;widt
 .outils{display:flex;flex-wrap:wrap;gap:8px}.outils .d-champ{width:auto;min-height:44px;flex:0 1 190px}.outils input.d-champ{flex:1 1 260px}.outils .d-btn{min-height:44px;white-space:nowrap}
 .filtres-plus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex-basis:100%}body:not(.filtres) .filtres-plus{display:none}#plus-filtres[aria-expanded=true],#plus-filtres.actif{background:#fff;color:var(--bg)}
 /* Les quatre notes : légende et filtre */
-.notes{display:flex;flex-wrap:wrap;gap:8px;order:3;flex:1 1 100%}@media(min-width:1250px){.notes{order:0;flex:none}.outils input.d-champ{order:-2}.notes{order:-1}.notes button{min-height:44px!important}}.notes button{display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 12px;border:0;background:var(--panel2);color:#fff;font-weight:600;cursor:pointer}.notes button::before{content:"";width:14px;height:14px;background:var(--n)}.notes small{color:var(--mut);font-size:15px;font-weight:500}
+.notes{display:flex;flex-wrap:wrap;gap:8px;order:3;flex:1 1 100%}@media(min-width:1500px){.notes{order:0;flex:none}.outils input.d-champ{order:-2}.notes{order:-1}.notes button{min-height:44px!important}}.notes button{display:flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 12px;border:0;background:var(--panel2);color:#fff;font-weight:600;cursor:pointer}.notes button::before{content:"";width:14px;height:14px;background:var(--n)}.notes small{color:var(--mut);font-size:15px;font-weight:500}
 .notes button:hover{box-shadow:inset 0 0 0 2px var(--n)}.notes button[aria-pressed=true]{background:var(--n);color:var(--k)}.notes button[aria-pressed=true]::before{background:var(--k)}.notes button[aria-pressed=true] small{color:inherit}
 .resultats{display:flex;align-items:center;gap:20px;margin:12px 0 0;font-size:17px}
 .lien,.sorte button{border:0;background:none;padding:0 4px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.lien:hover,.sorte button:hover{text-decoration-thickness:2px}
@@ -73,47 +73,22 @@ body:not(.filtres) .outils :is(select,.tri){display:none}.outils #tri{order:1;fl
 /* Appli installée sur téléphone : les onglets du site sont en bas */
 @media(display-mode:standalone) and (max-width:680px){.vues{top:0}#barre{bottom:62px}#fait{bottom:70px}body.coche #fait{bottom:204px}}
 .doigt{display:none}@media(hover:none) and (pointer:coarse){.souris{display:none}.doigt{display:inline}}
-/* === Vue en liste, celle de départ : un seul endroit à la fois === */
-.tete>h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}body:not(:has(#outils:not([hidden]))) .tete>h1{position:static;width:auto;height:auto;clip-path:none}
-.tete .quoi{margin:0 0 12px;color:#fff;font-size:18px;font-weight:500}
-.filtres-plus{grid-template-columns:repeat(3,1fr)}.filtres-plus>*{width:100%}
-.liste .vues{position:sticky;top:var(--nav);z-index:6;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding-block:14px 10px;background:var(--bg)}
-.vues button b{font:inherit}.vues .p{font-variant-numeric:tabular-nums}
-@media(min-width:681px){.liste .vues button{display:flex;align-items:center;justify-content:flex-start;gap:12px;height:76px;padding:0 18px;border:0;background:var(--panel2);color:#fff;font:700 28px/1 var(--titre);cursor:pointer;opacity:.85}.liste .vues button.em{padding-left:88px;background:var(--panel2) var(--em) left center/cover no-repeat;text-shadow:0 1px 6px #000,0 0 2px #000}.liste .vues button i{width:26px;height:26px}.liste .vues .p{margin-left:auto;font-size:24px}.liste .vues small{font-size:18px}
-.liste .vues button b{flex:none}.liste:has(.resultats:not([hidden])) .vues .p{font-size:18px}.liste .vues button:hover{opacity:1}.liste .vues button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 4px #fff;color:#fff}}
-@media(max-width:1000px) and (min-width:681px){.liste .vues button{font-size:22px;gap:8px;padding-inline:12px}.liste .vues button.em{padding-left:12px;background-image:none}.liste .vues .p{font-size:18px}}
-.vues button.sur{box-shadow:0 0 0 4px #fff;opacity:1}
-.grille.en-liste{display:grid;grid-template-columns:minmax(0,1fr);gap:34px;margin-top:10px}.en-liste>*{min-width:0}
-.parts{display:flex;gap:28px;margin-bottom:-12px}.parts button{min-height:46px;padding:0;border:0;border-bottom:4px solid #0000;background:none;color:var(--mut);font:700 30px/1 var(--titre);cursor:pointer}.parts button:hover{color:#fff}.parts button[aria-pressed=true]{color:#fff;border-color:#fff}.parts small{font-size:20px;color:var(--mut)}
-.bloc h2{font-size:28px;margin:0 0 10px}.bloc h2 .cl{width:24px;height:24px;margin-right:10px;vertical-align:-2px}.bloc h3{margin:0 0 8px;font-size:16px;font-weight:600;color:#fff}.bloc h3 small{color:var(--mut);font-size:15px;font-weight:500}
-.haut{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-bottom:10px}.haut h2{margin:0}.haut span{color:var(--mut);font-size:17px}.haut .d-btn{margin-left:auto}
-.lignes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:8px 10px}.voir{margin-top:10px;min-width:180px}.rien{margin:0;padding:14px 16px;background:var(--panel);color:var(--mut)}.en-liste>.rien{font-size:18px}
-.deux{display:grid;grid-template-columns:minmax(340px,430px) minmax(0,1fr);gap:26px;align-items:start}
-.en-liste .porte{padding:0;margin:0;min-width:0;min-height:0;box-shadow:0 0 0 3px #fff}.en-liste .porte .d-lig{min-height:96px;background:var(--panel2)}.en-liste .porte .d-lig>d-ico{--t:76px}.en-liste .porte .d-lig .z b{font-size:19px}.en-liste .rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:8px 10px}
-.en-liste .emp.sur{background:none;box-shadow:none;outline:2px dashed #ffffff80;outline-offset:8px}.poste{padding:16px;background:#ffffff0d;box-shadow:inset 4px 0 0 var(--exo)}
-.d-lig{position:relative}.nb{white-space:nowrap}.d-lig .v{display:block;width:16px;height:16px}.d-lig .v svg{display:block;width:100%;height:100%;fill:var(--mut)}.d-lig.part{opacity:.4}
-.d-lig.pris{box-shadow:0 0 0 3px #fff;background:var(--panel2)}body.coche .grille .d-lig::before{content:"";position:absolute;left:8px;top:8px;z-index:1;display:grid;place-items:center;width:26px;height:26px;background:var(--bg);border:2px solid #fff;font:700 17px/1 Inter,sans-serif}body.coche .grille .d-lig.pris::before{content:"✓";background:#fff;color:var(--bg)}
-.choix:has(.d-lig){grid-template-columns:minmax(0,1fr);gap:6px}.liste .ici{display:inline}
-@media(max-width:1000px){.deux{grid-template-columns:minmax(0,1fr);gap:16px}}
-@media(max-width:680px){.tete .quoi{margin-bottom:10px;font-size:16px}.outils input.d-champ{flex:1 1 40%}.filtres-plus{grid-template-columns:1fr 1fr}.filtres-plus #quoi{grid-column:auto}body.filtres .filtres-plus :is(select,.tri){display:inline-flex}
-.vues button{flex-direction:column;position:relative}.vues .p{display:none}.liste .vues{gap:4px;padding-block:8px 6px}.liste:has(.resultats:not([hidden])) .vues .p{display:block;font:600 13px/1 Inter,sans-serif}.grille.en-liste{gap:26px}.parts{gap:0}.parts button{flex:1;font-size:24px}.bloc h2{font-size:25px}.poste{padding:12px}.voir{width:100%}.d-lig{gap:4px 10px}.haut .d-btn{padding-inline:12px}.poste .haut span{display:none}}
+/* Lignes avec le nom, dans le panneau */
+.choix:has(.d-lig){grid-template-columns:minmax(0,1fr);gap:6px}.d-lig{position:relative}.nb{white-space:nowrap}.d-lig .v{display:block;width:16px;height:16px}.d-lig .v svg{display:block;width:100%;height:100%;fill:var(--mut)}
 </style></head><body><nav class="d-nav" data-page="inventaire"></nav><script src="../common/d2.js?v=f6d1b085"></script>
-<header class="page tete"><h1>Inventaire</h1><p class="quoi"><span class="souris">Clique sur</span><span class="doigt">Touche</span> un objet pour voir son roll, l’équiper ou l’envoyer ailleurs.</p>
+<header class="page tete"><div><h1>Inventaire</h1><p><span class="souris">Clique sur une arme pour voir son roll et sa note. Glisse-la pour la déplacer.</span><span class="doigt">Touche une arme pour voir son roll et sa note, ou la déplacer.</span></p></div>
 <div class="outils" id="outils" hidden><input type="search" class="d-champ" id="q" autocomplete="off" aria-label="Chercher dans l'inventaire" placeholder="Nom, type, élément ou perk" title="Tape - devant un mot pour l'exclure."><button type="button" class="d-btn" id="plus-filtres" aria-expanded="false">Filtres</button>
-<button type="button" class="d-btn" id="cocher" aria-pressed="false" hidden>Sélectionner</button>
+<select class="d-champ" id="tri" aria-label="Trier le coffre"><option value="note">Tri : note</option><option value="recent">Tri : récents</option><option value="stats">Tri : stats d'armure</option><option value="power">Tri : puissance</option><option value="type">Tri : type</option><option value="nom">Tri : nom</option></select><button type="button" class="d-btn" id="cocher" aria-pressed="false" hidden>Sélectionner</button><a class="d-btn tri" href="../rolls/index.html#tri">Faire le tri</a>
 <div id="legende" class="notes" role="group" aria-label="Filtrer par note du roll" hidden></div>
 <div class="filtres-plus"><select class="d-champ" id="note" hidden aria-label="Filtrer par note"><option value="">Note : toutes</option><option value="4">Excellent</option><option value="3">Bon</option><option value="2">Situationnel</option><option value="1">Faible</option><option value="0">Pas de note</option></select>
 <select class="d-champ" id="type" aria-label="Filtrer par type"><option value="">Type : tous</option></select>
 <select class="d-champ" id="element" aria-label="Filtrer par élément"><option value="">Élément : tous</option><option value="kinetic">Cinétique</option><option value="arc">Cryo-électrique</option><option value="solar">Solaire</option><option value="void">Abyssal</option><option value="stasis">Stase</option><option value="strand">Filobscur</option></select>
-<select class="d-champ" id="quoi" aria-label="Montrer seulement"><option value="">Montrer : tout</option><option value="double">Armes en double</option><option value="exo">Exotiques</option><option value="t5">Palier 5</option><option value="craft">Armes craftées</option><option value="lock">Lock</option><option value="libre">Pas lock</option><option value="loadout">Dans un loadout du jeu</option></select>
-<select class="d-champ" id="tri" aria-label="Trier le coffre"><option value="note">Tri : note</option><option value="recent">Tri : récents</option><option value="stats">Tri : stats d'armure</option><option value="power">Tri : puissance</option><option value="type">Tri : type</option><option value="nom">Tri : nom</option></select>
-<select class="d-champ" id="affiche" aria-label="Affichage"><option value="liste">Affichage : liste</option><option value="grille">Affichage : grille</option></select>
-<a class="d-btn tri" href="../rolls/index.html#tri">Faire le tri</a></div></div></header>
+<select class="d-champ" id="quoi" aria-label="Montrer seulement"><option value="">Montrer : tout</option><option value="double">Armes en double</option><option value="exo">Exotiques</option><option value="t5">Palier 5</option><option value="craft">Armes craftées</option><option value="lock">Lock</option><option value="libre">Pas lock</option><option value="loadout">Dans un loadout du jeu</option></select></div></div></header>
 <main class="page"><div id="avis"></div><div id="resultats" class="resultats" role="status" hidden></div><div id="vues" class="vues" role="group" aria-label="Personnage ou coffre" hidden></div><div id="grille" class="grille"><p>Chargement de ton inventaire…</p></div></main>
 <div id="barre" role="region" aria-label="Objets cochés" hidden></div><div id="fait" role="status"></div>
 <footer class="page"><p data-credits></p></footer>
 <script src="../compte/bungie.js?v=f2cb00b6"></script>
 <script src="../rolls/verdict.js?v=be57ec0c"></script>
 <script src="../rolls/fiche-roll.js?v=2cbc32d7"></script>
-<script src="inventaire.js?v=366f642c"></script>
+<script src="inventaire.js?v=444fb3a8"></script>
 </body></html>
