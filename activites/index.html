@@ -24,6 +24,8 @@ html{overflow-x:clip}
 /* Schémas et lexique */
 .corps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:24px;align-items:start;margin-top:20px}.corps .pas{margin:0}.schemas{order:2;display:grid;gap:12px}.schemas figure{margin:0;padding:14px;background:var(--panel)}.schemas h3,.lex h3{margin:0 0 10px;font:700 24px/1.1 var(--titre)}.schemas svg{display:block;width:100%;height:auto}.schemas text{font-family:Inter,system-ui,sans-serif}.schemas figcaption{margin-top:10px;color:var(--mut);font-size:15px;line-height:1.4}
 .lex{margin-top:20px}.lex dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px;margin:0}.lex dl>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 12px;align-content:center;padding:10px 14px;background:var(--panel)}.lex svg{grid-row:1/3;width:40px;height:40px;align-self:center}.lex dt{font-weight:700}.lex dd{margin:0;color:var(--mut);font-size:15px;line-height:1.35}
+.enn dl>div{grid-template-columns:104px minmax(0,1fr);grid-template-rows:auto 1fr;gap:4px 14px;align-content:start;padding:0 14px 0 0}.enn .ph{position:relative;grid-row:1/3;width:104px;height:130px;background:#171a22}.enn .ph svg{position:absolute;inset:0;margin:auto}.enn .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.enn dt{padding-top:12px;font:700 22px/1.1 var(--titre)}
+.signes{margin-top:24px}.signes h3{margin:0 0 10px;font:700 28px/1.1 var(--titre)}.signes h4{margin:16px 0 8px;font:700 20px/1.1 var(--titre)}.signes ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:0;padding:0;list-style:none}.signes .peu{grid-template-columns:repeat(auto-fill,minmax(118px,170px))}.signes .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:0 24px}.signes li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px 12px;background:var(--panel);text-align:center}.signes svg{width:96px;height:96px;margin-bottom:4px}.signes b{font-size:16px;line-height:1.2}.signes small{color:var(--mut);font-size:15px}.signes em{margin-top:4px;font-style:normal;font-size:15px;line-height:1.3}.signes .info{margin:12px 0 0}
 .mort,.ast{margin:12px 0 0;padding:14px 18px;font-size:17px;line-height:1.45}.mort{background:#fff;color:#0c0e13}.ast{background:var(--panel);box-shadow:inset 0 0 0 1px #ffffff59}:is(.mort,.ast) b{display:block;font:700 24px/1.1 var(--titre);margin-bottom:3px}
 .suite{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.suite .go{margin-left:auto}
 .pt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 18px;border:0;background:var(--panel2);color:#fff;font-size:16px;font-weight:600;line-height:1.2;text-decoration:none;cursor:pointer}.pt:hover{box-shadow:0 0 0 2px #fff}.pt.go{background:#fff;color:#0c0e13}
@@ -55,7 +57,7 @@ footer{padding-block:28px 40px;color:var(--mut);font-size:15px}
 .haut{margin:10px 0 14px;gap:8px}.haut>*{width:100%}#mode button,#dif button{flex:1;justify-content:center;min-height:46px}
 .zone{grid-template-columns:minmax(0,1fr);gap:16px}.rail{position:sticky;top:0;z-index:5;display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-12px;padding:8px 12px;background:var(--bg)}.rail button{flex:none;min-height:46px;padding:4px 14px 4px 8px;white-space:nowrap}.rail i{width:24px;font-size:24px}
 .but{font-size:18px}.pas li{grid-template-columns:46px minmax(0,1fr)}.pas i{font-size:30px}.pas span{padding:12px 14px;font-size:16px}.mort,.ast{font-size:16px;padding:12px 14px}
-.suite .pt{flex:1 1 100%}.suite .go{order:-1;margin:0}.bas .act{margin:0;width:100%}.bas .act .pt,.res .act .pt{flex:1}.res .act{width:100%;margin:0}
+.signes ul,.signes .peu{grid-template-columns:repeat(3,minmax(0,1fr))}.signes svg{width:80px;height:80px}.signes b{font-size:15px;overflow-wrap:anywhere}.suite .pt{flex:1 1 100%}.suite .go{order:-1;margin:0}.bas .act{margin:0;width:100%}.bas .act .pt,.res .act .pt{flex:1}.res .act{width:100%;margin:0}
 .fiche{padding:16px 14px}.trio{grid-template-columns:minmax(0,1fr)}.boss h2 small{display:block;margin:4px 0 0}}
 </style></head><body><nav class="d-nav" data-page="activites"></nav><script src="../common/d2.js?v=f6d1b085"></script>
 <main class="large"><div class="d-heros" id="heros"><div class="large"><h1>Activités</h1></div></div>
@@ -65,5 +67,5 @@ footer{padding-block:28px 40px;color:var(--mut);font-size:15px}
 </main>
 <footer class="large"><p data-credits></p></footer>
 <script src="../loadouts/partage.js?v=db5385e2"></script>
-<script src="page.js?v=2610c473"></script>
+<script src="page.js?v=92f358ec"></script>
 </body></html>
